@@ -322,4 +322,61 @@ describe('Docs site', () => {
     expect(typedoc).toContain('intentionallyNotExported: Object.keys(INTERNAL)')
     expect(typedoc).toMatch(/notExported: true/)
   })
+
+  it('DC17: ширина сайдбара — 256px', () => {
+    expect(read('website/src/styles/custom.css')).toMatch(
+      /--sl-sidebar-width: 16rem;/,
+    )
+  })
+
+  it('DC18: сайдбар — список серых карточек: заголовок PopupGroup и пункты PopupItem кита на токенах; текущая страница — пилюля выбранного сегмента; между карточками промежуток', () => {
+    const sidebar = read('website/src/components/Sidebar.astro')
+    expect(sidebar).toContain('class="data-grid-theme tsr-docs-sidebar"')
+    expect(sidebar).toContain('renderToStaticMarkup')
+    expect(sidebar).toContain('SidebarCards')
+    expect(sidebar).not.toContain('components/Sidebar.astro')
+    expect(read('website/src/components/Header.astro')).toContain(
+      '.tsr-docs-sidebar.data-grid-theme',
+    )
+    const cards = read('website/src/components/SidebarCards.tsx')
+    expect(cards).toContain('<PopupGroup')
+    expect(cards).toContain('<PopupItem')
+    expect(cards).toContain('data-selected={entry.isCurrent || undefined}')
+    expect(cards).toContain('sl-sidebar-restore')
+    const css = read('website/src/styles/custom.css')
+    const block = (selector: string) => {
+      const start = css.indexOf(`${selector} {`)
+      expect(start, selector).toBeGreaterThan(-1)
+      return css.slice(start, css.indexOf('}', start))
+    }
+    const card = block('[data-sidebar-card]')
+    for (const token of [
+      'background-color: var(--tsr-comp-popup-card-bg)',
+      'border-radius: var(--tsr-comp-control-radius)',
+      'padding: var(--tsr-comp-popup-padding)',
+    ])
+      expect(card, token).toContain(token)
+    const current = block(
+      ".tsr-docs-cards [data-sidebar-item][aria-current='page']",
+    )
+    for (const token of [
+      'background-color: var(--tsr-comp-segments-selected-bg)',
+      'box-shadow: var(--tsr-comp-segments-selected-shadow)',
+      'color: var(--tsr-comp-segments-selected-color)',
+    ])
+      expect(current, token).toContain(token)
+    expect(block('.tsr-docs-cards')).toMatch(/gap: var\(--tsr-comp-[a-z-]+\);/)
+  })
+
+  it('DC19: выбор версии — SelectTrigger ghost со значком; меню версии шириной кнопки; меню выбора не шире --tsr-comp-popup-max-width, подпись пункта переносится', () => {
+    const picker = read('website/src/components/HeaderPicker.tsx')
+    expect(picker).toContain('<SelectTrigger variant="ghost" icon={<Tag />} />')
+    expect(picker).toMatch(/\n\s+wrap\n/)
+    expect(picker).toContain('data-header-picker-popup')
+    expect(picker).toContain('= useTriggerWidth()')
+    expect(picker).toContain("kind === 'version' ? { width: minWidth }")
+    expect(read('website/src/styles/custom.css')).toMatch(
+      /\[data-header-picker-popup\] \{\s+max-width: min\(var\(--tsr-comp-popup-max-width\)/,
+    )
+  })
 })

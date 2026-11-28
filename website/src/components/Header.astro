@@ -69,7 +69,7 @@ const storybook = storybookRoot(import.meta.env.BASE_URL, import.meta.env.DEV &&
     }
   }
   customElements.define('docs-header-search', DocsHeaderSearch)
-  const syncTheme = () => document.querySelectorAll('.docs-header .data-grid-theme, .docs-version.data-grid-theme').forEach(el => el.classList.toggle('dark', document.documentElement.dataset.theme === 'dark'))
+  const syncTheme = () => document.querySelectorAll('.docs-header .data-grid-theme, .docs-version.data-grid-theme, .tsr-docs-sidebar.data-grid-theme').forEach(el => el.classList.toggle('dark', document.documentElement.dataset.theme === 'dark'))
   new MutationObserver(syncTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']})
   document.addEventListener('astro:page-load', syncTheme)
   syncTheme()

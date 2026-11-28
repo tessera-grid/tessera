@@ -1,8 +1,16 @@
 ---
-import Default from '@astrojs/starlight/components/Sidebar.astro'
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter'
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { SidebarCards, type SidebarEntry } from './SidebarCards'
 import HeaderPicker from './HeaderPicker.astro'
 import pkg from '../../../package.json'
 
+// Карточки рисует кит на сервере: ссылки работают без скрипта (DC18).
+const cards = renderToStaticMarkup(
+  createElement(SidebarCards, { sidebar: Astro.locals.starlightRoute.sidebar as SidebarEntry[] }),
+)
 const label = Astro.locals.starlightRoute.locale === 'ru' ? 'Версия документации' : 'Documentation version'
 ---
 <div class="docs-version data-grid-theme">
@@ -22,7 +30,10 @@ const label = Astro.locals.starlightRoute.locale === 'ru' ? 'Версия док
     font-size: var(--sl-text-xs);
   }
 </style>
-<Default />
+<div class="data-grid-theme tsr-docs-sidebar">
+  <SidebarPersister><Fragment set:html={cards} /></SidebarPersister>
+</div>
+<div class="md:sl-hidden"><MobileMenuFooter /></div>
 
 <script>
   document.addEventListener('click', event => {

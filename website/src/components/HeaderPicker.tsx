@@ -2,9 +2,10 @@ import { Select } from '@base-ui/react/select'
 import { useState } from 'react'
 import { PopupItem, PopupItemMark } from '../../../src/lib/ui/Popup/PopupItem'
 import { PopupSurface } from '../../../src/lib/ui/Popup/PopupSurface'
-import { Languages, Moon, Sun, Sunrise } from 'lucide-react'
+import { Languages, Moon, Sun, Sunrise, Tag } from 'lucide-react'
 import { IconButton } from '../../../src/lib/ui/IconButton'
 import { SelectTrigger } from '../../../src/lib/ui/SelectTrigger/SelectTrigger'
+import { useTriggerWidth } from '../../../src/lib/ui/Popup/useTriggerWidth'
 
 /** Starlight supplies the localized options and handles navigation and theme persistence. */
 export function HeaderPicker({
@@ -19,6 +20,8 @@ export function HeaderPicker({
   label: string
 }) {
   const [value, setValue] = useState(select.value)
+  // Меню версии — шириной своей кнопки (DC19).
+  const { setTrigger, onOpenChange, minWidth } = useTriggerWidth()
   const items = Array.from(select.options, option => ({
     value: option.value,
     label: option.text,
@@ -49,12 +52,18 @@ export function HeaderPicker({
     )
   }
   return (
-    <Select.Root items={items} value={value} onValueChange={choose}>
+    <Select.Root
+      items={items}
+      value={value}
+      onValueChange={choose}
+      onOpenChange={onOpenChange}
+    >
       <Select.Trigger
+        ref={setTrigger}
         aria-label={label + ': ' + current}
         render={
           kind === 'version' ? (
-            <SelectTrigger />
+            <SelectTrigger variant="ghost" icon={<Tag />} />
           ) : (
             <IconButton
               shape="square"
@@ -84,7 +93,12 @@ export function HeaderPicker({
               alignItemWithTrigger={false}
             />
           }
-          popup={<Select.Popup />}
+          popup={
+            <Select.Popup
+              data-header-picker-popup
+              style={kind === 'version' ? { width: minWidth } : undefined}
+            />
+          }
         >
           <Select.List>
             {items.map(item => (
@@ -92,6 +106,7 @@ export function HeaderPicker({
                 key={item.value}
                 render={<Select.Item value={item.value} />}
                 label={<Select.ItemText>{item.label}</Select.ItemText>}
+                wrap
                 end={
                   <PopupItemMark
                     render={<Select.ItemIndicator />}

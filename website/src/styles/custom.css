@@ -84,3 +84,79 @@
     top: 0.8rem;
   }
 }
+
+/* Сайдбар (ADR 0113 §1а, DC17–DC18): 256px; разделы — серые карточки кита: заголовок сверху,
+   под ним список пунктов поповера (`PopupGroup`, `PopupItem`). */
+:root {
+  --sl-sidebar-width: 16rem;
+}
+
+.tsr-docs-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tsr-comp-popup-padding);
+  font-family: var(--tsr-comp-font-family);
+  font-size: var(--tsr-comp-popup-font-size);
+  color: var(--tsr-comp-popup-color);
+}
+
+[data-sidebar-card] {
+  padding: var(--tsr-comp-popup-padding);
+  border-radius: var(--tsr-comp-control-radius);
+  background-color: var(--tsr-comp-popup-card-bg);
+}
+
+[data-sidebar-list] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-sidebar-list] li {
+  margin: 0;
+}
+
+/* Вложенный список — на шаг отступа кита правее. */
+[data-sidebar-list] [data-sidebar-list] {
+  padding-inline-start: var(--tsr-comp-popup-item-padding-x);
+}
+
+[data-sidebar-item] {
+  color: inherit;
+  text-decoration: none;
+}
+
+[data-sidebar-item]:hover {
+  background-color: var(--tsr-comp-control-hover-bg);
+}
+
+[data-sidebar-item]:focus-visible {
+  outline: var(--tsr-comp-focus-ring-width) solid var(--tsr-comp-focus-ring);
+  outline-offset: calc(-1 * var(--tsr-comp-focus-ring-width));
+}
+
+/* Текущая страница — пилюля выбранного сегмента кита: фон, цвет и тень его токенов (DC18). */
+.tsr-docs-cards [data-sidebar-item][aria-current='page'] {
+  background-color: var(--tsr-comp-segments-selected-bg);
+  box-shadow: var(--tsr-comp-segments-selected-shadow);
+  color: var(--tsr-comp-segments-selected-color);
+  font-weight: 600;
+}
+
+summary[data-sidebar-item] {
+  list-style: none;
+}
+
+summary[data-sidebar-item]::-webkit-details-marker {
+  display: none;
+}
+
+/* Шеврон раскрытой группы смотрит вниз. */
+details[open] > summary [data-popup-item-mark] {
+  transform: rotate(90deg);
+}
+
+/* Меню выбора версии и языка — не шире меню кита, длинная подпись переносится (DC19, ADR 0083). */
+[data-header-picker-popup] {
+  max-width: min(var(--tsr-comp-popup-max-width), calc(100vw - 16px));
+}
