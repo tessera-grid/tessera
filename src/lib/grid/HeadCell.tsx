@@ -214,7 +214,11 @@ export const HeadCellView = ({
           context={header.getContext()}
         />
       )}
-      {render}
+      {isGroup ? (
+        <div className={headCellStyles.groupTitleArea}>{render}</div>
+      ) : (
+        render
+      )}
       {canRenderSlots && (
         <ActionsZone
           slot="rightHeaderSlot"

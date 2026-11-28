@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react'
 import { expect } from 'storybook/test'
 import type { StoryProps } from './DataGridStory.types'
@@ -6,6 +6,7 @@ import { StoryComponent } from './DataGridStory'
 import { dataGridMeta } from './dataGridMeta'
 import { vrStates } from './__mocks__/catalog'
 import { guideNext, settle, until, waitForRows } from './__mocks__/catalogPlay'
+import { useStoryLocale } from './__mocks__/storyLocale'
 import { groupedColumns } from './__mocks__/columns'
 import { guideControls, showControls } from './__mocks__/utils/dataGridControls'
 import { normalizeArgs } from './__mocks__/utils/normalizeArgs'
@@ -304,3 +305,99 @@ export const HeaderGroupsWideGroups: StoryObj<StoryProps> = {
     })
   },
 }
+
+const stock = [
+  {
+    sku: 'ST-1000',
+    warehouse: 'Berlin',
+    available: 32,
+    reserved: 4,
+    leadDays: 3,
+  },
+  {
+    sku: 'ST-1007',
+    warehouse: 'Oslo',
+    available: 51,
+    reserved: 8,
+    leadDays: 5,
+  },
+  {
+    sku: 'ST-1014',
+    warehouse: 'Lyon',
+    available: 70,
+    reserved: 12,
+    leadDays: 2,
+  },
+]
+
+function groupLabelStory(long: boolean): StoryObj<StoryProps> {
+  return {
+    name: long ? 'Long group label' : 'Short group label',
+    parameters: { controls: { disable: true } },
+    render: function Render(args) {
+      const ru = useStoryLocale() === 'ru'
+      const columns = useMemo<ColumnDefs>(() => {
+        const shortLabel = ru ? 'Карточка товара' : 'Product details'
+        const details = ru
+          ? 'описание, характеристики, остатки на складах и условия поставки'
+          : 'specifications, warehouse availability, reserved quantities and delivery terms'
+        const leaf = (key: keyof (typeof stock)[number], header: string) => ({
+          id: key,
+          accessorKey: key,
+          header,
+          size: 160,
+        })
+        return [
+          {
+            id: 'productDetails',
+            header: long ? shortLabel + ' — ' + details : shortLabel,
+            enableResizing: true,
+            columns: [
+              leaf('sku', 'SKU'),
+              leaf('warehouse', ru ? 'Склад' : 'Warehouse'),
+              leaf('available', ru ? 'Доступно' : 'Available'),
+              leaf('reserved', ru ? 'В резерве' : 'Reserved'),
+              leaf('leadDays', ru ? 'Срок поставки, дни' : 'Lead time, days'),
+            ],
+          },
+        ]
+      }, [ru])
+      return (
+        <StoryComponent
+          {...normalizeArgs(args)}
+          columnsOverride={columns}
+          dataOverride={stock}
+          enableColumnSizing
+          containerWidth={400}
+          height="230"
+        />
+      )
+    },
+    play: async ({ canvasElement: canvas, globals }) => {
+      if (globals.catalog !== true) return
+      await waitForRows(canvas)
+      const scroller = scrollerOf(canvas)
+      const label = weekTitle(canvas, 'productDetails')!
+      try {
+        scroller.scrollLeft = scroller.scrollWidth
+        await settle()
+        expect(scroller.scrollLeft).toBeGreaterThan(0)
+        const text = document.createRange()
+        text.selectNodeContents(label)
+        const area = label.parentElement!
+        const fade = parseFloat(
+          getComputedStyle(area).getPropertyValue('--tsr-comp-head-grip-fade'),
+        )
+        expect(
+          text.getBoundingClientRect().right > box(area).right - fade,
+        ).toBe(long)
+      } finally {
+        scroller.scrollLeft = 0
+        await settle()
+      }
+    },
+  }
+}
+
+export const ShortGroupLabel = groupLabelStory(false)
+export const LongGroupLabel = groupLabelStory(true)

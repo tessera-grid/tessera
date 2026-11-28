@@ -167,12 +167,54 @@ describe('Одна раскладка шапки (ADR 0207)', () => {
     const pinnedRight = () => box(head('lead')!).right
     // Группа g1 начинается за левым краем видимой части — подпись у края, правее закреплённой.
     await scrollTo(PER_GROUP * SIZE + 4 * SIZE)
-    near(box(title()).left, pinnedRight(), 'подпись у края видимой части')
+    const wrapper = title().closest('.data-grid__cell-wrapper-content')!
+    const padding = parseFloat(getComputedStyle(wrapper).paddingLeft)
+    expect(padding).toBeGreaterThan(0)
+    near(box(title()).left, pinnedRight() + padding, 'отступ подписи у края')
     // Конец группы близко — подпись не выходит за неё.
     await scrollTo(2 * PER_GROUP * SIZE - 2 * SIZE)
     expect(box(title()).right).toBeLessThanOrEqual(box(head('g1')!).right + 1)
     expect(box(title()).left).toBeGreaterThanOrEqual(box(head('g1')!).left - 1)
   })
+
+  test.each([
+    ['короткая', 'Карточка товара', false],
+    [
+      'длинная',
+      'Карточка товара — описание, характеристики, остатки на складах и условия поставки',
+      true,
+    ],
+  ] as const)(
+    'NV13: %s подпись затухает только при пересечении зоны грипа',
+    async (_, label, reachesGrip) => {
+      await viewport(440)
+      const columns = groupedColumns(10).map(group => ({
+        ...group,
+        header: label,
+      }))
+      await mount(columns, 10, { enableColumnSizing: true })
+      const group = head('g0')!
+      const title = group.querySelector<HTMLElement>(
+        '.data-grid__cell-wrapper-title',
+      )!
+      const area = title.parentElement!
+      const text = document.createRange()
+      text.selectNodeContents(title)
+      const fadeStart = () =>
+        box(area).right -
+        parseFloat(
+          getComputedStyle(area).getPropertyValue('--tsr-comp-head-grip-fade'),
+        )
+      expect(getComputedStyle(area).maskImage).toContain('linear-gradient')
+      expect(getComputedStyle(title).maskImage).toBe('none')
+      expect(text.getBoundingClientRect().right).toBeLessThan(fadeStart())
+      await scrollTo(getScroller().scrollWidth)
+      const grip = group.querySelector('.resize__handler--column')!
+      expect(box(area).right).toBeGreaterThan(box(grip).left)
+      expect(box(area).right).toBeLessThanOrEqual(box(grip).right)
+      expect(text.getBoundingClientRect().right > fadeStart()).toBe(reachesGrip)
+    },
+  )
 
   test('NV5: закреплённые группы и листья стоят на месте при прокрутке колонок, растянутый закреплённый лист — тоже; центральные группы уходят под них', async () => {
     await viewport()

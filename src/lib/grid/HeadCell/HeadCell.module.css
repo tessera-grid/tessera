@@ -34,9 +34,18 @@
     overflow: clip;
   }
 
+  & .groupTitleArea {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
   &[data-header-group] :global(.data-grid__cell-wrapper-title) {
     position: sticky;
-    left: var(--tsr-pinned-start-width, 0px);
+    left: calc(
+      var(--tsr-pinned-start-width, 0px) +
+        var(--tsr-comp-cell-content-padding-x)
+    );
     width: auto;
     max-width: 100%;
     overflow: clip;
@@ -210,15 +219,15 @@
   }
 
   /*
-   * Подпись, дошедшая до своей зоны грипа, уходит в прозрачность:
-   * шагов гайда у края прокрутки: видно, что грип её перекрывает (ADR 0135). Пока кнопки
-   * раскрыты, подпись кончается у них, и маски нет.
+   * Маска у края области подписи. В группе текст движется внутри неё, а зона
+   * затухания остаётся рядом с грипом (ADR 0135, ADR 0207).
    */
   &:is(
       [data-last-header-in-row='true'],
       [data-before-right-pinned='true']
     )[data-column-resizable='true']
-    :global(.data-grid__cell-wrapper-title) {
+    :global(.data-grid__cell-wrapper-content)
+    > :is(.groupTitleArea, :global(.data-grid__cell-wrapper-title)) {
     mask-image: linear-gradient(
       to right,
       #000 calc(100% - var(--tsr-comp-head-grip-fade)),
@@ -231,10 +240,11 @@
       :focus-within,
       :has([data-button-active='true'], [aria-haspopup][aria-expanded='true'])
     ):has(
-      :global(.data-grid__cell-wrapper-title)
+      :is(.groupTitleArea, :global(.data-grid__cell-wrapper-title))
         ~ :global(.cell__button):not(:global(.resize__handler--column))
     )
-    :global(.data-grid__cell-wrapper-title) {
+    :global(.data-grid__cell-wrapper-content)
+    > :is(.groupTitleArea, :global(.data-grid__cell-wrapper-title)) {
     mask-image: none;
   }
 
