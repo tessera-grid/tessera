@@ -85,6 +85,45 @@ const tooltipShows = (text: string) =>
   )
 
 describe('Плашка кита Alert (ADR 0096)', () => {
+  test.each([false, true])(
+    'LE25: действие под текстом, крестик: %s',
+    async dismissible => {
+      await render(
+        <div className={DATA_GRID_THEME_CLASS} style={{ width: 320 }}>
+          <Alert
+            shown
+            layout="stacked"
+            title="Доступен новый отчёт"
+            description={LONG}
+            icon={<svg width={16} height={16} />}
+            action={<Button>Подтвердить ознакомление</Button>}
+            dismiss={
+              dismissible ? { label: 'Dismiss', onClick: () => {} } : undefined
+            }
+            data-testid="alert"
+          />
+        </div>,
+      )
+      const root = alert()!
+      const box = root.getBoundingClientRect()
+      const title = document
+        .getElementById(root.getAttribute('aria-labelledby')!)!
+        .getBoundingClientRect()
+      const body = description().getBoundingClientRect()
+      const action = root.querySelector('button')!.getBoundingClientRect()
+      expect(box.width).toBe(320)
+      expect(body.height).toBeGreaterThan(title.height)
+      expect(body.top - title.bottom).toBeCloseTo(4)
+      expect(action.top - body.bottom).toBeCloseTo(8)
+      expect(action.left).toBe(title.left)
+      expect(
+        dismissible
+          ? dismiss().getBoundingClientRect().left - body.right
+          : box.right - body.right,
+      ).toBeCloseTo(dismissible ? 8 : 12)
+    },
+  )
+
   test('LE24: уходя, плашка держит последний вид — заголовок, описание, действие, тон с иконкой и ширину, хотя потребитель уже снял их; действие и закрытие больше не срабатывают', async () => {
     const onAction = vi.fn()
     const onDismiss = vi.fn()

@@ -7,7 +7,11 @@ import { afterEach, describe, expect, test } from 'vitest'
 
 import '../../../ui/theme/theme.css'
 import { DATA_GRID_THEME_CLASS } from '../../../ui/theme'
-import { Segments, type SegmentOption } from '../../../ui/Segments'
+import {
+  SegmentedLinks,
+  Segments,
+  type SegmentOption,
+} from '../../../ui/Segments'
 import { AXE_OPTIONS, inBothThemes } from './a11y-helpers'
 
 // Примитив `ui/Segments` (ADR 0074, SG1–SG4, SG6–SG7): семантика radiogroup, вид из токенов,
@@ -90,6 +94,37 @@ const resolve = (token: string, prop: string) => {
 }
 
 describe('ui/Segments', () => {
+  test('SG8: Tab moves focus between links; Enter activates the focused link', async () => {
+    function Links() {
+      const [currentHref, setCurrentHref] = useState('#home')
+      return (
+        <SegmentedLinks
+          aria-label="Sections"
+          currentHref={currentHref}
+          options={['#home', '#guides'].map(href => ({
+            href,
+            label: href.slice(1),
+            onClick(event) {
+              event.preventDefault()
+              setCurrentHref(href)
+            },
+          }))}
+        />
+      )
+    }
+    await render(<Links />)
+    const nav = document.querySelector('nav[aria-label="Sections"]')!
+    const home = nav.querySelector<HTMLAnchorElement>('[href="#home"]')!
+    const guides = nav.querySelector<HTMLAnchorElement>('[href="#guides"]')!
+    const pill = nav.querySelector('[data-segments-indicator]')!
+    home.focus()
+    await userEvent.keyboard('{Tab}')
+    expect(document.activeElement).toBe(guides)
+    expect(home.getAttribute('aria-current')).toBe('page')
+    await userEvent.keyboard('{Enter}')
+    expect(guides.getAttribute('aria-current')).toBe('page')
+    expect(nav.querySelector('[data-segments-indicator]')).toBe(pill)
+  })
   test('SG1: radiogroup — один выбранный radio; стрелки переводят выбор, Tab попадает на выбранный, недоступный пропускается', async () => {
     await render(<Harness />)
     const group = document.querySelector('[data-testid="segments"]')!

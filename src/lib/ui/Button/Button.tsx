@@ -1,4 +1,11 @@
-import { type ButtonHTMLAttributes, type ReactNode, forwardRef } from 'react'
+import {
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type RefAttributes,
+  forwardRef,
+} from 'react'
 
 import { Button as BaseButton } from '@base-ui/react/button'
 import clsx from 'clsx'
@@ -13,13 +20,14 @@ import {
 
 import styles from './Button.module.css'
 
-export interface ButtonProps
+interface ActionButtonProps
   extends
     ButtonHTMLAttributes<HTMLButtonElement>,
     ButtonStatesProps,
     FailureProps,
     ButtonTooltipProps,
     ToneProps {
+  href?: never
   /** `outline` — with a border, on the grid surface; `ghost` — without a border, in popovers. */
   variant?: 'outline' | 'ghost'
   /** Icon before the label. */
@@ -36,7 +44,7 @@ export interface ButtonProps
  * and palette use the same tokens as `IconButton` (ADR 0098); pending and failure show as an arc,
  * like the kit's other buttons (ADR 0127, ADR 0136).
  */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
   (
     {
       variant = 'outline',
@@ -104,4 +112,56 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   },
 )
 
-Button.displayName = 'Button'
+ActionButton.displayName = 'ActionButton'
+
+type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> &
+  Pick<
+    ActionButtonProps,
+    'variant' | 'children' | 'icon' | 'tone' | 'tooltip' | 'tooltipSide'
+  > & {
+    href: string
+  }
+
+export type ButtonProps = ActionButtonProps | LinkProps
+
+type ButtonWithRef =
+  | (LinkProps & RefAttributes<HTMLAnchorElement>)
+  | (ActionButtonProps & RefAttributes<HTMLButtonElement>)
+
+const ButtonRoot = forwardRef<
+  HTMLButtonElement | HTMLAnchorElement,
+  ButtonProps
+>((props, ref) => {
+  if (props.href === undefined) {
+    return <ActionButton {...props} ref={ref as Ref<HTMLButtonElement>} />
+  }
+  const {
+    variant = 'outline',
+    tone,
+    icon,
+    children,
+    tooltip,
+    tooltipSide,
+    className,
+    ...anchor
+  } = props
+  return (
+    <Tooltip title={tooltip} side={tooltipSide}>
+      <a
+        {...anchor}
+        ref={ref as Ref<HTMLAnchorElement>}
+        className={clsx('data-grid__button', styles.button, className)}
+        data-variant={variant}
+        data-tone={tone}
+        data-with-icon={icon ? '' : undefined}
+      >
+        {icon}
+        {children}
+      </a>
+    </Tooltip>
+  )
+})
+ButtonRoot.displayName = 'Button'
+export const Button = ButtonRoot as (
+  props: ButtonWithRef,
+) => ReturnType<typeof ButtonRoot>

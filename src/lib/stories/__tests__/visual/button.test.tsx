@@ -95,6 +95,34 @@ const frames = async (count = 3) => {
 }
 
 describe('Button (ADR 0097)', () => {
+  test('BN14: href renders a native link in the chosen variant and Enter activates it', async () => {
+    const activated = vi.fn()
+    await render(
+      <Theme>
+        <Button
+          variant="ghost"
+          href="#docs"
+          onClick={event => {
+            event.preventDefault()
+            activated()
+          }}
+        >
+          Storybook ↗
+        </Button>
+        <Button>Search</Button>
+      </Theme>,
+    )
+    const link = page.getByRole('link', { name: 'Storybook ↗' }).element()
+    expect(link).toBeInstanceOf(HTMLAnchorElement)
+    expect(link.getAttribute('href')).toBe('#docs')
+    expectKit(link as HTMLElement, 'ghost')
+    ;(link as HTMLElement).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(activated).toHaveBeenCalledTimes(1)
+    expect(
+      page.getByRole('button', { name: 'Search' }).element(),
+    ).toBeInstanceOf(HTMLButtonElement)
+  })
   test('BN1: a native button with a label and an optional icon before it; height, padding, gap and radius come from the tokens', async () => {
     const screen = await render(
       <Theme>

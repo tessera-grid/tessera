@@ -96,6 +96,47 @@
   flex: none;
 }
 
+.stacked {
+  align-items: flex-start;
+}
+
+.stacked .text {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--tsr-ref-space-1);
+}
+
+.stacked .text,
+.stacked .icon {
+  margin-block-start: max(0px, calc((var(--tsr-comp-button-size) - 1lh) / 2));
+}
+
+.stacked .icon {
+  block-size: 1lh;
+  align-items: center;
+}
+
+.stacked .text .title,
+.stacked .description {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.stacked .action {
+  align-self: start;
+  max-width: 100%;
+  margin-block-start: var(--tsr-ref-space-1);
+}
+
+.stacked .action button {
+  max-width: 100%;
+  min-height: var(--tsr-comp-button-size);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Высокая контрастность (ADR 0087): плашка — с контуром, тени нет. */
 @media (forced-colors: active) {
   .alert {

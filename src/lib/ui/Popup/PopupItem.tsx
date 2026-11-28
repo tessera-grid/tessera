@@ -12,6 +12,8 @@ import clsx from 'clsx'
 
 import { useIcons } from '../icons'
 import { Tooltip } from '../Tooltip'
+import ring from '../ringStates/ringStates.module.css'
+import popup from './Popup.module.css'
 
 import styles from './PopupItem.module.css'
 
@@ -59,7 +61,11 @@ export const PopupItem = forwardRef<HTMLElement, PopupItemProps>(
       defaultTagName: 'div',
       props: {
         ...rest,
-        className: clsx(wrap ? styles.wrap : styles.item, className),
+        className: clsx(
+          popup.item,
+          wrap ? styles.wrap : styles.item,
+          className,
+        ),
         children: (
           <>
             {icon !== undefined &&
@@ -133,7 +139,10 @@ export const PopupItemMark = ({
   } = useIcons()
   const icon =
     status === 'pending' ? (
-      <span className={styles.spinner} data-item-spinner="" />
+      <span
+        className={clsx(ring.spinner, styles.spinner)}
+        data-item-spinner=""
+      />
     ) : status === 'failed' ? (
       <FailedIcon width={14} height={14} />
     ) : status === 'blocked' ? (

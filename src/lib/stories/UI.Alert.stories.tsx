@@ -124,32 +124,40 @@ export const AlertPlayground: Story = {
   ),
 }
 
-/** Каждое сочетание частей плашки — одна под другой. */
-const VARIANTS: [string, Partial<AlertStoryArgs>][] = [
-  ['All parts', {}],
-  ['Without icon', { icon: false }],
-  ['Without description', { description: '' }],
-  ['Action only', { dismissible: false }],
-  ['Dismiss only', { action: false }],
-  ['No buttons', { action: false, dismissible: false }],
-  [
-    'Title only',
-    { icon: false, description: '', action: false, dismissible: false },
-  ],
-]
-
-export const AlertVariants: Story = {
-  name: 'Variants',
+export const WithoutIcon: Story = {
+  name: 'Without icon',
   parameters: noControls(),
-  render: args => (
-    <UiCanvas width={420}>
-      <div style={{ display: 'grid', gap: 12 }}>
-        {VARIANTS.map(([label, change]) => (
-          <StoryAlert key={label} {...args} title={label} {...change} />
-        ))}
-      </div>
-    </UiCanvas>
-  ),
+  args: { icon: false },
+}
+
+export const WithoutDescription: Story = {
+  name: 'Without description',
+  parameters: noControls(),
+  args: { description: '' },
+}
+
+export const ActionOnly: Story = {
+  name: 'Action only',
+  parameters: noControls(),
+  args: { dismissible: false },
+}
+
+export const DismissOnly: Story = {
+  name: 'Dismiss only',
+  parameters: noControls(),
+  args: { action: false },
+}
+
+export const NoButtons: Story = {
+  name: 'No buttons',
+  parameters: noControls(),
+  args: { action: false, dismissible: false },
+}
+
+export const TitleOnly: Story = {
+  name: 'Title only',
+  parameters: noControls(),
+  args: { icon: false, description: '', action: false, dismissible: false },
 }
 
 export const AlertLongDescription: Story = {
@@ -226,4 +234,59 @@ export const AlertHidesByItself: Story = {
       <SelfHidingAlert {...args} />
     </UiCanvas>
   ),
+}
+
+const StackedAction = ({ dismissible = false }: { dismissible?: boolean }) => {
+  const text = useStoryText()
+  const [shown, setShown] = useState(true)
+  return (
+    <UiCanvas>
+      <div style={{ width: 320, maxWidth: '100%' }}>
+        <Alert
+          shown={shown}
+          layout="stacked"
+          tone="neutral"
+          title={text({
+            ru: 'Доступен новый отчёт',
+            en: 'Updated report available',
+          })}
+          description={text({
+            ru: 'Заказы были пересчитаны после сверки платежей. В обновлённом отчёте учтены возвраты и изменения сумм.',
+            en: 'Orders were recalculated after payment reconciliation. The updated report includes refunds and adjusted amounts.',
+          })}
+          action={
+            <Button onClick={() => setShown(false)}>
+              {text({
+                ru: 'Подтвердить ознакомление',
+                en: 'Acknowledge the update',
+              })}
+            </Button>
+          }
+          dismiss={
+            dismissible
+              ? {
+                  label: text({ ru: 'Закрыть', en: 'Dismiss' }),
+                  onClick: () => setShown(false),
+                }
+              : undefined
+          }
+        />
+        {!shown && (
+          <Button onClick={() => setShown(true)}>{text(SHOW_AGAIN)}</Button>
+        )}
+      </div>
+    </UiCanvas>
+  )
+}
+
+export const ActionBelow: Story = {
+  name: 'Action below text',
+  parameters: noControls(),
+  render: () => <StackedAction />,
+}
+
+export const ActionBelowWithDismiss: Story = {
+  name: 'Action below text with dismiss',
+  parameters: noControls(),
+  render: () => <StackedAction dismissible />,
 }

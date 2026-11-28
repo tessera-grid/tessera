@@ -49,6 +49,8 @@ const UI_EXPORTS = [
   'RowButton',
   'RowButtonProps',
   'SegmentOption',
+  'SegmentedLinks',
+  'SegmentedLinksProps',
   'Segments',
   'SegmentsProps',
   'Skeleton',
@@ -62,6 +64,7 @@ const UI_EXPORTS = [
   'ToneProps',
   'ToolbarButton',
   'ToolbarButtonProps',
+  'TooltipSide',
 ]
 
 /** Разбор CSS-времени: суффикс `ms` у значения из стиля. */

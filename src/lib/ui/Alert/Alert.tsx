@@ -34,6 +34,8 @@ export interface AlertProps extends Omit<
   title: string
   /** Подробности одной строкой; длинные — `…` и полный текст в тултипе. */
   description?: string
+  /** Place a long action below the wrapping description. Defaults to inline. */
+  layout?: 'inline' | 'stacked'
   /** Действие — кнопка кита. */
   action?: ReactNode
   /** Закрытие: квадратная кнопка-крестик с подписью; без него кнопки нет. */
@@ -50,6 +52,7 @@ export interface AlertProps extends Omit<
 
 export const Alert = ({
   shown,
+  layout = 'inline',
   icon: liveIcon,
   title: liveTitle,
   description: liveDescription,
@@ -131,12 +134,21 @@ export const Alert = ({
     }
     return null
   }
+  const descriptionText = description && (
+    <span className={styles.description} data-alert-description="">
+      {description}
+    </span>
+  )
   return (
     <div
       ref={ref}
       role="group"
       aria-labelledby={titleId}
-      className={clsx(styles.alert, className)}
+      className={clsx(
+        styles.alert,
+        layout === 'stacked' && styles.stacked,
+        className,
+      )}
       data-leaving={leaving || undefined}
       data-tone={tone}
       onPointerEnter={(event: PointerEvent<HTMLDivElement>) => {
@@ -177,15 +189,19 @@ export const Alert = ({
         <span id={titleId} className={styles.title}>
           {title}
         </span>
-        {description && (
-          <Tooltip title={description} overflowOnly>
-            <span className={styles.description} data-alert-description="">
-              {description}
-            </span>
-          </Tooltip>
+        {descriptionText &&
+          (layout === 'stacked' ? (
+            descriptionText
+          ) : (
+            <Tooltip title={description} overflowOnly>
+              {descriptionText}
+            </Tooltip>
+          ))}
+        {layout === 'stacked' && action && (
+          <div className={styles.action}>{action}</div>
         )}
       </div>
-      {action}
+      {layout === 'inline' && action}
       {dismiss && (
         <IconButton
           label={dismiss.label}

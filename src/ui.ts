@@ -13,6 +13,8 @@ export {
 } from './lib/ui/IconButton'
 export {
   Segments,
+  SegmentedLinks,
+  type SegmentedLinksProps,
   type SegmentOption,
   type SegmentsProps,
 } from './lib/ui/Segments'

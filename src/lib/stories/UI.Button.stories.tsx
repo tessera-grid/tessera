@@ -18,7 +18,7 @@ import { defaultControls, noControls } from './__mocks__/utils/dataGridControls'
  * поповерах. Иконка, ожидание, вспышка ошибки и выключение — из контролов.
  */
 type ButtonDemoProps = Omit<
-  Parameters<typeof Button>[0],
+  Extract<Parameters<typeof Button>[0], { href?: never }>,
   'icon' | 'children'
 > & {
   withIcon: boolean

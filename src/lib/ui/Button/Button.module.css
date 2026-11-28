@@ -16,6 +16,7 @@
   font-weight: var(--tsr-comp-button-font-weight);
   line-height: var(--tsr-comp-button-icon-size);
   white-space: nowrap;
+  text-decoration: none;
   background-color: transparent;
   border: 1px solid var(--tsr-comp-button-border);
   /* Дуга ожидания отсчитывает внешний край кнопки от рамки (ADR 0127). */
