@@ -1,17 +1,17 @@
 ---
-title: Core
-description: Columns, data, state, sizing, loading and panels.
-sidebar:
-  label: Overview
+title: Creating a table
+revision: 2
 ---
 
-import StoryLink from '../../../components/StoryLink.astro'
+import { Code } from '@astrojs/starlight/components'
+import example from '../../../../snippets/quick-start.tsx?raw'
 
-Guides for the grid core are being written. Until then, these stories show each part in action:
+The Tessera core connects your application's data to the grid on screen. `useCreateTable` builds a table instance from rows, column definitions and options. `DataGrid` takes that instance and renders its headers, visible rows and panels. These two pieces are enough to display and scroll through a dataset.
 
-- Sizing: <StoryLink id="tessera-datagrid-core-sizing--sizing-playground" label="table height, row height and column width" />
-- Loading: <StoryLink id="tessera-datagrid-data-loading-skeleton--skeleton-playground" label="first-load skeleton" />, <StoryLink id="tessera-datagrid-data-loading-refresh--refresh-playground" label="refresh glow" />, <StoryLink id="tessera-datagrid-data-loading-load-error--load-error-playground" label="load error" />
-- Panels: <StoryLink id="tessera-datagrid-panels-toolbar--toolbar-playground" label="toolbar" />, <StoryLink id="tessera-datagrid-panels-status-bar--status-bar-playground" label="status bar" />
-- Footer and totals: <StoryLink id="tessera-datagrid-core-footer--footer-playground" label="footer" />, <StoryLink id="tessera-datagrid-core-column-totals--column-totals-playground" label="column totals" />
-- Empty states: <StoryLink id="tessera-datagrid-core-stubs--stubs-playground" label="stubs" />
-- Server-side data: <StoryLink id="tessera-datagrid-data-loading-server-row-model--server-row-model-playground" label="server row model" />
+## Connect data and columns
+
+Pass the records in `data`, describe their fields in `columns`, then render the resulting instance. This example also lets the reader sort and resize columns by enabling two plugins.
+
+<Code code={example} lang="tsx" title="People.tsx" />
+
+[Choose a row ID](../data/) · [Define columns](../../features/columns/) · [Control table state](../state/)

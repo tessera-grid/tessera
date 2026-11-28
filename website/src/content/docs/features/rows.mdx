@@ -1,11 +1,13 @@
 ---
 title: Rows
-description: Selection, expanding, grouping, dragging, actions and highlight.
+revision: 1
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
 
-Feature guides for rows are being written. Until then, try each feature in Storybook:
+A row represents a record and exposes it through `row.original`. Give each record a [stable identifier](../../core/data/) so selection and other row actions can refer to it across updates.
+
+## Live examples in Storybook
 
 - <StoryLink
     id="tessera-datagrid-rows-selection--row-selection-playground"

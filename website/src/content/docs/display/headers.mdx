@@ -1,0 +1,19 @@
+---
+title: Headers and groups
+revision: 1
+---
+
+import { Code } from '@astrojs/starlight/components'
+import groups from '../../../../snippets/grouped-order-columns.ts?raw'
+import StoryLink from '../../../components/StoryLink.astro'
+
+In the [order list](../../features/columns/), Order and Customer describe the same record. To put Order and Customer under an Order details header, nest those two columns inside a parent. Pass `groupedOrderColumns` to `useCreateTable` in place of `orderColumns`. Total keeps its own header and initial sort.
+
+<Code code={groups} lang="ts" title="grouped-order-columns.ts" />
+
+## Live examples in Storybook
+
+- <StoryLink
+    id="tessera-datagrid-columns-header-groups--header-groups-playground"
+    label="Explore grouped headers"
+  />

@@ -1,0 +1,33 @@
+---
+import Default from '@astrojs/starlight/components/Sidebar.astro'
+import HeaderPicker from './HeaderPicker.astro'
+import pkg from '../../../package.json'
+
+const label = Astro.locals.starlightRoute.locale === 'ru' ? 'Версия документации' : 'Documentation version'
+---
+<div class="docs-version data-grid-theme">
+  <HeaderPicker kind="version" label={label}>
+    <select aria-label={label}><option value={pkg.version} data-latest={pkg.version.includes('-') ? undefined : 'true'}>v{pkg.version}</option></select>
+  </HeaderPicker>
+</div>
+<style>
+  .docs-version { margin-block-end: 1rem; }
+  .docs-version :global(button) { width: 100%; }
+  .docs-version :global(.latest) {
+    margin-inline: auto .25rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    padding-inline: .5rem;
+    font-size: var(--sl-text-xs);
+  }
+</style>
+<Default />
+
+<script>
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return
+    const link = event.target.closest('a[href^="#"]')
+    link?.closest<HTMLElement>('#starlight__sidebar:popover-open')?.hidePopover()
+  })
+</script>

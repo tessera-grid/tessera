@@ -1,45 +1,108 @@
 ---
-title: Columns
-description: Sorting, filtering, pinning, resizing, reordering and visibility.
+title: Column definitions
+description: Column definitions, values, headers and plugin capabilities, illustrated with a sales order list.
+revision: 3
 ---
 
+import { Code } from '@astrojs/starlight/components'
 import StoryLink from '../../../components/StoryLink.astro'
+import total from '../../../../snippets/order-total.ts?raw'
+import columns from '../../../../snippets/order-columns.ts?raw'
+import plugins from '../../../../snippets/order-plugins.ts?raw'
+import grid from '../../../../snippets/orders-grid.tsx?raw'
 
-Feature guides for columns are being written. Until then, try each feature in Storybook:
+Columns describe how a grid reads and presents its data. Pass an array of definitions to `useCreateTable({ columns, data })`. Tessera uses those definitions to build headers and cells. For data columns, it also uses them to obtain the values that sorting and filtering operate on.
+
+## Kinds of columns
+
+| What you want to show    | How to define it                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A field from each record | Set `accessorKey` to the field name. The column reads that field from each row.                                                                                           |
+| A calculated value       | Supply an `accessorFn` that takes a row and returns a value, such as the difference between two dates.                                                                    |
+| An action                | Give the column an `id` and render its content with `cell`. For example, a link can use `row.original.id` to open the record. This column needs no data value of its own. |
+| A shared header          | Give the parent a `header` and nested `columns`. The parent labels the group and the children supply the row values.                                                      |
+
+## Values and formatting
+
+Start with **the value the grid should compare**. Return a number for a monetary amount or a string for a name. Then choose its presentation. For example, a column with `dataType: 'number'` can use a currency `format`. Its cells display a currency symbol while a numeric filter can still select amounts above a threshold.
+
+## Column IDs
+
+For a simple `accessorKey`, the field name serves as the column ID. Give a calculated column a stable `id` of its own. Sorting, column order and visibility refer to these IDs. You can change or translate the `header` label while keeping the same ID.
+
+## Plugin capabilities
+
+A plugin adds a capability to the grid, and each column definition can refine its behavior. For example, `columnSorting()` adds sorting and `enableSorting: true` allows it on a particular column. The filtering plugin chooses operators based on the data type. Layout plugins let users pin columns while scrolling, resize or reorder them, and hide or restore them.
+
+## Example: an order list
+
+A sales team needs the order number, customer and total. The largest orders should appear first, and the order number should stay available when a rep hides other columns.
+
+### Calculate the order total
+
+The unit price is stored in cents. For three items at 825 cents each, the accessor returns `24.75` dollars. Sorting and filtering use that number. The cell displays it in USD using the table's locale.
+
+<Code code={total} lang="ts" title="order-total.ts" />
+
+### Add the order number and customer
+
+Order and Customer each read a field with `accessorKey`. Order can be pinned to the leading edge and always stays visible. Customer starts at 220 pixels wide and can be resized between 140 and 360 pixels.
+
+<Code code={columns} lang="ts" title="order-columns.ts" />
+
+### Enable the plugins
+
+Set `initialSorting` to `id: 'total'` with `desc: true` to open the grid with the highest totals first. Customer gets text filter operators and Total gets numeric ones. The remaining plugins enable layout controls and the header menu.
+
+<Code code={plugins} lang="ts" title="order-plugins.ts" />
+
+### Render and check the grid
+
+<Code code={grid} lang="tsx" title="orders-grid.tsx" />
+
+1. On opening the grid, Atlas Books appears first at $151.20.
+2. Filter Customer by `North Pier`. Two orders remain, at $130.00 and $24.75, in that order.
+3. Add a “greater than 100” filter to Total. Only `SO-1044` matches both conditions.
+
+The column definitions live outside the component so their array reference stays stable across renders. If the fields come from user settings, build the array in `useMemo` with those settings as dependencies.
+
+For a second header level, see [Headers and groups](../../display/headers/).
+
+## Live examples in Storybook
 
 - <StoryLink
+    id="tessera-datagrid-columns-data-types-overview--data-types-playground"
+    label="Compare cell formats"
+  />
+- <StoryLink
     id="tessera-datagrid-columns-sorting--column-sorting-playground"
-    label="Sorting"
+    label="Change the sort order"
   />
 - <StoryLink
     id="tessera-datagrid-filtering--filtering-playground"
-    label="Filtering and quick search"
-  />
-- <StoryLink
-    id="tessera-datagrid-columns-pinning--column-pinning-playground"
-    label="Pinning"
-  />
-- <StoryLink
-    id="tessera-datagrid-columns-resizing--column-resizing-playground"
-    label="Resizing"
-  />
-- <StoryLink
-    id="tessera-datagrid-columns-dragging--column-dragging-playground"
-    label="Reordering"
-  />
-- <StoryLink
-    id="tessera-datagrid-columns-visibility--column-visibility-playground"
-    label="Visibility"
-  />
-- <StoryLink
-    id="tessera-datagrid-columns-header-menu--header-menu-playground"
-    label="Header menu"
+    label="Apply filters"
   />
 - <StoryLink
     id="tessera-datagrid-columns-header-groups--header-groups-playground"
-    label="Header groups"
+    label="Explore grouped headers"
   />
 - <StoryLink
-    id="tessera-datagrid-columns-data-types-overview--data-types-playground"
-    label="Data types"
+    id="tessera-datagrid-columns-pinning--column-pinning-playground"
+    label="Pin a column"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-resizing--column-resizing-playground"
+    label="Resize a column"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-dragging--column-dragging-playground"
+    label="Move a column"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-visibility--column-visibility-playground"
+    label="Hide and restore a column"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-header-menu--header-menu-playground"
+    label="Open a header menu"
   />

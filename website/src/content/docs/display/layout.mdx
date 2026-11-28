@@ -1,0 +1,29 @@
+---
+title: Column visibility, order and pinning
+revision: 1
+---
+
+import StoryLink from '../../../components/StoryLink.astro'
+
+Use `columnVisibility()` to let readers hide and restore columns in View settings. Protect an identifying column such as an order number with `enableHiding: false`.
+
+Enable `columnDragging()` and set `enableDragging: true` on columns that can move. Use `columnPinning()` with `enablePinning: true` to keep an identifier visible during horizontal scrolling. Setting `pinSides: 'start'` limits the choice to the leading edge. [See the order column definitions](../../features/columns/).
+
+## Live examples in Storybook
+
+- <StoryLink
+    id="tessera-datagrid-columns-visibility--column-visibility-playground"
+    label="Hide and restore a column"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-dragging--column-dragging-playground"
+    label="Move a column"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-pinning--column-pinning-playground"
+    label="Pin a column"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-header-menu--header-menu-playground"
+    label="Open a header menu"
+  />

@@ -1,0 +1,32 @@
+---
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
+import { HeaderAction } from './HeaderAction'
+
+interface Props { href?: string; label: string }
+const { href, label } = Astro.props
+const icon = await Astro.slots.render('default')
+---
+<docs-header-action data-label={label} data-href={href} set:html={renderToString(createElement(HeaderAction, { href, label, icon }))} />
+<script>
+  import { createElement } from 'react'
+  import { hydrateRoot, type Root } from 'react-dom/client'
+  import { HeaderAction } from './HeaderAction'
+
+  class DocsHeaderAction extends HTMLElement {
+    private root?: Root
+    connectedCallback() {
+      const icon = this.querySelector('[data-header-icon]')?.innerHTML
+      if (!icon || this.root) return
+      this.root = hydrateRoot(this, createElement(HeaderAction, { label: this.dataset.label!, href: this.dataset.href, icon }))
+    }
+    disconnectedCallback() {
+      queueMicrotask(() => {
+        if (this.isConnected) return
+        this.root?.unmount()
+        this.root = undefined
+      })
+    }
+  }
+  customElements.define('docs-header-action', DocsHeaderAction)
+</script>

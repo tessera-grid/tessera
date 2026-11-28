@@ -1,30 +1,31 @@
 ---
-title: Quick start
-description: Render your first grid with sorting and resizable columns.
-revision: 1
+title: Your first table
+revision: 2
 ---
 
 import { Code } from '@astrojs/starlight/components'
-import quickStart from '../../../../snippets/quick-start.tsx?raw'
+import records from '../../../../snippets/first-orders.ts?raw'
+import grid from '../../../../snippets/first-table.tsx?raw'
 import StoryLink from '../../../components/StoryLink.astro'
 
-This example renders a list of people with sortable columns and column resizing.
+After [installation](../installation/), build the five-order grid from Home. Create these two files in the same directory.
 
-<Code code={quickStart} lang="tsx" title="People.tsx" />
+## Define the orders and columns
 
-## What happens here
+Keep totals numeric. Sorting uses the underlying value, while the USD format controls its display.
 
-- **`plugins`** turns features on. `columnSorting()` adds sort buttons to headers,
-  `columnSizing()` adds resize handles.
-- **Columns allow features for themselves.** The plugin enables sorting for the table, and
-  `enableSorting: true` allows it for a column.
-- **`dataType`** tells the grid how to display, sort, filter and edit the column's values.
-- **`columns` and `data` keep their identity.** A new array rebuilds the table model, so define
-  columns outside the component or memoize them.
-- **Row ids.** By default a row's id is its `id` field. If your rows don't have a string `id`,
-  pass `getRowId: row => String(row.key)`.
+<Code code={records} lang="ts" title="first-orders.ts" />
 
-<StoryLink
-  id="tessera-datagrid-columns-sorting--column-sorting-playground"
-  label="Sorting in Storybook"
-/>
+## Render the grid
+
+Pass the data and columns to the hook and render `<OrdersTable />` on your application page.
+
+<Code code={grid} lang="tsx" title="first-table.tsx" />
+
+## Try the result
+
+Sort Total in descending order: SO-1046 from Linden Studio comes first at $216. Remove `columnSorting()` and compare: the data stays in place and the sort control disappears. `columnSizing()` enables resizing and `rowSelection()` provides the checkboxes.
+
+<StoryLink id="tessera-datagrid-orders--orders" label="Open orders in Storybook" />
+
+[Read the columns guide](../../features/columns/) · [TypeScript](../typescript/)

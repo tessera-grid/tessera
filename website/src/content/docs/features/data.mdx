@@ -1,22 +1,22 @@
 ---
-title: Data
-description: Pagination, infinite scroll and export.
+title: Client-side and server-side data
+revision: 1
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
 
-Feature guides for data are being written. Until then, try each feature in Storybook:
+When the entire dataset fits in the browser, pass it as `data` and apply sorting and filtering locally. If the browser holds only one page, a local sort can order only those loaded records. To sort across the dataset, let the server apply the sort and filter before it returns the requested range.
+
+[Show request progress and errors](../../data/loading/) · [Choose how to page through results](../../data/pagination/)
+
+## Live examples in Storybook
 
 - <StoryLink
-    id="tessera-datagrid-panels-pagination--pagination-playground"
-    label="Pagination"
+    id="tessera-datagrid-data-loading-server-row-model--server-row-model-playground"
+    label="Server row model"
   />
-- <StoryLink
-    id="tessera-datagrid-data-loading-infinite-scroll--infinite-scroll-playground"
-    label="Infinite scroll"
-  />
-- <StoryLink id="tessera-datagrid-export--export-playground" label="Export" />
 - <StoryLink
     id="tessera-datagrid-data-loading-client-transactions--client-transactions-playground"
     label="Client transactions"
   />
+- <StoryLink id="tessera-datagrid-export--export-playground" label="Export" />

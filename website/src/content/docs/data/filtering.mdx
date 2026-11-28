@@ -1,0 +1,17 @@
+---
+title: Filtering
+revision: 1
+---
+
+import StoryLink from '../../../components/StoryLink.astro'
+
+Add `columnFiltering()` to let users narrow a dataset using its column headers. A text column offers text conditions and a numeric column offers comparisons. Set `enableColumnFilter: false` to exclude a column.
+
+In the [order list](../../features/columns/), filter Customer by `North Pier`, then set Total to greater than 100. Only order `SO-1044` matches both conditions.
+
+## Live examples in Storybook
+
+- <StoryLink
+    id="tessera-datagrid-filtering--filtering-playground"
+    label="Apply filters"
+  />

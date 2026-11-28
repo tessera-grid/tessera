@@ -1,0 +1,10 @@
+---
+title: Data and row IDs
+revision: 1
+---
+
+Pass records in `data` and describe how to read and display their fields in `columns`. Each row needs a stable identifier. Tessera uses a string `id` field by default. For a different key, supply `getRowId`. In an inventory table, for example, the SKU identifies the same row after its stock level changes.
+
+Keep the data array reference stable between renders while the records are unchanged. When a quantity changes, create a new array and replace the affected record. Define static columns outside the component. [Read the columns guide](../../features/columns/).
+
+For a concrete example of using a SKU as the key, see [warehouse inventory](../../data/loading/).

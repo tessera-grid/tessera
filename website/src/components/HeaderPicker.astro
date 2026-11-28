@@ -1,0 +1,29 @@
+---
+interface Props { label: string; kind: 'theme' | 'language' | 'version' }
+---
+<docs-header-picker data-label={Astro.props.label} data-kind={Astro.props.kind}>
+  <div class="picker-fallback"><slot /></div>
+  <div class="picker-control"></div>
+</docs-header-picker>
+<script>
+  import { createElement } from 'react'
+  import { createRoot, type Root } from 'react-dom/client'
+  import { HeaderPicker } from './HeaderPicker'
+  class DocsHeaderPicker extends HTMLElement {
+    private root?: Root
+    connectedCallback() {
+      const select = this.querySelector('select')
+      if (!select) return
+      this.root = createRoot(this.querySelector('.picker-control')!)
+      const kind = this.dataset.kind
+      if (kind !== 'theme' && kind !== 'version' && kind !== 'language') return
+      this.root.render(createElement(HeaderPicker, { select, label: this.dataset.label!, kind }))
+    }
+    disconnectedCallback() { this.root?.unmount() }
+  }
+  customElements.define('docs-header-picker', DocsHeaderPicker)
+</script>
+<style>
+  docs-header-picker { display: contents; }
+  docs-header-picker:has(.picker-control :global(button)) .picker-fallback { display: none; }
+</style>

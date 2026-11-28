@@ -1,0 +1,7 @@
+.notice {
+  --tsr-comp-alert-icon-color: color-mix(
+    in srgb,
+    var(--tsr-sys-warning) 65%,
+    var(--tsr-comp-fg)
+  );
+}

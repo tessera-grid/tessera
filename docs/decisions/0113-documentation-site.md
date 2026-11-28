@@ -81,16 +81,22 @@ Vite, как сама библиотека, собирает статику, и�
 
 ### 3. Разделы
 
-| Раздел               | Страницы                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Getting started**  | Introduction (что это и когда выбирать), Installation (`style.css`, peer-зависимости), Quick start, Core concepts (`useCreateTable` и `<DataGrid>`, плагины, `state` и `handlers`, бизнес-колбэки в фабриках, мемоизация `columns` и `data`), TypeScript                                                                                                                                          |
-| **Core**             | Columns (вложенные шапки, `defaultColumn`), Data и id строк, State, Sizing (высота строк и ширина колонок), Loading (скелет, свечение, `loadError`), Panels (тулбар и нижняя панель), Virtualization и производительность, Server-side — сквозной гайд серверного режима всех фич                                                                                                                 |
-| **Features**         | _Columns:_ Sorting, Filtering (текст, даты, варианты), Quick search, Pinning, Resizing, Reordering, Visibility, Header menu. _Rows:_ Selection, Expanding (дерево и ленивые дети), Grouping, Dragging, Actions, Highlight, Scroll to row, Motion, Back to top. _Cells:_ Editing, Cell selection, Context menu, Keyboard navigation, Overflow tooltip. _Data:_ Pagination, Infinite scroll, Export |
-| **Customization**    | Theming (`colorMode`, три уровня токенов, тёмная тема, высокий и повышенный контраст), Icons, Localization, слоты и `renderComponent`, UI-кит `/ui`                                                                                                                                                                                                                                               |
-| **Plugin authoring** | `definePlugin`, слоты, служебные колонки, локальное состояние, гайды из README                                                                                                                                                                                                                                                                                                                    |
-| **Accessibility**    | WCAG 2.2 AA, карта клавиш, скринридеры, касания                                                                                                                                                                                                                                                                                                                                                   |
-| **API reference**    | Генерируется: опции `useCreateTable`, пропы `DataGrid`, методы экземпляра, опции и хуки каждой фабрики плагина, пропы `/ui`; списки CSS-переменных, ключей `localization` и `icons`                                                                                                                                                                                                               |
-| **Resources**        | Examples (ссылки на истории), Browser support, FAQ, Changelog, Contributing (ведёт на `docs/architecture` и ADR в GitHub)                                                                                                                                                                                                                                                                         |
+В шапке рядом с логотипом Tessera расположены Home, Get started, Guides, API и Storybook.
+Первые четыре ссылки сохраняют язык сайта. Storybook открывает отдельное приложение.
+Слева доступны страницы текущего раздела и ссылки на заголовки открытой страницы.
+На главной видны все группы. React 18 и 19 используют общие руководства и справочник.
+
+| Раздел                 | Страницы                                                                                                                                                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Getting started**    | Introduction (что это и когда выбирать), Installation (`style.css`, peer-зависимости), Quick start, Core concepts (`useCreateTable` и `<DataGrid>`, плагины, `state` и `handlers`, бизнес-колбэки в фабриках, мемоизация `columns` и `data`), TypeScript |
+| **Table fundamentals** | Создание таблицы, данные и идентификаторы, определения колонок, строки, ячейки и состояние. Дополнительные материалы: создание плагинов и ресурсы.                                                                                                       |
+| **Working with data**  | Загрузка, обновление и ошибки, клиентская и серверная обработка, сортировка, фильтрация, пагинация.                                                                                                                                                      |
+| **Table display**      | Размеры, заголовки и группы, панели, подвал и итоги, видимость, порядок и закрепление колонок. Вложенные темы: настройка и доступность.                                                                                                                  |
+| **Customization**      | Theming (`colorMode`, три уровня токенов, тёмная тема, высокий и повышенный контраст), Icons, Localization, слоты и `renderComponent`, UI-кит `/ui`                                                                                                      |
+| **Plugin authoring**   | `definePlugin`, слоты, служебные колонки, локальное состояние, гайды из README                                                                                                                                                                           |
+| **Accessibility**      | WCAG 2.2 AA, карта клавиш, скринридеры, касания                                                                                                                                                                                                          |
+| **API reference**      | Генерируется: опции `useCreateTable`, пропы `DataGrid`, методы экземпляра, опции и хуки каждой фабрики плагина, пропы `/ui`; списки CSS-переменных, ключей `localization` и `icons`                                                                      |
+| **Resources**          | Examples (ссылки на истории), Browser support, FAQ, Changelog, Contributing (ведёт на `docs/architecture` и ADR в GitHub)                                                                                                                                |
 
 Документация для контрибьюторов остаётся в `docs/` и на сайт не переезжает.
 
@@ -157,8 +163,12 @@ API не являются, перечислены в `intentionallyNotExported` 
 приватный, Pages работает только на платном плане GitHub; на бесплатном деплой заработает
 после открытия.
 
-Команды в корне: `docs:dev` (живой сайт), `docs:build` (сайт со справочником и
-Storybook), `docs:shots` (картинки). В барьер AGENTS.md `docs:build` входит при правках
+Команды в корне: `docs:dev` (живой сайт на порту 4321), `docs:build` (сайт со справочником и
+Storybook), `docs:preview` (просмотр сборки на порту 4322), `docs:shots` (картинки).
+В обоих режимах корень `/` перенаправляет на `/tessera/` с HTTP 302 и сохраняет
+параметры запроса. Русская версия открывается по `/tessera/ru/`.
+Повторный запуск dev или preview перезапускает соответствующий сервер проекта.
+В барьер AGENTS.md `docs:build` входит при правках
 `website/` и публичных типов; в CI — всегда.
 
 ### 8. Доступность сайта
@@ -212,7 +222,7 @@ Storybook), `docs:shots` (картинки). В барьер AGENTS.md `docs:bui
 | DC1  | Сайт — Starlight в `website/` со своим `package.json`, собирается в статику с base `/tessera/`; корневой `package.json` не зависит от пакетов сайта, сборка и тесты библиотеки сайт не трогают                 | модульный           |
 | DC2  | Английская локаль — в корне, русская — в `/ru/`; у каждой русской страницы есть английская пара; нет русской — показывается английская с пометкой                                                              | модульный           |
 | DC3  | У пары страниц во frontmatter `revision`; русская с меньшим `revision` показывает плашку «перевод устарел», с большим — роняет проверку                                                                        | модульный           |
-| DC4  | Навигация — восемь разделов по порядку: Getting started, Core, Features, Customization, Plugin authoring, Accessibility, API reference, Resources; Features делится на Columns, Rows, Cells, Data              | модульный           |
+| DC4  | В Guides три группы в порядке Table fundamentals, Working with data, Table display. Оглавление и боковое меню обеих локалей ведут на тематические страницы.                                                    | модульный           |
 | DC5  | У каждого плагина из `/plugins` есть страница фичи, у каждого экспорта `/ui` — раздел на странице UI-кита; новый экспорт без страницы роняет проверку                                                          | этап 2 · модульный  |
 | DC6  | Страница фичи содержит разделы шаблона в его порядке; неприменимый раздел объявлен во frontmatter `notApplicable` с причиной                                                                                   | этап 2 · модульный  |
 | DC7  | API-справочник генерируется из деклараций `.`, `/plugins` и `/ui` при сборке, в git его нет; предупреждение TypeDoc роняет `docs:build`; `ci.yml` собирает сайт на каждый пуш                                  | модульный           |
@@ -224,6 +234,7 @@ Storybook), `docs:shots` (картинки). В барьер AGENTS.md `docs:bui
 | DC13 | Собранные страницы сайта проходят axe с `color-contrast` в светлой и тёмной теме                                                                                                                               | этап 2 · визуальный |
 | DC14 | `README.md` — английская витрина (назначение, установка, пример, ссылки на сайт и Storybook), `README.ru.md` — она же на русском; руководства в README нет                                                     | модульный           |
 | DC15 | JSDoc публичных деклараций `.`, `/plugins` и `/ui` и их членов — на английском, без кириллицы; тип, на который ссылается публичная сигнатура, экспортирован или назван в `intentionallyNotExported` с причиной | модульный           |
+| DC16 | На собранном сайте высота поиска в хедере совпадает с высотой кнопок UI-kit на телефоне и десктопе. Поиск открывается кнопкой и по Ctrl/Cmd+K. После перехода по результату можно выполнить следующий поиск в единственном поле Pagefind и закрыть диалог по Escape. | браузерный |
 
 Модульные тесты читают файлы `website/` (страницы, frontmatter, конфиг навигации, сниппеты),
 экспорты `/plugins` и `/ui`, исходники ключей и токенов и YAML workflow; работу деплоя
@@ -237,6 +248,6 @@ Storybook), `docs:shots` (картинки). В барьер AGENTS.md `docs:bui
    Storybook в `/storybook/`; деплой в `release.yml` и сборка в `ci.yml`; Getting started и
    Core concepts на английском и русском; README и `README.ru.md`; перевод JSDoc публичных
    деклараций на английский; стражи DC1–DC4, DC7–DC9, DC11–DC12, DC14–DC15.
-2. **Этап 2 — фичи.** Страницы Core, Features, Customization, Plugin authoring,
+2. **Этап 2 — фичи.** Страницы Guides, Customization, Plugin authoring,
    Accessibility, Resources по шаблону; гайды из README; стражи DC5–DC6; axe сайта DC13.
 3. **Этап 3 — картинки.** `docs:shots` и `<picture>` на страницах фич; страж DC10.

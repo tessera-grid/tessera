@@ -1,31 +1,31 @@
 ---
-title: Быстрый старт
-description: Первая таблица с сортировкой и изменением ширины колонок.
-revision: 1
+title: Первая таблица
+revision: 2
 ---
 
 import { Code } from '@astrojs/starlight/components'
-import quickStart from '../../../../../snippets/quick-start.tsx?raw'
+import records from '../../../../../snippets/first-orders.ts?raw'
+import grid from '../../../../../snippets/first-table.tsx?raw'
 import StoryLink from '../../../../components/StoryLink.astro'
 
-Пример рисует список людей с сортировкой и изменением ширины колонок.
+После [установки](../installation/) соберём таблицу из пяти заказов с главной страницы. Создайте два файла рядом.
 
-<Code code={quickStart} lang="tsx" title="People.tsx" />
+## Опишите заказы и колонки
 
-## Что здесь происходит
+Сумма хранится как число: сортировка использует исходное значение, а формат USD определяет его отображение.
 
-- **`plugins`** включает возможности. `columnSorting()` добавляет кнопки сортировки в
-  заголовки, `columnSizing()` — ручки изменения ширины.
-- **Колонка разрешает возможность себе.** Плагин включает сортировку у таблицы, а
-  `enableSorting: true` разрешает её колонке.
-- **`dataType`** говорит таблице, как показывать, сортировать, фильтровать и править значения
-  колонки.
-- **У `columns` и `data` постоянная ссылка.** Новый массив пересобирает модель таблицы,
-  поэтому задавайте колонки вне компонента или мемоизируйте их.
-- **Id строк.** По умолчанию id строки — её поле `id`. Если строкового `id` у строк нет,
-  передайте `getRowId: row => String(row.key)`.
+<Code code={records} lang="ts" title="first-orders.ts" />
 
-<StoryLink
-  id="tessera-datagrid-columns-sorting--column-sorting-playground"
-  label="Сортировка в Storybook"
-/>
+## Выведите таблицу
+
+Передайте данные и колонки в хук и выведите `<OrdersTable />` на странице приложения. Для русских заголовков вызовите `orderColumns("ru")`.
+
+<Code code={grid} lang="tsx" title="first-table.tsx" />
+
+## Проверьте результат
+
+Отсортируйте «Сумму» по убыванию: первым окажется SO-1046 от Linden Studio на 216 долларов. Уберите `columnSorting()` и сравните: данные сохранятся, а контрол сортировки исчезнет. За изменение ширины отвечает `columnSizing()`, за флажки — `rowSelection()`.
+
+<StoryLink id="tessera-datagrid-orders--orders" label="Открыть заказы в Storybook" />
+
+[Руководство по колонкам](../../features/columns/) · [TypeScript](../typescript/)

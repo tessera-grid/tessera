@@ -23,9 +23,11 @@ const requirements = tracked('docs/decisions/0*.md').flatMap(file =>
   parseRequirements(read(file), file),
 )
 const tests = [
-  ...tracked('src/*.test.ts', 'src/*.test.tsx').flatMap(file =>
-    parseTestNames(read(file), file),
-  ),
+  ...tracked(
+    'src/*.test.ts',
+    'src/*.test.tsx',
+    'website/scripts/*.test.mjs',
+  ).flatMap(file => parseTestNames(read(file), file)),
   // Истории каталога с `parameters.requirements` (ADR 0093, VR12).
   ...tracked('src/*.stories.tsx').flatMap(file =>
     parseStoryRequirements(read(file), file),

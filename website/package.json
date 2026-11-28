@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --force --host 127.0.0.1 --port 4321",
     "build": "astro build",
-    "preview": "astro preview"
+    "prepreview": "astro preview stop",
+    "preview": "astro preview --host 127.0.0.1 --port 4322",
+    "test:search": "node --test scripts/header-search.test.mjs"
   },
   "devDependencies": {
     "@astrojs/starlight": "^0.43.2",

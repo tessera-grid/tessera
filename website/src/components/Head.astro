@@ -1,0 +1,11 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro'
+import { ClientRouter } from 'astro:transitions'
+---
+<Default />
+<ClientRouter fallback="swap" />
+
+<style is:global>
+  /* Only the section indicator moves when switching documentation pages. */
+  :root { view-transition-name: none; }
+</style>

@@ -1,0 +1,22 @@
+---
+title: Клиентская и серверная обработка
+revision: 1
+---
+
+import StoryLink from '../../../../components/StoryLink.astro'
+
+Когда весь набор помещается в браузере, передайте его в `data` и выполняйте сортировку и фильтрацию локально. Если загружена одна страница, локальная сортировка упорядочит только её записи. Для сортировки по всему набору сервер должен применить сортировку и фильтры до выдачи запрошенного диапазона.
+
+[Показать ход загрузки и ошибки](../../data/loading/) · [Выбрать способ перелистывания](../../data/pagination/)
+
+## Живые примеры в Storybook
+
+- <StoryLink
+    id="tessera-datagrid-data-loading-server-row-model--server-row-model-playground"
+    label="Серверная модель строк"
+  />
+- <StoryLink
+    id="tessera-datagrid-data-loading-client-transactions--client-transactions-playground"
+    label="Клиентские транзакции"
+  />
+- <StoryLink id="tessera-datagrid-export--export-playground" label="Экспорт" />

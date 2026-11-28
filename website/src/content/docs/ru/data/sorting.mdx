@@ -1,0 +1,17 @@
+---
+title: Сортировка
+revision: 1
+---
+
+import StoryLink from '../../../../components/StoryLink.astro'
+
+Сортировка упорядочивает строки по значению колонки. В [реестре заказов](../../features/columns/) сумма хранится числом, поэтому при сравнении не учитывается символ валюты в ячейке.
+
+Подключите `columnSorting()` и разрешите сортировку суммы с помощью `enableSorting: true`. Передайте плагину `initialSorting: [{ id: 'total', desc: true }]`, чтобы при открытии первым оказался самый дорогой заказ. Пользователь может изменить порядок в заголовке.
+
+## Живые примеры в Storybook
+
+- <StoryLink
+    id="tessera-datagrid-columns-sorting--column-sorting-playground"
+    label="Изменить сортировку"
+  />

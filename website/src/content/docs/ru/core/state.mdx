@@ -1,0 +1,11 @@
+---
+title: Состояние таблицы
+revision: 1
+---
+
+import { Code } from '@astrojs/starlight/components'
+import controlled from '../../../../../snippets/controlled-state.tsx?raw'
+
+Для обычного просмотра достаточно передать данные. Когда добавляете плагины, таблица может сама хранить пользовательские настройки. Если раскладку нужно сохранять в приложении, передайте нужные срезы колонок (например, порядок или видимость) в `state`, а обработчики изменений — в `handlers`. Состояние конкретного плагина передают его фабрике: например, `sorting` и `onSortingChange` принимает `columnSorting()`. [Примеры управления состоянием](../../getting-started/core-concepts/).
+
+<Code code={controlled} lang="tsx" title="SelectableItems.tsx" />

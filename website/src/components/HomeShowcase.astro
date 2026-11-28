@@ -1,0 +1,99 @@
+<div class="home-showcase not-content"><div class="panels"><slot /></div></div>
+
+<style is:global>
+  :root:has(.home-showcase) {
+    --sl-color-bg-nav: var(--docs-canvas);
+    --sl-color-bg-sidebar: var(--docs-canvas);
+  }
+  :root:has(.home-showcase) :is(.header, .sidebar-pane) {
+    border-color: transparent;
+  }
+  main:has(.home-showcase) > .content-panel:has(#_top) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .content-panel:has(.home-showcase) { padding: 0; border: 0; }
+  .content-panel:has(.home-showcase) > .sl-container { max-width: none; }
+  .home-showcase { container-type: inline-size; }
+  .home-showcase .panels {
+    --gutter: max(var(--sl-content-pad-x), calc((100% - 76rem) / 2));
+    display: grid;
+    gap: 1rem;
+    padding-block-end: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-showcase :is(.plugins, .virtual) { margin-inline: var(--gutter); }
+  .home-showcase section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(1.1rem, 3cqi, 2.25rem);
+    border-radius: 1rem;
+    color: var(--docs-ink);
+    background: color-mix(in srgb, var(--tone) 23%, var(--docs-canvas));
+  }
+  .home-showcase .hero {
+    display: grid;
+    align-items: center;
+    padding-inline: var(--gutter);
+    padding-block: clamp(2rem, 5cqi, 5rem);
+    border-radius: 0;
+    background: radial-gradient(ellipse 74% 50% at 74% 50%,
+      color-mix(in srgb, var(--docs-blue) 38%, var(--docs-canvas)),
+      color-mix(in srgb, var(--docs-blue) 14%, var(--docs-canvas)) 58%,
+      var(--docs-canvas));
+  }
+  .home-showcase .plugins { --tone: #8b5cf6; }
+  .home-showcase .virtual { --tone: #6366f1; }
+  [data-theme='dark'] .home-showcase .plugins { --tone: #a78bfa; }
+  [data-theme='dark'] .home-showcase .virtual { --tone: #818cf8; }
+  .home-showcase section :is(p,h2,figure,pre) { margin: 0; }
+  .home-showcase section h2 {
+    font-size: clamp(1.5rem, 1.15rem + 1.4cqi, 2.25rem);
+    line-height: 1.12;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .home-showcase .hero h2 { font-size: clamp(2rem, 1.3rem + 2.5cqi, 3.75rem); }
+  .home-showcase .hero > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+  .home-showcase section a { color: inherit; text-underline-offset: .2em; }
+  .home-showcase .hero > div:first-child p a {
+    display: inline-block; padding: .55em 1em; border-radius: .5rem;
+    background: var(--docs-ink); color: var(--docs-canvas); text-decoration: none; font-weight: 650;
+  }
+  .home-showcase inventory-preview { min-width: 0; overflow-x: auto; }
+  .home-showcase .example > a { justify-self: start; font-size: .875rem; }
+  .home-showcase :is(pre,figure) {
+    border-radius: .65rem; background: var(--docs-canvas); padding: 1rem;
+    font-size: .9rem;
+  }
+  .home-showcase pre { line-height: 1.65; }
+  .home-showcase figcaption { font-weight: 600; margin-bottom: .55rem; }
+  .home-showcase .row-map {
+    display: grid; grid-template-columns: 1fr; padding: 1.25rem 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 .38rem, color-mix(in srgb,var(--tone) 20%,transparent) .38rem .46rem);
+  }
+  .home-showcase .row-map span {
+    background: color-mix(in srgb,var(--tone) 20%,var(--docs-canvas));
+    border-inline-start: .25rem solid var(--tone);
+    padding-inline: .6rem; font: .8rem/1.6 monospace;
+  }
+  .home-showcase section > p:last-child { margin-top: auto; }
+  @container (min-width: 38rem) {
+    .home-showcase .panels {
+      grid-template-columns: var(--gutter) repeat(2,minmax(0,1fr)) var(--gutter);
+      column-gap: 0;
+    }
+    .home-showcase .hero { grid-column: 1 / -1; }
+    .home-showcase .plugins { grid-column: 2; margin-inline: 0 .5rem; }
+    .home-showcase .virtual { grid-column: 3; margin-inline: .5rem 0; }
+  }
+  @container (min-width: 52rem) {
+    .home-showcase .hero { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 2rem; }
+  }
+</style>

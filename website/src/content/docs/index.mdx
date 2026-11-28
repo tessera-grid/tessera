@@ -1,11 +1,53 @@
 ---
 title: Tessera
-description: A headless, plugin-driven data grid for React.
-template: splash
-hero:
-  tagline: Your table, your components, your rules.
-  actions:
-    - text: Get started
-      link: getting-started/introduction/
-      icon: right-arrow
+revision: 7
 ---
+
+import HomeInventory from '../../components/HomeInventory.astro'
+import HomeShowcase from '../../components/HomeShowcase.astro'
+
+<HomeShowcase>
+<section class="hero">
+<div>
+
+## Tessera — a ready-to-use React data grid
+
+Search, filter and sort large datasets in a virtualized React grid built on TanStack Table. Plugins add the tools your users need, from column controls and pagination to grouping and cell editing.
+
+[Documentation](./guides/)
+
+</div>
+<div class="example">
+
+<HomeInventory />
+
+
+</div>
+</section>
+<section class="plugins">
+
+## Add the actions you need
+
+These three plugins enable sorting, column resizing and row selection. The toolbar and pagination in the live example are also configured through plugins.
+
+<pre><code>{`plugins: [
+  columnSorting(),
+  columnSizing(),
+  rowSelection(),
+]`}</code></pre>
+
+[Build your first table](./getting-started/quick-start/)
+
+</section>
+<section class="virtual">
+
+## Scroll through large lists
+
+Tessera renders the rows in view and a small buffer around them. The rest of the list takes up scroll space without adding a cell for every value.
+
+<figure><figcaption>Visible rows within the list</figcaption><div class="row-map" aria-hidden="true"><span>048</span><span>049</span><span>050</span></div></figure>
+
+[Explore the row model](./features/rows/)
+
+</section>
+</HomeShowcase>

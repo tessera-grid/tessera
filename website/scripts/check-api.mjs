@@ -4,7 +4,7 @@
 
 import { fileURLToPath } from 'node:url'
 
-import { Application, LogLevel } from 'typedoc'
+import { Application, LogLevel, normalizePath } from 'typedoc'
 
 import config from '../typedoc.config.mjs'
 
@@ -57,7 +57,7 @@ if (app.logger.hasErrors() || app.logger.hasWarnings()) {
   process.exit(1)
 }
 const russian = russianComments(
-  app.serializer.projectToObject(project, process.cwd()),
+  app.serializer.projectToObject(project, normalizePath(process.cwd())),
 )
 if (russian.length) {
   console.error(

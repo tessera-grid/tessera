@@ -2,5 +2,10 @@
 
 export const STORYBOOK_DIR = 'storybook'
 
-export const storyUrl = (base, id) =>
-  `${base.endsWith('/') ? base : `${base}/`}${STORYBOOK_DIR}/?path=/story/${id}`
+export const storybookRoot = (base, devUrl) =>
+  devUrl
+    ? `${devUrl.protocol}//${devUrl.hostname}:6006/`
+    : `${base.replace(/\/?$/, '/')}${STORYBOOK_DIR}/`
+
+export const storyUrl = (base, id, devUrl) =>
+  `${storybookRoot(base, devUrl)}?path=/story/${id}`

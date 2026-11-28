@@ -1,0 +1,17 @@
+---
+title: Sorting
+revision: 1
+---
+
+import StoryLink from '../../../components/StoryLink.astro'
+
+Sorting orders rows by a column’s underlying value. In the [order list](../../features/columns/), the total is a number, so the sort compares dollar amounts even though the cell displays a currency symbol.
+
+Add `columnSorting()` and allow sorting on Total with `enableSorting: true`. To start with the largest order, pass `initialSorting: [{ id: 'total', desc: true }]` to the plugin. The header lets the reader change the order.
+
+## Live examples in Storybook
+
+- <StoryLink
+    id="tessera-datagrid-columns-sorting--column-sorting-playground"
+    label="Change the sort order"
+  />

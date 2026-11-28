@@ -1,0 +1,11 @@
+---
+title: Table state
+revision: 1
+---
+
+import { Code } from '@astrojs/starlight/components'
+import controlled from '../../../../snippets/controlled-state.tsx?raw'
+
+For a read-only grid, start by supplying the data. As you add plugins, the table can manage user settings internally. To save the layout in your application, pass the column state you own (such as order or visibility) in `state` and its change callbacks in `handlers`. A plugin takes its own state in its factory options. For example, `columnSorting()` accepts `sorting` and `onSortingChange`. [See controlled state examples](../../getting-started/core-concepts/).
+
+<Code code={controlled} lang="tsx" title="SelectableItems.tsx" />

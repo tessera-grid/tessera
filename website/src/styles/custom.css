@@ -1,12 +1,86 @@
-/* Акцент сайта — из палитры brand/ (градиент знака): синий в светлой и тёмной теме. */
-:root {
-  --sl-color-accent-low: #172554;
-  --sl-color-accent: #3b82f6;
-  --sl-color-accent-high: #bfdbfe;
+/* Brand roles from brand/README.md. Starlight's white/black scale follows the theme. */
+:root,
+::backdrop {
+  --docs-ink: #fafafa;
+  --docs-canvas: #0a0a0a;
+  --docs-muted: #a1a1a1;
+  --docs-blue: #3b82f6;
+  --sl-color-white: var(--docs-ink);
+  --sl-color-black: var(--docs-canvas);
+  --sl-color-gray-1: color-mix(
+    in srgb,
+    var(--docs-ink) 88%,
+    var(--docs-canvas)
+  );
+  --sl-color-gray-2: color-mix(in srgb, var(--docs-muted) 75%, var(--docs-ink));
+  --sl-color-gray-3: var(--docs-muted);
+  --sl-color-gray-4: color-mix(
+    in srgb,
+    var(--docs-ink) 46%,
+    var(--docs-canvas)
+  );
+  --sl-color-gray-5: color-mix(
+    in srgb,
+    var(--docs-ink) 22%,
+    var(--docs-canvas)
+  );
+  --sl-color-gray-6: color-mix(
+    in srgb,
+    var(--docs-ink) 10%,
+    var(--docs-canvas)
+  );
+  --sl-color-gray-7: color-mix(in srgb, var(--docs-ink) 5%, var(--docs-canvas));
+  --sl-color-text: var(--docs-ink);
+  --sl-color-bg-nav: var(--sl-color-gray-7);
+  --sl-color-bg-sidebar: var(--sl-color-gray-7);
+  --sl-color-hairline: var(--sl-color-gray-6);
+  --sl-color-accent: var(--docs-blue);
+  --sl-color-accent-high: color-mix(
+    in srgb,
+    var(--docs-blue) 68%,
+    var(--docs-ink)
+  );
+  --sl-color-accent-low: color-mix(
+    in srgb,
+    var(--docs-blue) 18%,
+    var(--docs-canvas)
+  );
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-bg-accent: var(--sl-color-text-accent);
+  --sl-color-text-invert: var(--docs-canvas);
 }
 
-:root[data-theme='light'] {
-  --sl-color-accent-low: #dbeafe;
-  --sl-color-accent: #0062d6;
-  --sl-color-accent-high: #0b3a8a;
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --docs-ink: #171717;
+  --docs-canvas: #fafafa;
+  --docs-muted: #737373;
+  --docs-blue: #0070f3;
+  /* Deepen the brand blue for small link text on the light canvas. */
+  --sl-color-text-accent: color-mix(
+    in srgb,
+    var(--docs-blue) 88%,
+    var(--docs-ink)
+  );
+}
+
+:focus-visible {
+  outline-color: var(--docs-ink);
+}
+.tsr-docs-title .site-title img {
+  width: 8rem;
+  height: auto;
+}
+#starlight__sidebar a.subheading-link {
+  padding-inline-start: 1.25rem;
+}
+@media (max-width: 49.99rem) {
+  :root {
+    --sl-nav-height: 6rem;
+  }
+}
+@media (max-width: 49.99rem) {
+  .sl-menu-button {
+    top: 0.8rem;
+  }
 }

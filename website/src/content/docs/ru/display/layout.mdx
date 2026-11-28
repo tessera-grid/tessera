@@ -1,0 +1,29 @@
+---
+title: Видимость, порядок и закрепление колонок
+revision: 1
+---
+
+import StoryLink from '../../../../components/StoryLink.astro'
+
+Подключите `columnVisibility()`, чтобы пользователь мог скрывать и возвращать колонки в настройках вида. Поле, по которому узнают запись, например номер заказа, можно защитить с помощью `enableHiding: false`.
+
+Для перестановки подключите `columnDragging()` и задайте `enableDragging: true` подвижным колонкам. Чтобы номер оставался видимым при горизонтальной прокрутке, подключите `columnPinning()` и разрешите `enablePinning: true`. Опция `pinSides: 'start'` ограничит закрепление начальным краем. [Определения колонок реестра заказов](../../features/columns/).
+
+## Живые примеры в Storybook
+
+- <StoryLink
+    id="tessera-datagrid-columns-visibility--column-visibility-playground"
+    label="Скрыть и вернуть колонку"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-dragging--column-dragging-playground"
+    label="Перетащить колонку"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-pinning--column-pinning-playground"
+    label="Закрепить колонку"
+  />
+- <StoryLink
+    id="tessera-datagrid-columns-header-menu--header-menu-playground"
+    label="Открыть меню заголовка"
+  />

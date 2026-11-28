@@ -1,0 +1,32 @@
+---
+title: Panels, footer and totals
+revision: 1
+---
+
+import StoryLink from '../../../components/StoryLink.astro'
+
+The toolbar holds actions above the grid. The status bar gives feedback below it. Use a footer to align labels or totals with individual columns.
+
+| Goal                           | Where to configure it                                                                                                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Show actions and status        | The toolbar and status bar appear when they have content. Use `enableToolbar` and `enableStatusBar` to control their visibility.                                                                                                                 |
+| Add a footer below the columns | Set `enableFooter`. The footer stays pinned to the bottom of the scroll area by default. Set `footerPosition: 'inline'` to place it after the last row. For calculated totals, add `columnTotals()` and give the column an aggregation function. |
+
+## Live examples in Storybook
+
+- <StoryLink
+    id="tessera-datagrid-panels-toolbar--toolbar-playground"
+    label="Toolbar"
+  />
+- <StoryLink
+    id="tessera-datagrid-panels-status-bar--status-bar-playground"
+    label="Status bar"
+  />
+- <StoryLink
+    id="tessera-datagrid-core-footer--footer-playground"
+    label="Footer position"
+  />
+- <StoryLink
+    id="tessera-datagrid-core-column-totals--column-totals-playground"
+    label="Column totals"
+  />

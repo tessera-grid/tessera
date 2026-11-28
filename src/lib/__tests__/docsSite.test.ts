@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
@@ -33,10 +33,14 @@ const SITE_PACKAGES = [
 const pages = (dir = DOCS): { id: string; text: string }[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const path = join(dir, entry.name)
-    if (entry.isDirectory())
-      return relative(DOCS, path).split('/').at(-1) === 'api' ? [] : pages(path)
+    if (entry.isDirectory()) return entry.name === 'api' ? [] : pages(path)
     return /\.mdx?$/.test(entry.name)
-      ? [{ id: relative(DOCS, path), text: readFileSync(path, 'utf8') }]
+      ? [
+          {
+            id: relative(DOCS, path).split(sep).join('/'),
+            text: readFileSync(path, 'utf8'),
+          },
+        ]
       : []
   })
 
@@ -101,30 +105,30 @@ describe('Docs site', () => {
     }
   })
 
-  it('DC4: навигация — восемь разделов по порядку, Features делится на Columns, Rows, Cells, Data', () => {
+  it('DC4: Guides показывает три тематические группы с локализованными страницами', () => {
     const sidebar = read('website/sidebar.mjs')
-    const list = sidebar.slice(sidebar.indexOf('export const sidebar'))
-    const order = [
-      ...list.matchAll(/^ {2}(?:group\('([^']+)'|(typeDocSidebarGroup))/gm),
-    ].map(match => match[1] ?? 'API reference')
-    expect(order).toEqual([
-      'Getting started',
-      'Core',
-      'Features',
-      'Customization',
-      'Plugin authoring',
-      'Accessibility',
-      'API reference',
-      'Resources',
+    const groups = [
+      ...sidebar.matchAll(
+        /^ {2}group\('([^']+)', '([^']+)', \[([\s\S]*?)^ {2}\]\),/gm,
+      ),
+    ].slice(1)
+    expect(groups.map(m => [m[1], m[2]])).toEqual([
+      ['Table fundamentals', 'Основы таблицы'],
+      ['Working with data', 'Работа с данными'],
+      ['Table display', 'Отображение таблицы'],
     ])
-    expect(sidebar).toContain("export const API_LABEL = 'API reference'")
-    const features = list.slice(
-      list.indexOf("group('Features'"),
-      list.indexOf("group('Customization'"),
-    )
-    expect([...features.matchAll(/'features\/(\w+)'/g)].map(m => m[1])).toEqual(
-      ['columns', 'rows', 'cells', 'data'],
-    )
+    for (const [, en, ru, entries] of groups) {
+      for (const locale of ['', 'ru/']) {
+        const index = read('website/src/content/docs', locale, 'guides.mdx')
+        const section = index
+          .split('## ' + (locale ? ru : en) + '\n')[1]
+          ?.split('\n## ')[0]
+        for (const [, slug] of entries.matchAll(/^ {4}'([^']+)',/gm)) {
+          expect(section).toContain('](../' + slug + '/)')
+          expect(existsSync(join(DOCS, locale, slug + '.mdx'))).toBe(true)
+        }
+      }
+    }
     expect(read('website/astro.config.mjs')).toMatch(
       /sidebar: \{ label: API_LABEL/,
     )
@@ -195,7 +199,9 @@ describe('Docs site', () => {
       for (const [, path] of text.matchAll(/from '([^']+)\?raw'/g)) {
         imports++
         const file = resolve(DOCS, id, '..', path)
-        expect(relative(WEBSITE, file), `${id}: ${path}`).toMatch(/^snippets\//)
+        expect(relative(WEBSITE, file).split(sep)[0], `${id}: ${path}`).toBe(
+          'snippets',
+        )
         expect(existsSync(file), `${id}: ${path}`).toBe(true)
       }
     }
@@ -230,9 +236,9 @@ describe('Docs site', () => {
     expect(docs).toContain('run: npm run docs:build\n')
     expect(docs).toContain('path: website/dist')
     expect(docs).toMatch(/uses: actions\/deploy-pages@v\d+/)
-    const title = read('website/src/components/SiteTitle.astro')
-    expect(title).toContain("import pkg from '../../../package.json'")
-    expect(title).toContain('v{pkg.version}')
+    const sidebar = read('website/src/components/Sidebar.astro')
+    expect(sidebar).toContain("import pkg from '../../../package.json'")
+    expect(sidebar).toContain('v{pkg.version}')
   })
 
   it('DC14: README.md — английская витрина со ссылками на сайт и Storybook, README.ru.md — она же на русском; руководства в README нет', () => {

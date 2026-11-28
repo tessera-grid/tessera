@@ -1,0 +1,19 @@
+---
+title: Заголовки и группы
+revision: 1
+---
+
+import { Code } from '@astrojs/starlight/components'
+import groups from '../../../../../snippets/grouped-order-columns.ts?raw'
+import StoryLink from '../../../../components/StoryLink.astro'
+
+В [реестре заказов](../../features/columns/) поля Order и Customer относятся к реквизитам заказа. Чтобы подписать номер и клиента общим заголовком Order details, поместите эти две колонки в родительскую. Передайте `groupedOrderColumns` в `useCreateTable` вместо `orderColumns`. Сумма сохранит собственный заголовок и начальную сортировку.
+
+<Code code={groups} lang="ts" title="grouped-order-columns.ts" />
+
+## Живые примеры в Storybook
+
+- <StoryLink
+    id="tessera-datagrid-columns-header-groups--header-groups-playground"
+    label="Посмотреть группы заголовков"
+  />

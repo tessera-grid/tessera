@@ -1,0 +1,20 @@
+---
+title: Table and row sizing
+revision: 1
+---
+
+import StoryLink from '../../../components/StoryLink.astro'
+
+Choose a viewport height for the grid and a row height for the density you need. Column widths can be set independently.
+
+| Goal                               | Where to configure it                                                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Reserve a fixed-height scroll area | Pass `height` to `DataGrid`. Use `maxHeight` for an upper bound.                                                             |
+| Change row density                 | Set `rowHeight` in `useCreateTable`. Set an individual column's width with `size`, or the default with `defaultColumn.size`. |
+
+## Live examples in Storybook
+
+- <StoryLink
+    id="tessera-datagrid-core-sizing--sizing-playground"
+    label="Grid and row sizing"
+  />

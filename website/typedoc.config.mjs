@@ -39,7 +39,7 @@ const INTERNAL = {
 
 export default {
   entryPoints: ['../src/index.ts', '../src/plugins.ts', '../src/ui.ts'],
-  tsconfig: '../tsconfig.json',
+  tsconfig: './tsconfig.typedoc.json',
   excludePrivate: true,
   excludeInternal: true,
   excludeExternals: true,

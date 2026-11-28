@@ -1,0 +1,46 @@
+---
+title: Loading, refresh and errors
+revision: 1
+---
+
+import { Code } from '@astrojs/starlight/components'
+import inventory from '../../../../snippets/inventory-grid.tsx?raw'
+import StoryLink from '../../../components/StoryLink.astro'
+
+Your application makes the request and passes the result to the table. Choose the loading state based on what the user has already seen.
+
+| Situation                            | What to pass                                   | What the user sees                                                                                                                       |
+| ------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Fetching records for the first time  | `loading: 'initial'`                           | Skeleton rows.                                                                                                                           |
+| Updating a previously loaded dataset | Previous `data` and `loading: 'refresh'`       | Existing rows stay visible. A refresh indicator appears if the request takes time.                                                       |
+| The request returned an empty list   | `data: []`, `loading: false`, no error         | An empty-state message.                                                                                                                  |
+| The request failed                   | `loadError` and an optional `onRetry` callback | Existing rows remain visible alongside the error. An empty grid shows an error message with a retry action when a callback is available. |
+
+## Example: warehouse inventory
+
+The inventory service returns a SKU, product name and available quantity. The component below receives the last result, the request state and a retry callback. Before the first successful response, `items` is `undefined`. A successful response can contain an empty array.
+
+<Code code={inventory} lang="tsx" title="inventory-grid.tsx" />
+
+For the first request, pass `pending={true}` and omit `items`. When the response arrives, supply the array and clear `pending`. Keep that array during the next request so staff can still read the stock levels. If the refresh fails, supply the error and clear `pending`. The retry action calls `reload`. After a successful retry, pass the new stock levels and clear the error.
+
+If the server handles pagination or loads additional rows as the user scrolls, see the [data guide](../../features/data/).
+
+## Live examples in Storybook
+
+- <StoryLink
+    id="tessera-datagrid-data-loading-skeleton--skeleton-playground"
+    label="Initial load"
+  />
+- <StoryLink
+    id="tessera-datagrid-data-loading-refresh--refresh-playground"
+    label="Refresh"
+  />
+- <StoryLink
+    id="tessera-datagrid-data-loading-load-error--load-error-playground"
+    label="Load error and retry"
+  />
+- <StoryLink
+    id="tessera-datagrid-core-stubs--stubs-playground"
+    label="Empty states"
+  />
