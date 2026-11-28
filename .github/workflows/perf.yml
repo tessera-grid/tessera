@@ -31,7 +31,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.repository.private == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
       - name: Resolve base
         id: base
@@ -54,10 +54,13 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           case "$EVENT" in
-            workflow_dispatch) echo "ref=$INPUT_REF" >> "$GITHUB_OUTPUT" ;;
-            pull_request) echo "ref=$PR_BASE" >> "$GITHUB_OUTPUT" ;;
-            schedule) echo "ref=$(git describe --tags --abbrev=0 --match 'v*')" >> "$GITHUB_OUTPUT" ;;
+            workflow_dispatch) ref=$INPUT_REF ;;
+            pull_request) ref=$PR_BASE ;;
+            schedule) ref=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || git rev-parse HEAD^) ;;
           esac
+          sha=$(git rev-parse --verify --end-of-options "${ref}^{commit}")
+          echo "Comparing against $ref ($sha)"
+          echo "ref=$sha" >> "$GITHUB_OUTPUT"
       - name: Compare
         env:
           REF: ${{ steps.base.outputs.ref }}

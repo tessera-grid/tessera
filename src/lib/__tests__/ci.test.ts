@@ -100,7 +100,16 @@ describe('CI', () => {
   })
 
   it('CI4: окружение — Node из .nvmrc, npm ci по lockfile, браузеры Playwright из кэша', () => {
-    expect(readFileSync(join(ROOT, '.nvmrc'), 'utf8').trim()).toMatch(/^\d+$/)
+    const node = readFileSync(join(ROOT, '.nvmrc'), 'utf8').trim()
+    expect(node).toMatch(/^\d+\.\d+\.\d+$/)
+    const docker = readFileSync(join(ROOT, 'tools/ci-linux/Dockerfile'), 'utf8')
+    expect(docker).toContain(`FROM node:${node}-`)
+    const lock = JSON.parse(
+      readFileSync(join(ROOT, 'package-lock.json'), 'utf8'),
+    )
+    expect(docker).toContain(
+      `FROM mcr.microsoft.com/playwright:v${lock.packages['node_modules/playwright'].version}-noble`,
+    )
     for (const file of ALL) {
       const text = workflow(file)
       const setups = text.match(/uses: actions\/setup-node@v\d+/g) ?? []
@@ -108,6 +117,8 @@ describe('CI', () => {
       expect(fromFile.length, file).toBe(setups.length)
       for (const id of jobIds(text)) {
         const job = jobOf(text, id)
+        if (job.includes('runs-on:'))
+          expect(job).toMatch(/^ {4}runs-on: ubuntu-24\.04$/m)
         const runs = runsOf(job)
         // Паритет движка строк ставит свежую TanStack 9.x поверх lockfile (ADR 0200, EN23).
         const installs = runs.filter(run => /^npm install\b/.test(run))

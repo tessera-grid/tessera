@@ -36,5 +36,21 @@ baseline, состояния каталога и тестовые стенды �
 docker compose -f tools/ci-linux/compose.yaml run --rm tests guides merge
 ```
 
-При обновлении Playwright в lockfile обновите тег его Ubuntu-образа в Dockerfile.
+Для полной perf-матрицы запустите тот же образ отдельно от других проверок.
+Скопируйте отчёт в новый каталог, чтобы сохранить результаты предыдущего прогона.
+
+```sh
+docker compose -f tools/ci-linux/compose.yaml run --name tessera-perf --entrypoint npm tests run perf
+docker cp tessera-perf:/workspace/performance-results ./performance-results/docker-perf
+docker rm tessera-perf
+```
+
+Для сборки Storybook используйте `--entrypoint npm tests run build-storybook` или
+`--entrypoint npm tests run build-storybook:public`. Для `perf:compare` и
+`perf:selftest` нужна история Git. Образ содержит только исходники, поэтому для
+этих двух команд подготовьте отдельную копию репозитория внутри контейнера.
+
+GitHub Actions и Docker используют Ubuntu 24.04 и Node с точностью до патча.
+При изменении `.nvmrc` обновите тег Node в Dockerfile, а при обновлении Playwright
+в lockfile — тег его Ubuntu-образа. Согласованность версий проверяет CI4.
 Чтобы сохранить контейнер и снимки упавших тестов для разбора, опустите `--rm`.

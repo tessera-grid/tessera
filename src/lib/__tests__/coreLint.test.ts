@@ -18,8 +18,8 @@ describe('линт сборки ядра (ADR 0171)', () => {
     ]
     for (const file of files) {
       const config = await eslint.calculateConfigForFile(file)
-      expect([2, 'error']).toContain(
-        severityOf(config.rules['react-hooks/refs']),
+      expect([2, 'error'], file).toContain(
+        severityOf(config?.rules?.['react-hooks/refs']),
       )
     }
     const results = await eslint.lintFiles(files)
