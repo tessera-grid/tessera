@@ -12,6 +12,7 @@ export default tseslint.config(
       'storybook-static',
       'storybook-public',
       'coverage',
+      'performance-results',
       // Сайт документации (ADR 0113): зависимости, сборка, сгенерированный справочник.
       'website/node_modules',
       'website/dist',

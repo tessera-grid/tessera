@@ -21,7 +21,6 @@ import HomeShowcase from '../../../components/HomeShowcase.astro'
 
 <HomeInventory />
 
-
 </div>
 </section>
 <section class="plugins">
@@ -30,11 +29,13 @@ import HomeShowcase from '../../../components/HomeShowcase.astro'
 
 Эти три плагина включают сортировку, изменение ширины колонок и выбор строк. Тулбар и пагинация в примере выше тоже подключаются через плагины.
 
-<pre><code>{`plugins: [
+<pre>
+  <code>{`plugins: [
   columnSorting(),
   columnSizing(),
   rowSelection(),
-]`}</code></pre>
+]`}</code>
+</pre>
 
 [Собрать первую таблицу](./getting-started/quick-start/)
 
@@ -45,7 +46,14 @@ import HomeShowcase from '../../../components/HomeShowcase.astro'
 
 Tessera рисует строки в видимой области и несколько соседних про запас. Остальные занимают место в прокрутке, поэтому даже для длинного списка в DOM попадает лишь часть ячеек.
 
-<figure><figcaption>Видимые строки внутри списка</figcaption><div class="row-map" aria-hidden="true"><span>048</span><span>049</span><span>050</span></div></figure>
+<figure>
+  <figcaption>Видимые строки внутри списка</figcaption>
+  <div class="row-map" aria-hidden="true">
+    <span>048</span>
+    <span>049</span>
+    <span>050</span>
+  </div>
+</figure>
 
 [Как устроены строки](./features/rows/)
 

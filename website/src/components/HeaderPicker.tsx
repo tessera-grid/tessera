@@ -9,10 +9,12 @@ import { SelectTrigger } from '../../../src/lib/ui/SelectTrigger/SelectTrigger'
 /** Starlight supplies the localized options and handles navigation and theme persistence. */
 export function HeaderPicker({
   select,
+  onChange,
   label,
   kind,
 }: {
   select: HTMLSelectElement
+  onChange: (value: string) => void
   kind: 'theme' | 'language' | 'version'
   label: string
 }) {
@@ -24,8 +26,7 @@ export function HeaderPicker({
   function choose(next: string | null) {
     if (next === null) return
     setValue(next)
-    select.value = next
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    onChange(next)
   }
   const current = select.selectedOptions[0]?.text ?? ''
   const russian = document.documentElement.lang === 'ru'

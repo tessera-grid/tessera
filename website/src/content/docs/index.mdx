@@ -21,7 +21,6 @@ Search, filter and sort large datasets in a virtualized React grid built on TanS
 
 <HomeInventory />
 
-
 </div>
 </section>
 <section class="plugins">
@@ -30,11 +29,13 @@ Search, filter and sort large datasets in a virtualized React grid built on TanS
 
 These three plugins enable sorting, column resizing and row selection. The toolbar and pagination in the live example are also configured through plugins.
 
-<pre><code>{`plugins: [
+<pre>
+  <code>{`plugins: [
   columnSorting(),
   columnSizing(),
   rowSelection(),
-]`}</code></pre>
+]`}</code>
+</pre>
 
 [Build your first table](./getting-started/quick-start/)
 
@@ -45,7 +46,14 @@ These three plugins enable sorting, column resizing and row selection. The toolb
 
 Tessera renders the rows in view and a small buffer around them. The rest of the list takes up scroll space without adding a cell for every value.
 
-<figure><figcaption>Visible rows within the list</figcaption><div class="row-map" aria-hidden="true"><span>048</span><span>049</span><span>050</span></div></figure>
+<figure>
+  <figcaption>Visible rows within the list</figcaption>
+  <div class="row-map" aria-hidden="true">
+    <span>048</span>
+    <span>049</span>
+    <span>050</span>
+  </div>
+</figure>
 
 [Explore the row model](./features/rows/)
 

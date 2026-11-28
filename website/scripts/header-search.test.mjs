@@ -92,7 +92,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
   await page.locator('.storybook-link a').focus()
   for (const [button, text] of tips) {
     await page.keyboard.press('Tab')
-    assert(await button.evaluate(el => el === document.activeElement))
+    assert(await button.evaluate(el => el === el.ownerDocument.activeElement))
     await tooltip.filter({ hasText: text }).waitFor()
   }
   await theme.click()

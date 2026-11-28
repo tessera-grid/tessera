@@ -17,7 +17,11 @@ interface Props { label: string; kind: 'theme' | 'language' | 'version' }
       this.root = createRoot(this.querySelector('.picker-control')!)
       const kind = this.dataset.kind
       if (kind !== 'theme' && kind !== 'version' && kind !== 'language') return
-      this.root.render(createElement(HeaderPicker, { select, label: this.dataset.label!, kind }))
+      const onChange = (value: string) => {
+        select.value = value
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      this.root.render(createElement(HeaderPicker, { select, onChange, label: this.dataset.label!, kind }))
     }
     disconnectedCallback() { this.root?.unmount() }
   }
