@@ -27,9 +27,7 @@
       ) /
       var(--_count)
   );
-  border-radius: calc(
-    var(--tsr-comp-segments-radius) - var(--tsr-comp-segments-padding)
-  );
+  border-radius: var(--tsr-comp-segments-item-radius);
   background-color: var(--tsr-comp-segments-selected-bg);
   box-shadow: var(--tsr-comp-segments-selected-shadow);
   transform: translateX(calc(var(--_index) * (100% + var(--_gap))));
@@ -52,9 +50,7 @@
   line-height: var(--tsr-comp-button-icon-size);
   background-color: transparent;
   border: 0;
-  border-radius: calc(
-    var(--tsr-comp-segments-radius) - var(--tsr-comp-segments-padding)
-  );
+  border-radius: var(--tsr-comp-segments-item-radius);
   cursor: pointer;
   transition: var(--tsr-comp-segments-transition);
 }

@@ -830,7 +830,11 @@
   /* Подпись — как у кнопки с подписью (ADR 0097), а не шрифт окружения (SG6). */
   --tsr-comp-segments-font-size: var(--tsr-comp-button-font-size);
   --tsr-comp-segments-font-weight: var(--tsr-comp-button-font-weight);
-  --tsr-comp-segments-radius: var(--tsr-comp-control-radius);
+  /* Скругление сегмента — как у кнопки (SG9); дорожка — концентрично, на поле дорожки больше. */
+  --tsr-comp-segments-item-radius: var(--tsr-comp-button-radius-square);
+  --tsr-comp-segments-radius: calc(
+    var(--tsr-comp-segments-item-radius) + var(--tsr-comp-segments-padding)
+  );
   --tsr-comp-segments-track-bg: color-mix(
     in oklch,
     var(--tsr-sys-fg) 10%,

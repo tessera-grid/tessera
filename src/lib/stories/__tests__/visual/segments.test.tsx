@@ -14,7 +14,7 @@ import {
 } from '../../../ui/Segments'
 import { AXE_OPTIONS, inBothThemes } from './a11y-helpers'
 
-// Примитив `ui/Segments` (ADR 0074, SG1–SG4, SG6–SG7): семантика radiogroup, вид из токенов,
+// Примитив `ui/Segments` (ADR 0074, SG1–SG4, SG6–SG9): семантика radiogroup, вид из токенов,
 // доступность, движение, подпись из токенов и тултип обрезанной подписи. SG5 (экспорт и история) — модульный `uiStories`.
 
 const reducedMotion = (
@@ -296,5 +296,20 @@ describe('ui/Segments', () => {
     await userEvent.keyboard('{ArrowRight}')
     expect(document.activeElement).toBe(segment('xlsx'))
     await expect.poll(tooltip, { timeout: 2000 }).toBe(LONG)
+  })
+
+  test('SG9: скругление сегмента и пилюли — как у кнопки; дорожка — больше на своё поле', async () => {
+    await render(<Harness />)
+    const button = resolve(
+      '--tsr-comp-button-radius-square',
+      'border-top-left-radius',
+    )
+    const pad = parseFloat(
+      resolve('--tsr-comp-segments-padding', 'padding-top'),
+    )
+    expect(getComputedStyle(segment('csv')).borderTopLeftRadius).toBe(button)
+    expect(getComputedStyle(indicator()).borderTopLeftRadius).toBe(button)
+    const track = getComputedStyle(segment('csv').parentElement!)
+    expect(parseFloat(track.borderTopLeftRadius)).toBe(parseFloat(button) + pad)
   })
 })
