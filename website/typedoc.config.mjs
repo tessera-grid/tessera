@@ -29,6 +29,8 @@ const INTERNAL = {
   PluralForm: 'dictionary type helper',
   FunctionKeys: 'dictionary type helper',
   RowIdParams: 'useCreateTable params helper',
+  // Пропсы Button с ref — служебное пересечение для forwardRef; публичные — ButtonProps.
+  ButtonWithRef: 'forwardRef props helper',
   CountKeysOf: 'dictionary type helper',
   UnionToIntersection: 'dictionary type helper',
   Owner: 'dictionary type helper',

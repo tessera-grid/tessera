@@ -20,7 +20,7 @@ import {
 
 import styles from './Button.module.css'
 
-interface ActionButtonProps
+export interface ActionButtonProps
   extends
     ButtonHTMLAttributes<HTMLButtonElement>,
     ButtonStatesProps,
@@ -114,7 +114,7 @@ const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
 
 ActionButton.displayName = 'ActionButton'
 
-type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> &
+export type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> &
   Pick<
     ActionButtonProps,
     'variant' | 'children' | 'icon' | 'tone' | 'tooltip' | 'tooltipSide'
