@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { Select } from '@base-ui/react/select'
 import { Meta, StoryObj } from '@storybook/react'
+import { Languages } from 'lucide-react'
 
 import { paginationLabels } from '../plugins/pagination/labels'
 import { PopupItem, PopupItemMark } from '../ui/Popup/PopupItem'
@@ -18,11 +19,19 @@ import { defaultControls, noControls } from './__mocks__/utils/dataGridControls'
 interface SelectTriggerStoryArgs {
   pending: boolean
   failed: boolean
+  variant: 'outline' | 'ghost'
+  /** Ширина кнопки, px; 0 — по содержимому. */
+  width: number
 }
 
 const SIZES = [25, 50, 100]
 
-const SelectStory = ({ pending, failed }: SelectTriggerStoryArgs) => {
+const SelectStory = ({
+  pending,
+  failed,
+  variant,
+  width,
+}: SelectTriggerStoryArgs) => {
   const [size, setSize] = useState(25)
   return (
     <UiCanvas>
@@ -32,7 +41,15 @@ const SelectStory = ({ pending, failed }: SelectTriggerStoryArgs) => {
       >
         <Select.Trigger
           aria-label={paginationLabels(useStoryLabels()).rowsPerPage}
-          render={<SelectTrigger pending={pending} failed={failed} />}
+          render={
+            <SelectTrigger
+              pending={pending}
+              failed={failed}
+              variant={variant}
+              icon={variant === 'ghost' ? <Languages /> : undefined}
+              style={width ? { width } : undefined}
+            />
+          }
         >
           <Select.Value />
         </Select.Trigger>
@@ -73,13 +90,22 @@ const SelectStory = ({ pending, failed }: SelectTriggerStoryArgs) => {
 
 const meta = {
   title: 'Tessera/UI/SelectTrigger',
-  args: { pending: false, failed: false },
+  args: { pending: false, failed: false, variant: 'outline', width: 0 },
   argTypes: {
     pending: {
       control: 'boolean',
       description: 'Waiting for the list to load',
     },
     failed: { control: 'boolean', description: 'Loading failed' },
+    variant: {
+      control: 'inline-radio',
+      options: ['outline', 'ghost'],
+      description: 'Field with a border, or a borderless row with an icon',
+    },
+    width: {
+      control: { type: 'number', min: 0, step: 8 },
+      description: 'Button width in px; 0 fits the value',
+    },
   },
   render: args => <SelectStory {...args} />,
 } satisfies Meta<SelectTriggerStoryArgs>
@@ -90,7 +116,7 @@ type Story = StoryObj<typeof meta>
 
 export const SelectTriggerPlayground: Story = {
   name: 'Playground',
-  parameters: defaultControls('pending', 'failed'),
+  parameters: defaultControls('pending', 'failed', 'variant', 'width'),
 }
 
 /** Кнопка ждёт загрузки списка: дуга по контуру, нажатия игнорируются. */
@@ -105,4 +131,18 @@ export const SelectTriggerFailed: Story = {
   name: 'List failed to load',
   parameters: noControls(),
   args: { failed: true },
+}
+
+/** Без рамки (PK38): значок в квадрате, двойной шеврон, заливка при наведении. */
+export const SelectTriggerGhost: Story = {
+  name: 'Ghost with icon',
+  parameters: noControls(),
+  args: { variant: 'ghost' },
+}
+
+/** Узкая кнопка (PK39): значение обрезается многоточием, шеврон на месте. */
+export const SelectTriggerNarrow: Story = {
+  name: 'Narrow',
+  parameters: noControls(),
+  args: { variant: 'ghost', width: 72 },
 }

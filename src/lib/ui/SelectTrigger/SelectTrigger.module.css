@@ -111,3 +111,44 @@
   display: inline-flex;
   flex-shrink: 0;
 }
+
+/* Значение без места — многоточием, шеврон остаётся у края (PK39). */
+.value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+
+/*
+ * Вариант без рамки (PK38): строка выбора, как `Button` `ghost` — рамка прозрачна до наведения,
+ * значок — в квадрате компактной кнопки с рамкой контрола, шеврон приглушён.
+ */
+.ghost {
+  gap: calc(2 * var(--tsr-ref-space-1));
+  padding-inline-start: var(--tsr-ref-space-1);
+  border-color: transparent;
+}
+
+.ghost > .icon {
+  color: var(--tsr-comp-popup-group-label-color);
+}
+
+.lead {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--tsr-comp-button-size-compact);
+  height: var(--tsr-comp-button-size-compact);
+  border: 1px solid var(--tsr-comp-control-border);
+  border-radius: var(--tsr-comp-control-radius);
+}
+
+.lead > svg {
+  width: 14px;
+  height: 14px;
+}

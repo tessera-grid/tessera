@@ -1301,3 +1301,67 @@ describe('Вариант кнопки по месту (ADR 0097, §4а)', () => 
     }
   }, 180_000)
 })
+
+describe('Кнопка списка без рамки (ADR 0183, PK38–PK39)', () => {
+  test('PK38: вариант ghost — без рамки в покое, заливка наведения и кольцо фокуса, значок в квадрате с рамкой, двойной шеврон; вариант по умолчанию прежний', async () => {
+    const screen = await render(<Select.SelectTriggerGhost />)
+    const button = () => screen.container.querySelector('button')!
+    await expect.poll(button).not.toBeNull()
+    const rest = getComputedStyle(button())
+    expect(toRgba(rest.borderTopColor)[3]).toBe(0)
+    const idleBg = rest.backgroundColor
+    const lead = button().querySelector<HTMLElement>(
+      '[data-select-trigger-icon]',
+    )!
+    expect(lead).not.toBeNull()
+    const box = lead.getBoundingClientRect()
+    expect(Math.round(box.width)).toBe(24)
+    expect(Math.round(box.height)).toBe(24)
+    expect(toRgba(getComputedStyle(lead).borderTopColor)[3]).toBeGreaterThan(0)
+    expect(lead.querySelector('svg')).not.toBeNull()
+    const chevron = button().lastElementChild!.closest('span')
+    expect(button().querySelector('[data-icon="selectUpDown"]')).not.toBeNull()
+    expect(chevron).not.toBeNull()
+    await userEvent.hover(button())
+    await expect
+      .poll(() => getComputedStyle(button()).backgroundColor)
+      .not.toBe(idleBg)
+    await userEvent.unhover(button())
+    await userEvent.keyboard('{Tab}')
+    await expect.poll(() => document.activeElement).toBe(button())
+    await expect
+      .poll(() => getComputedStyle(button()).boxShadow)
+      .not.toBe('none')
+    await screen.unmount()
+
+    const outline = await render(<Select.SelectTriggerPlayground />)
+    const plain = outline.container.querySelector('button')!
+    await expect.poll(() => plain).not.toBeNull()
+    expect(toRgba(getComputedStyle(plain).borderTopColor)[3]).toBeGreaterThan(0)
+    expect(plain.querySelector('[data-select-trigger-icon]')).toBeNull()
+    expect(plain.querySelector('[data-icon="selectDown"]')).not.toBeNull()
+    await outline.unmount()
+  })
+
+  test('PK39: значению без места — многоточие, кнопка не шире заданной, шеврон на месте', async () => {
+    const screen = await render(<Select.SelectTriggerNarrow />)
+    const button = () => screen.container.querySelector('button')!
+    await expect.poll(button).not.toBeNull()
+    const value = [...button().children].find(
+      node =>
+        !node.hasAttribute('aria-hidden') &&
+        !node.hasAttribute('data-pending-arc'),
+    ) as HTMLElement
+    const style = getComputedStyle(value)
+    expect(style.textOverflow).toBe('ellipsis')
+    expect(style.whiteSpace).toBe('nowrap')
+    await expect.poll(() => value.scrollWidth > value.clientWidth).toBe(true)
+    const outer = button().getBoundingClientRect()
+    expect(Math.round(outer.width)).toBe(72)
+    const chevron = [...button().querySelectorAll('svg')].at(-1)!
+    const mark = chevron.getBoundingClientRect()
+    expect(mark.right).toBeLessThanOrEqual(outer.right)
+    expect(mark.left).toBeGreaterThanOrEqual(outer.left)
+    await screen.unmount()
+  })
+})

@@ -4,10 +4,10 @@
  * значения, нажатие отменяет, а не открывает. Триггер примитива — через `render`
  * (`<Select.Trigger render={<SelectTrigger />} />`), заглушка до загрузки списка — сама кнопка.
  */
-import { type ButtonHTMLAttributes, forwardRef } from 'react'
+import { type ButtonHTMLAttributes, forwardRef, type ReactNode } from 'react'
 
 import clsx from 'clsx'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronsUpDown } from 'lucide-react'
 
 import {
   type ButtonStatesProps,
@@ -18,12 +18,24 @@ import { useIcons } from '../icons'
 
 import styles from './SelectTrigger.module.css'
 
+export interface SelectTriggerVariantProps {
+  /** `outline` — поле в рамке; `ghost` — строка без рамки со значком и двойным шевроном (PK38). */
+  variant?: 'outline' | 'ghost'
+  /** Значок слева в квадрате — у варианта `ghost`. */
+  icon?: ReactNode
+}
+
 export const SelectTrigger = forwardRef<
   HTMLButtonElement,
-  ButtonHTMLAttributes<HTMLButtonElement> & ButtonStatesProps & FailureProps
+  ButtonHTMLAttributes<HTMLButtonElement> &
+    ButtonStatesProps &
+    FailureProps &
+    SelectTriggerVariantProps
 >(
   (
     {
+      variant = 'outline',
+      icon,
       pending,
       failed,
       onCancel,
@@ -71,12 +83,27 @@ export const SelectTrigger = forwardRef<
         {...cancelOverrides}
         aria-busy={busy ?? rest['aria-busy']}
         data-cancel-armed={armed || undefined}
+        data-variant={variant}
         ref={setButton}
-        className={clsx(styles.trigger, ringClassName, className)}
+        className={clsx(
+          styles.trigger,
+          variant === 'ghost' && styles.ghost,
+          ringClassName,
+          className,
+        )}
       >
-        {children}
+        {variant === 'ghost' && icon !== undefined && (
+          <span className={styles.lead} aria-hidden data-select-trigger-icon="">
+            {icon}
+          </span>
+        )}
+        <span className={styles.value}>{children}</span>
         <span className={styles.icon} aria-hidden>
-          <ChevronDown width={14} height={14} />
+          {variant === 'ghost' ? (
+            <ChevronsUpDown data-icon="selectUpDown" width={14} height={14} />
+          ) : (
+            <ChevronDown data-icon="selectDown" width={14} height={14} />
+          )}
         </span>
         {armed && (
           <span className={styles.cancelIcon} aria-hidden data-cancel-icon="">
