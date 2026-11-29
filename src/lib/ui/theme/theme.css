@@ -34,6 +34,8 @@
 
   --tsr-ref-blue-400: oklch(70.7% 0.165 254.624);
   --tsr-ref-blue-600: oklch(54.6% 0.245 262.881);
+  --tsr-ref-brand-blue-light: #0070f3;
+  --tsr-ref-brand-blue-dark: #3b82f6;
   --tsr-ref-red-400: oklch(70.4% 0.191 22.216);
   --tsr-ref-red-600: oklch(57.7% 0.245 27.325);
   --tsr-ref-amber-400: oklch(82.8% 0.189 84.429);
@@ -84,6 +86,11 @@
   --tsr-sys-ring: var(--tsr-sys-fg);
   --tsr-sys-danger: var(--destructive, var(--tsr-ref-red-600));
   --tsr-sys-info: var(--info, var(--tsr-ref-blue-600));
+  --tsr-sys-link: color-mix(
+    in srgb,
+    var(--tsr-ref-brand-blue-light) 88%,
+    var(--tsr-ref-neutral-900)
+  );
   /* Оттенки свечения загрузки рядом с info (ADR 0094). */
   --tsr-sys-info-sky: var(--tsr-ref-sky-600);
   --tsr-sys-info-indigo: var(--tsr-ref-indigo-500);
@@ -199,6 +206,11 @@
   --tsr-sys-ring: var(--tsr-sys-fg);
   --tsr-sys-danger: var(--destructive, var(--tsr-ref-red-400));
   --tsr-sys-info: var(--info, var(--tsr-ref-blue-400));
+  --tsr-sys-link: color-mix(
+    in srgb,
+    var(--tsr-ref-brand-blue-dark) 68%,
+    var(--tsr-ref-neutral-50)
+  );
   /* Оттенки свечения загрузки рядом с info (ADR 0094). */
   --tsr-sys-info-sky: var(--tsr-ref-sky-400);
   --tsr-sys-info-indigo: var(--tsr-ref-indigo-400);
@@ -703,6 +715,13 @@
   --tsr-comp-disabled-opacity: 0.5;
   /* Сплошной: контраст ≥ 3:1 к фону ячейки (WCAG 1.4.11). */
   --tsr-comp-focus-ring: var(--tsr-sys-ring);
+  --tsr-comp-link-color: var(--tsr-sys-link);
+  --tsr-comp-link-muted-color: var(--tsr-comp-segments-color);
+  --tsr-comp-link-hover-color: color-mix(
+    in srgb,
+    var(--tsr-sys-link) 72%,
+    var(--tsr-sys-fg)
+  );
   --tsr-comp-focus-ring-width: 2px;
 
   /* Checkbox — монохром: заливка accent + галочка accent-foreground. */

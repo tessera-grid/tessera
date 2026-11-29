@@ -1,0 +1,23 @@
+.muted {
+  --_link-weight: var(--tsr-comp-segments-font-weight);
+  --_link-rest: var(--tsr-comp-link-muted-color);
+  --_link-active: var(--tsr-comp-segments-selected-color);
+}
+
+.link,
+.prose :where(a[href]:not([class], [role])) {
+  color: var(--_link-rest, var(--tsr-comp-link-color));
+  font-weight: var(--_link-weight, 600);
+  text-decoration: none;
+  transition: color var(--tsr-comp-motion-duration)
+    var(--tsr-comp-motion-easing);
+
+  &:is(:hover, :focus-visible) {
+    color: var(--_link-active, var(--tsr-comp-link-hover-color));
+  }
+
+  &:focus-visible {
+    outline: var(--tsr-comp-focus-ring-width) solid var(--tsr-comp-focus-ring);
+    outline-offset: var(--tsr-comp-focus-ring-width);
+  }
+}

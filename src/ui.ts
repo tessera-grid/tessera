@@ -4,6 +4,7 @@ export {
 } from './lib/ui/CellButton/CellButton'
 export { RowButton, type RowButtonProps } from './lib/ui/RowButton/RowButton'
 export { Button, type ButtonProps } from './lib/ui/Button'
+export { TextLink } from './lib/ui/TextLink/TextLink'
 export {
   IconButton,
   type ActiveProps,
