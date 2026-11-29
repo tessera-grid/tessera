@@ -129,7 +129,7 @@ export const ServerPinningRestore: StoryObj<Args> = {
 const RemovedSteps: readonly DemoStoryStep[] = [
   intro,
   {
-    title: { ru: 'Строка удалена', en: 'Row removed' },
+    title: { ru: 'Строка удалена', en: 'The row was deleted' },
     hint: {
       ru: 'Ответ без запрошенного ID снимает закрепление.',
       en: 'Omitting the requested ID removes the pin.',

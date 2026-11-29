@@ -3,6 +3,7 @@ import { useArgs } from 'storybook/preview-api'
 import { expect } from 'storybook/test'
 
 import { SegmentedLinks } from '../ui/Segments'
+import { defaultControls, noControls } from './__mocks__/utils/dataGridControls'
 import { UiCanvas } from './__mocks__/UiCanvas'
 
 const meta = {
@@ -37,8 +38,15 @@ const meta = {
 
 export default meta
 
-export const Playground: StoryObj<typeof meta> = {
-  play: async ({ canvas, userEvent }) => {
+export const SegmentedLinksPlayground: StoryObj<typeof meta> = {
+  name: 'Playground',
+  parameters: defaultControls('currentHref', 'options'),
+}
+
+export const SegmentedLinksNavigation: StoryObj<typeof meta> = {
+  parameters: noControls(),
+  play: async ({ canvas, userEvent, globals }) => {
+    if (globals.catalog !== true) return
     const link = canvas.getByRole('link', { name: 'Storybook' })
     await userEvent.click(link)
     await expect(link).toHaveAttribute('aria-current', 'page')

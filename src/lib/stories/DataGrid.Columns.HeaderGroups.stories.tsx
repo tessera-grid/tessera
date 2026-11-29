@@ -333,14 +333,17 @@ const stock = [
 function groupLabelStory(long: boolean): StoryObj<StoryProps> {
   return {
     name: long ? 'Long group label' : 'Short group label',
-    parameters: { controls: { disable: true } },
+    parameters: showControls([]),
     render: function Render(args) {
-      const ru = useStoryLocale() === 'ru'
+      const locale = useStoryLocale()
       const columns = useMemo<ColumnDefs>(() => {
-        const shortLabel = ru ? 'Карточка товара' : 'Product details'
-        const details = ru
-          ? 'описание, характеристики, остатки на складах и условия поставки'
-          : 'specifications, warehouse availability, reserved quantities and delivery terms'
+        const shortLabel = { ru: 'Карточка товара', en: 'Product details' }[
+          locale
+        ]
+        const details = {
+          ru: 'описание, характеристики, остатки на складах и условия поставки',
+          en: 'specifications, warehouse availability, reserved quantities and delivery terms',
+        }[locale]
         const leaf = (key: keyof (typeof stock)[number], header: string) => ({
           id: key,
           accessorKey: key,
@@ -354,14 +357,17 @@ function groupLabelStory(long: boolean): StoryObj<StoryProps> {
             enableResizing: true,
             columns: [
               leaf('sku', 'SKU'),
-              leaf('warehouse', ru ? 'Склад' : 'Warehouse'),
-              leaf('available', ru ? 'Доступно' : 'Available'),
-              leaf('reserved', ru ? 'В резерве' : 'Reserved'),
-              leaf('leadDays', ru ? 'Срок поставки, дни' : 'Lead time, days'),
+              leaf('warehouse', { ru: 'Склад', en: 'Warehouse' }[locale]),
+              leaf('available', { ru: 'Доступно', en: 'Available' }[locale]),
+              leaf('reserved', { ru: 'В резерве', en: 'Reserved' }[locale]),
+              leaf(
+                'leadDays',
+                { ru: 'Срок поставки, дни', en: 'Lead time, days' }[locale],
+              ),
             ],
           },
         ]
-      }, [ru])
+      }, [locale])
       return (
         <StoryComponent
           {...normalizeArgs(args)}

@@ -42,9 +42,8 @@ test(
     }
     const runs = await againstBase(run)
     const median = (values: number[]) => medianRun(values, value => value)
-    expect(median(runs.variant)).toBeLessThanOrEqual(
-      ceilingOver(median(runs.base), { ratio: 1.15, plusMs: 2 }),
-    )
+    const ceiling = ceilingOver(median(runs.base), { ratio: 1.15, plusMs: 2 })
+    expect(median(runs.variant)).toBeLessThanOrEqual(ceiling)
   },
   PERF_TIMEOUT * 2,
 )
@@ -110,9 +109,8 @@ test(
         }
         const runs = await againstBase(run)
         const median = (values: number[]) => medianRun(values, value => value)
-        expect
-          .soft(median(runs.variant), id)
-          .toBeLessThanOrEqual(2 * median(runs.base))
+        const ceiling = ceilingOver(median(runs.base), { ratio: 2, plusMs: 0 })
+        expect.soft(median(runs.variant), id).toBeLessThanOrEqual(ceiling)
       }
       await compare(source.at(0)!.id)
       await compare(source.at(7)!.id)

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { OrdersTable } from '../../../website/src/components/OrdersTable'
 import { useStoryLocale } from './__mocks__/storyLocale'
+import { defaultControls } from './__mocks__/utils/dataGridControls'
 import { RU_LABELS } from './__mocks__/localization.ru'
 
 export default {
@@ -9,9 +10,13 @@ export default {
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof OrdersTable>
 
-export const Orders: StoryObj<typeof OrdersTable> = {
-  render: function Render() {
-    const locale = useStoryLocale()
+export const OrdersPlayground: StoryObj<typeof OrdersTable> = {
+  name: 'Playground',
+  parameters: defaultControls('locale'),
+  argTypes: { locale: { control: 'radio', options: ['en', 'ru'] } },
+  render: function Render(args) {
+    const storyLocale = useStoryLocale()
+    const locale = args.locale ?? storyLocale
     return (
       <OrdersTable
         locale={locale}

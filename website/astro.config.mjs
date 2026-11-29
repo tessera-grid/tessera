@@ -74,5 +74,13 @@ export default defineConfig({
       ],
       sidebar,
     }),
+    {
+      // Starlight falls back to English content. Astro resolves UI translations by URL.
+      name: 'root-language',
+      hooks: {
+        'astro:config:setup': ({ updateConfig }) =>
+          updateConfig({ i18n: { defaultLocale: 'ru' } }),
+      },
+    },
   ],
 })

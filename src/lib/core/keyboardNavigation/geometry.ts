@@ -92,9 +92,9 @@ export const ensureCellVisible = (
   const edge = cell.closest<HTMLElement>('[data-body-edge]')
   if (edge) {
     const box = edge.getBoundingClientRect()
-    if (rect.top < box.top) edge.scrollTop += rect.top - box.top
+    if (rect.top < box.top) edge.scrollBy(0, rect.top - box.top)
     else if (rect.bottom > box.bottom)
-      edge.scrollTop += rect.bottom - box.bottom
+      edge.scrollBy(0, rect.bottom - box.bottom)
   } else if (!isSticky) {
     const viewport = getBodyViewport(scroller)
     const { bottom } = viewport

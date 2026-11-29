@@ -56,6 +56,7 @@ export const KEYBOARD_REGISTRY: Record<string, KeyboardRow> = {
 
 /** Наборы, где путь фичи проходит настоящими клавишами браузера. */
 export const KEYBOARD_TEST_FILES = [
+  'src/lib/stories/__tests__/visual/keyboard-navigation.test.tsx',
   'src/lib/stories/__tests__/visual/keyboard-registry.test.tsx',
   'src/lib/stories/__tests__/visual/keyboard-wcag.test.tsx',
   'src/lib/stories/__tests__/visual/keyboard-focus.test.tsx',

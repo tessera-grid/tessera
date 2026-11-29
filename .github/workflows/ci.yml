@@ -183,7 +183,7 @@ jobs:
     name: Docs site
     # Сайт документации на каждый пуш (ADR 0113, DC7): справочник без предупреждений, описания
     # на английском, сборка Astro. Storybook рядом собирает только публикация (docs.yml).
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

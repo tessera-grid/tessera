@@ -61,6 +61,7 @@ const UI_EXPORTS = [
   'StubProps',
   'Switch',
   'SwitchProps',
+  'TextLink',
   'ToneProps',
   'ToolbarButton',
   'ToolbarButtonProps',

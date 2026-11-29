@@ -24,7 +24,7 @@ const meta = {
 export default meta
 
 const intro = {
-  title: { ru: 'Таблица', en: 'Grid' },
+  title: { ru: 'Таблица', en: 'The table' },
   hint: {
     ru: 'Следующий шаг показывает действие в таблице.',
     en: 'Advance to see the action in the grid.',
@@ -382,7 +382,7 @@ const save = (refuse: boolean) => () =>
 const ServerSaveSteps: readonly DemoStoryStep[] = [
   intro,
   {
-    title: { ru: 'Сервер сохранил', en: 'Server confirmed the change' },
+    title: { ru: 'Сервер сохранил', en: 'The server saved' },
     hint: {
       ru: 'Строка видна сверху, пока сервер сохраняет изменение.',
       en: 'The row appears at the top while the server saves the change.',
@@ -444,7 +444,7 @@ export const PinningServerSave: StoryObj<StoryProps> = {
 const ServerRefusedSteps: readonly DemoStoryStep[] = [
   intro,
   {
-    title: { ru: 'Сервер отказал', en: 'Server refused the change' },
+    title: { ru: 'Сервер отказал', en: 'The server refused' },
     hint: {
       ru: 'После отказа строка возвращается на прежнее место.',
       en: 'After the refusal the row returns to its original place.',

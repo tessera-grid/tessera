@@ -280,6 +280,8 @@ describe('проигрывание сценариев (ADR 0117, §6–§8)', ()
 
 /** Вне раздела не по сценарию — витрина с причиной или ещё не переведённая история (SN37). */
 const NOT_SCENARIO: Record<string, string> = {
+  ShortGroupLabel: 'Paired manual example for NV13 in ADR 0207',
+  LongGroupLabel: 'Paired manual example for NV13 in ADR 0207',
   Palette:
     'витрина ролей цветовых токенов в двух темах для автора темы — не сценарий и не вид таблицы (решение пользователя 2026-10-25)',
   RowDraggingTreeLines: 'файл в работе по ADR 0137 — перевод после её коммита',

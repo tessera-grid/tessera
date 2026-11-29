@@ -1,7 +1,8 @@
 import { Meta, StoryObj } from '@storybook/react'
 import { useArgs } from 'storybook/preview-api'
 
-import { Segments } from '../ui/Segments'
+import { useState } from 'react'
+import { Segments, SegmentedLinks } from '../ui/Segments'
 import { UiCanvas } from './__mocks__/UiCanvas'
 import { defaultControls, noControls } from './__mocks__/utils/dataGridControls'
 
@@ -70,4 +71,33 @@ export const SegmentsDisabled: Story = {
   name: 'Disabled',
   parameters: noControls(),
   args: { disabled: true },
+}
+
+export const LinkPrototype: StoryObj<typeof SegmentedLinks> = {
+  name: 'Segmented links',
+  parameters: { controls: { disable: true } },
+  render: function Render() {
+    const [currentHref, setCurrentHref] = useState('#guides')
+    return (
+      <UiCanvas>
+        <div style={{ width: 'min(100%, 360px)' }}>
+          <SegmentedLinks
+            aria-label="Documentation sections"
+            currentHref={currentHref}
+            options={['Home', 'Get started', 'Guides', 'API'].map(label => {
+              const href = '#' + label.toLowerCase().replaceAll(' ', '-')
+              return {
+                href,
+                label,
+                onClick(event) {
+                  event.preventDefault()
+                  setCurrentHref(href)
+                },
+              }
+            })}
+          />
+        </div>
+      </UiCanvas>
+    )
+  },
 }

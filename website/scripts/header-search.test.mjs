@@ -45,7 +45,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
     const gap = width <= 1152 ? 4 : 12
     assert.equal(story.x - segments.x - segments.width, gap)
     const controls = page.locator(
-      '.tools button[data-open-modal], .tools a[rel=me], .tools .picker-control button',
+      '.tools button[data-open-modal], .tools a[rel~=me], .tools .picker-control button',
     )
     let previous
     for (const control of await controls.all()) {
@@ -185,7 +185,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
   assert.equal(await input.count(), 1)
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(new URL('en/', server.resolvedUrls.local[0]).href)
   for (const [button, text] of [
     [trigger, 'Search (Ctrl + K)'],
     [theme, 'Theme'],

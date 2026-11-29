@@ -119,6 +119,7 @@ export type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> &
     ActionButtonProps,
     'variant' | 'children' | 'icon' | 'tone' | 'tooltip' | 'tooltipSide'
   > & {
+    failed?: never
     href: string
   }
 

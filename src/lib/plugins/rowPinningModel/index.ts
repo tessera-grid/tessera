@@ -7,6 +7,7 @@ import {
 import type { RowData, TableFeature, TableFeatures, Updater } from '../../types'
 import { definePlugin } from '../../core/definePlugin'
 import { serverRowModelReason } from '../../core/pluginDiagnostics'
+import { scrollLayer } from '../../core/scrollStretch'
 import { rowsOf } from '../../core/rowEngine/rows'
 import {
   createPinnedStage,
@@ -235,7 +236,7 @@ const tesseraRowPinningFeature: TableFeature = {
               position === 'top' &&
               !previous &&
               !state.top.length &&
-              viewport.scrollTop === 0 &&
+              scrollLayer(viewport).top() === 0 &&
               rowSourceOf<{ id: string }>(table).at(0)?.id === id
             if (!alreadyAtTop) {
               const selector = `[data-row-id="${CSS.escape(id)}"]:not([data-sticky-copy])`
