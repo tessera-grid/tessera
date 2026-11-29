@@ -188,37 +188,51 @@ describe('Движок строк (ADR 0200)', () => {
     expect(pinnedEdges(table).top.map(row => row.id)).toEqual(['b'])
   })
 
-  it('RPN4: hide keeps the last row on its original page at the edge', () => {
+  it('RPN4: hide cuts the page before pinning, so pins never move rows between pages', () => {
     const data = Array.from({ length: 21 }, (_, i) =>
       item(String(i + 1), 'Rome'),
     )
     const table = build([rowPinningModel(), paginationModel()], {
       data,
-      initialState: { pagination: { pageIndex: 1, pageSize: 20 } },
+      initialState: { pagination: { pageIndex: 0, pageSize: 20 } },
     })
+    const center = () => table.getRowSource().rows().map((row: Item) => row.id)
+    const top = () => pinnedEdges(table).top.map(row => row.id)
+    table.pinRow('1', 'top')
+    expect(table.getPageCount()).toBe(2)
+    expect(top()).toEqual(['1'])
+    expect(center()).toEqual(data.slice(1, 20).map(row => row.id))
+    table.setPageIndex(1)
+    expect(top()).toEqual([])
+    expect(center()).toEqual(['21'])
+    table.pinRow('1', false)
     table.pinRow('21', 'top')
     expect(table.getPageCount()).toBe(2)
-    expect(table.getRowSource().rows()).toHaveLength(0)
-    expect(pinnedEdges(table).top.map(row => row.id)).toEqual(['21'])
+    expect(center()).toEqual([])
+    expect(top()).toEqual(['21'])
     table.setPageIndex(0)
-    expect(table.getRowSource().rows()).toHaveLength(20)
-    expect(pinnedEdges(table).top).toEqual([])
+    expect(center()).toEqual(data.slice(0, 20).map(row => row.id))
+    expect(top()).toEqual([])
   })
 
-  it('RPN6: a pin frees a place in the center of a full page', () => {
-    const table = build([rowPinningModel(), paginationModel()], {
-      initialState: { pagination: { pageIndex: 0, pageSize: 3 } },
-    })
-    table.pinRow('a', 'bottom')
-    expect(ids({ rows: table.getRowSource().rows() })).toEqual(['b', 'c', 'd'])
-    expect(pinnedEdges(table).bottom.map(row => row.id)).toEqual(['a'])
-    const source = dataRowSourceOf<Item>(table)
-    expect(
-      Array.from(
-        { length: source.count() },
-        (_, index) => source.at(index)?.id,
-      ),
-    ).toEqual(['a', 'b', 'c'])
+  it('RPN6: keep shows pins on top of a full page; data views count rows in data order', () => {
+    for (const visibility of ['hide', 'keep'] as const) {
+      const table = build([rowPinningModel({ visibility }), paginationModel()], {
+        initialState: { pagination: { pageIndex: 0, pageSize: 3 } },
+      })
+      table.pinRow('a', 'bottom')
+      expect(ids({ rows: table.getRowSource().rows() })).toEqual(
+        visibility === 'keep' ? ['b', 'c', 'd'] : ['b', 'c'],
+      )
+      expect(pinnedEdges(table).bottom.map(row => row.id)).toEqual(['a'])
+      const source = dataRowSourceOf<Item>(table)
+      expect(
+        Array.from(
+          { length: source.count() },
+          (_, index) => source.at(index)?.id,
+        ),
+      ).toEqual(['a', 'b', 'c'])
+    }
   })
 
   it('RPN3: restored rows can move between edges and return to the list', () => {

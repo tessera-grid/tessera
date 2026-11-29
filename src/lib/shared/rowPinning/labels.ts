@@ -13,6 +13,9 @@ export interface RowPinningLabels {
   hasChildren: string
   unavailable: string
   limit: (max: number) => string
+  hiddenByFilter: (count: number) => string
+  onOtherPages: (count: number) => string
+  hiddenNow: (count: number) => string
   pinnedTop: string
   pinnedBottom: string
   removed: (id: string) => string
@@ -33,12 +36,22 @@ export const rowPinningLabels = defineLabels<RowPinningLabels>()(
     hasChildren: 'This row has children',
     unavailable: 'Pinning is unavailable for this row',
     limit: 'Pinned rows: {max} of {max}',
+    hiddenByFilter: 'Hidden by filter: {count}',
+    onOtherPages: 'On other pages: {count}',
+    hiddenNow: 'Currently hidden: {count}',
     pinnedTop: 'Pinned to top',
     pinnedBottom: 'Pinned to bottom',
     removed: 'Row {id} was removed and unpinned',
     becameParent: 'Row {id} has children and was unpinned',
   },
-  { limit: ['max'], removed: ['id'], becameParent: ['id'] },
+  {
+    limit: ['max'],
+    hiddenByFilter: ['count'],
+    onOtherPages: ['count'],
+    hiddenNow: ['count'],
+    removed: ['id'],
+    becameParent: ['id'],
+  },
 )
 
 declare module '../../core/localization/pluginLabels' {

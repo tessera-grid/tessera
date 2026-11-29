@@ -14,6 +14,8 @@ import {
   dataRowsBeforePinning,
   pinnedEdges,
 } from './pinnedStage'
+
+export { hiddenPins } from './pinnedStage'
 import { BodyEdges } from './BodyEdges'
 import { withWrappers } from '../../core/pluginWrappers'
 
@@ -138,11 +140,13 @@ const tesseraRowPinningFeature: TableFeature = {
     }
     const beforePage = pageTable.getPrePaginatedRowModel
     const project = createPinnedStage(t)
+    const paged = () => !!t.options.pagedRows
+    const keep = () => t.options.rowPinVisibility === 'keep'
+    // 'keep' takes pins out before the page is cut, so they stay outside the page size.
+    // 'hide' cuts the page first and takes its pins out of that page (§3).
     pageTable.getPrePaginatedRowModel = () => {
       const input = beforePage()
-      return t.options.pagedRows && t.options.rowPinVisibility === 'keep'
-        ? project(input)
-        : input
+      return paged() && keep() ? project(input) : input
     }
     assignTableAPIs('tesseraRowPinningFeature', table, {
       table_projectDataRows: {
@@ -152,7 +156,12 @@ const tesseraRowPinningFeature: TableFeature = {
         fn: (source: RowSource<Row<any, any>>) =>
           edgeNavigationRows(source, pinnedEdges(t)),
       },
-      table_projectBodyCenter: { fn: project },
+      table_projectBodyCenter: {
+        fn: (input: unknown) => (paged() && !keep() ? input : project(input)),
+      },
+      table_projectBodyPage: {
+        fn: (page: unknown) => (paged() && !keep() ? project(page) : page),
+      },
       table_getBodyEdges: { fn: () => pinnedEdges(t) },
       table_projectServerCenter: {
         fn: (source: RowSource) => serverCenter(t, source),

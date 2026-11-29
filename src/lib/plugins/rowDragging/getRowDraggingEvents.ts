@@ -51,6 +51,7 @@ import {
 } from './types'
 import { positionOf } from '../../core/rowPosition'
 import { rowsOf } from '../../core/rowEngine/rows'
+import { overOwnPinnedEdge } from '../../shared/dnd/pinnedHandle'
 
 /**
  * Редьюсер DnD-событий тела: переупорядочивание строк c поддержкой вложенности
@@ -377,7 +378,7 @@ export const getRowDraggingEvents = (
     },
     onRowDragMove: ({ active, over, delta }) => {
       if (active.data.current?.pinned) {
-        const acceptable = !!over
+        const acceptable = overOwnPinnedEdge(active, over)
         onRowDraggingChange(prev =>
           prev.acceptable === acceptable ? prev : { ...prev, acceptable },
         )
@@ -485,11 +486,7 @@ export const getRowDraggingEvents = (
     onRowDragEnd: ({ active, over }) => {
       const pinned = active.data.current?.pinned
       if (pinned) {
-        if (
-          !over ||
-          over.id === active.id ||
-          over.data.current?.pinned?.side !== pinned.side
-        )
+        if (!over || !overOwnPinnedEdge(active, over) || over.id === active.id)
           return cancel(active.id, 'cancel')
         reportAction(table, {
           plugin: 'rowDragging',

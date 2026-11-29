@@ -5,7 +5,7 @@ import { childrenOf, setChildren } from '../../core/rowEngine/displayChildren'
 import { rowsOf } from '../../core/rowEngine/rows'
 import { recordRowChange } from '../../core/rowChanges'
 import type { PinTable, PinnedRowsState } from './index'
-import { serverEdges } from './server'
+import { serverEdges, serverPinLoad } from './server'
 
 type ModelRow = Row<any, any>
 interface Model {
@@ -145,6 +145,23 @@ export const pinnedEdges = (
     edges,
   })
   return edges
+}
+
+/** Pinned rows the edges do not show now; the server only knows their total. */
+export const hiddenPins = (
+  table: PinTable,
+): { filtered?: number; otherPages?: number; total: number } => {
+  const state = table.atoms.rowPinning.get()
+  const { top, bottom } = pinnedEdges(table)
+  const shown = new Set([...top, ...bottom].map(row => row.id))
+  const hidden = [...state.top, ...state.bottom].filter(id => !shown.has(id))
+  if (table.options.getRowSource)
+    return {
+      total: serverPinLoad(table)?.status === 'ready' ? hidden.length : 0,
+    }
+  const sorted = rowsOf<ModelRow>(table, 'sorted')
+  const filtered = hidden.filter(id => !sorted.byId(id)).length
+  return { filtered, otherPages: hidden.length - filtered, total: hidden.length }
 }
 
 export const dataRowsBeforePinning = <TRow>(

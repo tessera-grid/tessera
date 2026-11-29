@@ -9,6 +9,7 @@ import type { Row } from '../../types'
 import {
   rowPinningModel,
   pinningInert,
+  hiddenPins,
   type RowPinningModelOptions,
   type PinPosition,
   type PinTable,
@@ -38,6 +39,22 @@ const PinIcon = () => {
   return <Icon width={16} height={16} />
 }
 
+const limitReason = (
+  table: PinTable,
+  labels: ReturnType<typeof rowPinningLabels>,
+) => {
+  const hidden = hiddenPins(table)
+  const parts = [
+    hidden.filtered ? labels.hiddenByFilter(hidden.filtered) : '',
+    hidden.otherPages ? labels.onOtherPages(hidden.otherPages) : '',
+    hidden.filtered === undefined && hidden.total
+      ? labels.hiddenNow(hidden.total)
+      : '',
+  ].filter(Boolean)
+  const limit = labels.limit(table.options.maxPinnedRows)
+  return parts.length ? `${[limit, ...parts].join('. ')}.` : limit
+}
+
 const pinAction = (side: 'top' | 'bottom'): RowAction => {
   const name = side === 'top' ? 'pinTop' : 'pinBottom'
   return {
@@ -52,18 +69,21 @@ const pinAction = (side: 'top' | 'bottom'): RowAction => {
       return !sides || sides.includes(side) || row.getIsPinned() === side
     },
     disabled: ({ table, row }) => {
+      const pinned = row.getIsPinned()
+      // Unpinning returns the row to the list: no limit or app rule applies.
+      if (pinned === side) return false
       const t = table as unknown as PinTable
       const state = t.atoms.rowPinning.get()
       const labels = rowPinningLabels(announcerLabels(table) ?? ENGLISH_LABELS)
       if (row.subRows.length || row.getIsGrouped?.() || row.getCanExpand?.())
         return { kind: 'forbidden', reason: labels.hasChildren }
       if (
-        !row.getIsPinned() &&
+        !pinned &&
         state.top.length + state.bottom.length >= t.options.maxPinnedRows
       ) {
         return {
           kind: 'forbidden',
-          reason: labels.limit(t.options.maxPinnedRows),
+          reason: limitReason(t, labels),
         }
       }
       const result =

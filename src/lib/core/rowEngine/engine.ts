@@ -79,6 +79,8 @@ export const stageOfSlot = (slot: unknown): RowStage | undefined =>
 
 interface EngineTable {
   projectBodyCenter?: (input: unknown) => unknown
+  /** Rows of the body taken out of a page that was already cut (pinning in `'hide'` mode). */
+  projectBodyPage?: (page: unknown) => unknown
   options: Record<string, unknown> & { features?: Record<string, unknown> }
   getCoreRowModel: () => unknown
   [getter: string]: unknown
@@ -86,7 +88,7 @@ interface EngineTable {
 
 /** Движок таблицы: стадии в постоянном порядке, выход стадии — вход следующей. */
 export interface RowEngine {
-  /** Выход стадии; `pinned` отдаёт строки центра после раскрытия и до разбиения на страницы. */
+  /** Выход стадии; `pinned` — вход стадии страницы после `projectBodyCenter`. */
   output: (id: StageId | 'pinned') => unknown
   /** Вход стадии: выход предыдущей стадии с плагином, без неё — модель ядра. */
   input: (id: StageId) => unknown
@@ -139,12 +141,15 @@ const createEngine = (table: object): RowEngine => {
       }
       return run(() => engine.input(id))
     },
-    last: () =>
-      slotAt(indexOf('page')) ? outputAt(indexOf('page')) : beforePage(),
+    last: () => {
+      if (!slotAt(indexOf('page'))) return beforePage()
+      const page = outputAt(indexOf('page'))
+      return t.projectBodyPage ? t.projectBodyPage(page) : page
+    },
     dataPage: () => {
       const at = indexOf('page')
       const input = previousOutput(at)
-      if (input === beforePage()) return engine.last()
+      if (input === beforePage()) return slotAt(at) ? outputAt(at) : input
       const stage = stageAt(at)
       if (!stage || t.options[STAGES[at]!.manual]) return input
       dataPage ??= stage.create(table)

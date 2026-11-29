@@ -21,18 +21,19 @@ export const changePin = (
     : -1
   let operations = pending.get(table.store)
   if (!operations) pending.set(table.store, (operations = new Map()))
+  // A new action on the row replaces the waiting one: its late result is ignored (§5).
   operations.get(row.id)?.()
   const controller = new AbortController()
-  const cancel = () => {
+  const replace = () => {
     controller.abort()
     cancelAction?.()
   }
-  operations.set(row.id, cancel)
-  const abort = () => controller.abort()
-  signal?.addEventListener('abort', abort, { once: true })
+  operations.set(row.id, replace)
+  const current = () =>
+    !controller.signal.aborted && operations.get(row.id) === replace
   const finish = () => {
-    signal?.removeEventListener('abort', abort)
-    if (operations.get(row.id) === cancel) operations.delete(row.id)
+    signal?.removeEventListener('abort', stop)
+    if (operations.get(row.id) === replace) operations.delete(row.id)
   }
   const destination = position ? t.atoms.rowPinning.get()[position] : []
   const lastIndex =
@@ -40,20 +41,30 @@ export const changePin = (
   const nextIndex = position
     ? Math.max(0, Math.min(index ?? lastIndex, lastIndex))
     : -1
-  table.pinRow(row.id, position, index)
-  const rollback = () => {
-    if (!controller.signal.aborted && operations.get(row.id) === cancel) {
-      const state = t.atoms.rowPinning.get()
-      const next = {
-        top: state.top.filter(id => id !== row.id),
-        bottom: state.bottom.filter(id => id !== row.id),
-      }
-      if (previous) next[previous].splice(oldIndex, 0, row.id)
-      if (t.options.onRowPinningChange) t.options.onRowPinningChange(next)
-      else t.atoms.rowPinning.set(next)
+  /** Return this row to its previous edge and place; other rows keep their pins. */
+  const restore = () => {
+    const state = t.atoms.rowPinning.get()
+    const next = {
+      top: state.top.filter(id => id !== row.id),
+      bottom: state.bottom.filter(id => id !== row.id),
     }
+    if (previous) next[previous].splice(oldIndex, 0, row.id)
+    if (t.options.onRowPinningChange) t.options.onRowPinningChange(next)
+    else t.atoms.rowPinning.set(next)
+  }
+  const rollback = () => {
+    if (current()) restore()
     finish()
   }
+  // Stopping the wait undoes the pin at once; the late answer stays silent (§5).
+  const stop = () => {
+    if (!current()) return
+    restore()
+    controller.abort()
+    finish()
+  }
+  signal?.addEventListener('abort', stop, { once: true })
+  table.pinRow(row.id, position, index)
   try {
     const result = readPluginHooks<RowPinningOptions>(
       table,
