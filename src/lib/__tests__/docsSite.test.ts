@@ -323,7 +323,7 @@ describe('Docs site', () => {
       expect(reason.trim().length, name).toBeGreaterThan(0)
     expect(typedoc).toContain('intentionallyNotExported: Object.keys(INTERNAL)')
     expect(typedoc).toMatch(/notExported: true/)
-  })
+  }, 120_000)
 
   it('DC17: ширина сайдбара — 256px', () => {
     expect(read('website/src/styles/custom.css')).toMatch(

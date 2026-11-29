@@ -24,6 +24,15 @@ type GridArgs = FeatureToggles & {
 }
 
 const PLUGIN_ARGS: Record<string, GridArgs> = {
+  rowPinning: {
+    enableRowPinning: true,
+    enableRowActionMenu: true,
+    rowPinningInitialRowPinning: { top: ['item-id-0'], bottom: [] },
+  },
+  rowPinningModel: {
+    enableRowPinningModel: true,
+    rowPinningModelInitialRowPinning: { top: [], bottom: ['item-id-1'] },
+  },
   rowSelection: { enableRowSelection: true },
   rowExpanding: { enableRowExpanding: true, enableRowGrouping: true },
   rowExpandingModel: {

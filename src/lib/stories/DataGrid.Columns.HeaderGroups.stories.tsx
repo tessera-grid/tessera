@@ -282,11 +282,10 @@ export const HeaderGroupsWideGroups: StoryObj<StoryProps> = {
       )
       await until(() => expect(headCellOf(canvas, 'week1_1')).toBeUndefined())
       const edge = box(scrollerOf(canvas)).left
-      await until(() =>
-        expect(
-          Math.abs(box(weekTitle(canvas, 'week2')!).left - edge),
-        ).toBeLessThanOrEqual(1),
-      )
+      const title = weekTitle(canvas, 'week2')!
+      const wrapper = title.closest('.data-grid__cell-wrapper-content')!
+      const padding = parseFloat(getComputedStyle(wrapper).paddingLeft)
+      await until(() => near(box(title).left, edge + padding))
       await settle()
     })
     await step(WIDE[2]!.title.ru, async () => {

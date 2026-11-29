@@ -1,10 +1,29 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { useArgs } from 'storybook/preview-api'
+import { useState } from 'react'
 import { expect } from 'storybook/test'
 
-import { SegmentedLinks } from '../ui/Segments'
+import { SegmentedLinks, type SegmentedLinksProps } from '../ui/Segments'
 import { defaultControls, noControls } from './__mocks__/utils/dataGridControls'
 import { UiCanvas } from './__mocks__/UiCanvas'
+
+function NavigationExample(args: SegmentedLinksProps) {
+  const [href, setHref] = useState(args.currentHref)
+  return (
+    <UiCanvas>
+      <SegmentedLinks
+        {...args}
+        currentHref={href}
+        options={args.options.map(option => ({
+          ...option,
+          onClick: event => {
+            event.preventDefault()
+            setHref(option.href)
+          },
+        }))}
+      />
+    </UiCanvas>
+  )
+}
 
 const meta = {
   title: 'Tessera/UI/SegmentedLinks',
@@ -17,23 +36,7 @@ const meta = {
       { href: '#storybook', label: 'Storybook' },
     ],
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs()
-    return (
-      <UiCanvas>
-        <SegmentedLinks
-          {...args}
-          options={args.options.map(option => ({
-            ...option,
-            onClick: event => {
-              event.preventDefault()
-              updateArgs({ currentHref: option.href })
-            },
-          }))}
-        />
-      </UiCanvas>
-    )
-  },
+  render: args => <NavigationExample key={args.currentHref} {...args} />,
 } satisfies Meta<typeof SegmentedLinks>
 
 export default meta
