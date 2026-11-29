@@ -46,7 +46,7 @@ describe('Пакет глазами потребителя', () => {
     const react18 = FIXTURES.find(fixture => fixture.name === 'react18')!
     const commands = react19.commands.map(command => command.join(' '))
 
-    expect(react19.files['main.tsx']).toContain(
+    expect(react19.files['main.tsx']).not.toContain(
       "import '@tessera-grid/tessera/style.css'",
     )
     expect(JSON.parse(react19.files['tsconfig.json']!)).toMatchObject({

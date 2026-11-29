@@ -244,8 +244,7 @@ export const FIXTURES: Fixture[] = [
     files: {
       'app.tsx': APP,
       ...DICTIONARIES,
-      'main.tsx': `import '@tessera-grid/tessera/style.css'
-import { createRoot } from 'react-dom/client'
+      'main.tsx': `import { createRoot } from 'react-dom/client'
 
 import { App } from './app'
 
@@ -278,10 +277,12 @@ const { Switch } = require('@tessera-grid/tessera/ui')
 
 const entries = { DataGrid, useCreateTable, rowSelection, Switch }
 ${RUNTIME_CHECK}${DICTIONARY_CHECK}`,
-      'check-css.mjs': `import { readdirSync } from 'node:fs'
+      'check-css.mjs': `import { readFileSync, readdirSync } from 'node:fs'
 
 const css = readdirSync('dist/assets').filter(file => file.endsWith('.css'))
-if (css.length === 0) throw new Error('style.css не попал в сборку')
+if (!css.some(file => readFileSync('dist/assets/' + file, 'utf8').includes('--tsr-comp-bg'))) {
+  throw new Error('В сборке приложения нет стилей Tessera')
+}
 `,
     },
     commands: [

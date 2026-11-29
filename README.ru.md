@@ -28,7 +28,7 @@ Tessera — библиотека таблиц для React поверх TanStack
 ## Установка
 
 ```bash
-npm install @tessera-grid/tessera @tanstack/react-table react react-dom
+npm install @tessera-grid/tessera
 ```
 
 ## Пример
@@ -36,7 +36,6 @@ npm install @tessera-grid/tessera @tanstack/react-table react react-dom
 ```tsx
 import { DataGrid, useCreateTable } from '@tessera-grid/tessera'
 import { columnSizing, columnSorting } from '@tessera-grid/tessera/plugins'
-import '@tessera-grid/tessera/style.css'
 
 const plugins = [columnSorting(), columnSizing()] as const
 

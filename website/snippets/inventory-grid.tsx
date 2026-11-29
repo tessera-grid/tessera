@@ -1,5 +1,4 @@
 import { DataGrid, useCreateTable } from '@tessera-grid/tessera'
-import '@tessera-grid/tessera/style.css'
 
 interface StockItem {
   sku: string

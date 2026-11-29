@@ -24,7 +24,7 @@ Tessera is a table library for React built on TanStack Table. It provides ready-
 ## Install
 
 ```bash
-npm install @tessera-grid/tessera @tanstack/react-table react react-dom
+npm install @tessera-grid/tessera
 ```
 
 ## Example
@@ -32,7 +32,6 @@ npm install @tessera-grid/tessera @tanstack/react-table react react-dom
 ```tsx
 import { DataGrid, useCreateTable } from '@tessera-grid/tessera'
 import { columnSizing, columnSorting } from '@tessera-grid/tessera/plugins'
-import '@tessera-grid/tessera/style.css'
 
 const plugins = [columnSorting(), columnSizing()] as const
 

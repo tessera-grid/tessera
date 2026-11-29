@@ -1,5 +1,4 @@
 import { DataGrid, useCreateTable } from '@tessera-grid/tessera'
-import '@tessera-grid/tessera/style.css'
 import { orderColumns } from './order-columns'
 import type { Order } from './order-total'
 import { orderPlugins } from './order-plugins'

@@ -4,7 +4,6 @@ import {
   type TesseraFeatures,
 } from '@tessera-grid/tessera'
 import { columnSizing, columnSorting } from '@tessera-grid/tessera/plugins'
-import '@tessera-grid/tessera/style.css'
 import type { ColumnDef } from '@tanstack/react-table'
 
 interface Person {

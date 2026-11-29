@@ -1,21 +1,14 @@
 ---
 title: Установка
-revision: 2
+revision: 3
 ---
 
-import { Code } from '@astrojs/starlight/components'
-import styles from '../../../../../snippets/styles.ts?raw'
-
-В существующем приложении на React 18 или 19 установите Tessera и TanStack Table v9.
+Установите Tessera в своём приложении на React 18 или 19.
 
 ```bash
-npm install @tessera-grid/tessera @tanstack/react-table@^9
+npm install @tessera-grid/tessera
 ```
 
-## Подключите стили
-
-Импортируйте стили один раз во входном файле приложения. Они задают раскладку и оформление грида.
-
-<Code code={styles} lang="ts" title="main.ts" />
+При импорте `DataGrid` сборщик автоматически подключает стили таблицы. Чтобы изменить оформление, переопределите CSS-переменные темы, например `--tsr-comp-bg` для фона.
 
 [Создать первую таблицу заказов](../quick-start/)
