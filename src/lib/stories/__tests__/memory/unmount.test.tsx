@@ -136,7 +136,8 @@ const deferred = <T,>() => {
   return { promise, resolve }
 }
 
-describe('Утечки при размонтировании', () => {
+// Each leak check mounts and collects many grids, or exercises several independent sessions.
+describe('Утечки при размонтировании', { timeout: 60_000 }, () => {
   test(`LK1: после ${CYCLES} циклов монтирования и размонтирования грида со всеми плагинами сборщик мусора забирает корень грида и экземпляр таблицы`, async () => {
     const tracked: Tracked[] = []
     for (let i = 0; i < CYCLES; i++) {
