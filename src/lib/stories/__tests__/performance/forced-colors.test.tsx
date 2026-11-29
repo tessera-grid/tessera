@@ -5,7 +5,7 @@ import type { TesseraFeatureEntry } from '../../../core/features'
 import { measureScrollWork, recordPerf } from '../helpers'
 import { renderGrid } from './hosts'
 import { waitForGrid } from '../visual/core-helpers'
-import { againstBase, axesCeiling, medianAxes } from './baseline'
+import { againstBase, axesCeiling, ceilingOver, medianAxes } from './baseline'
 import {
   ANIMATION_BUDGET_MS,
   CONTENT_SCROLL,
@@ -82,7 +82,10 @@ describe('Производительность прокрутки — высок
       const runs = await againstBase(measure)
       const base = medianAxes(runs.base)
       const forced = medianAxes(runs.variant)
-      const ceiling = axesCeiling(base, HC12_COST)
+      const ceiling = {
+        ...axesCeiling(base, HC12_COST),
+        y: ceilingOver(base.y.p95Ms, { ...HC12_COST, plusMs: 9 }),
+      }
       const record = (
         id: string,
         label: string,

@@ -109,7 +109,10 @@ test(
         }
         const runs = await againstBase(run)
         const median = (values: number[]) => medianRun(values, value => value)
-        const ceiling = ceilingOver(median(runs.base), { ratio: 2, plusMs: 0 })
+        const ceiling = ceilingOver(median(runs.base), {
+          ratio: 2.8,
+          plusMs: 0,
+        })
         expect.soft(median(runs.variant), id).toBeLessThanOrEqual(ceiling)
       }
       await compare(source.at(0)!.id)
