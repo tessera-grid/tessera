@@ -75,6 +75,9 @@ interface ServerColumn {
 }
 
 interface ServerTable {
+  acceptPinnedBlock?: (rows: readonly unknown[]) => void
+  removePinnedData?: (ids: ReadonlySet<string>) => void
+  updatePinnedData?: (id: string, updater: Updater<unknown>) => void
   options: {
     getRowId?: (original: unknown, index: number) => unknown
     serverRowModelBlockSize?: number
@@ -130,6 +133,7 @@ const expandedSetOf = (
 }
 
 export interface ServerSource extends RowSource<SourceRow> {
+  queryVersion: () => number
   /** Хранилище строк на экране. */
   readonly store: Store
   setMaxBlocks: (maxBlocks: number) => void
@@ -210,6 +214,7 @@ interface Generation {
 const createServerSource = (table: unknown): ServerSource => {
   const t = table as ServerTable
   let version = 0
+  let queryVersion = 0
   // Срез плагина — счётчик изменений: корень грида перерисовывается по нему.
   const changed = () => setPluginState(table, SERVER_ROW_MODEL, ++version)
   let maxBlocks = t.options.serverRowModelMaxBlocks ?? DEFAULT_MAX_BLOCKS
@@ -406,8 +411,11 @@ const createServerSource = (table: unknown): ServerSource => {
         else capture(result)
         return result
       },
-      toRows: (data, start, depth, parentId) =>
-        buildRows(data, start, depth, parentId, query.grouping),
+      toRows: (data, start, depth, parentId) => {
+        const rows = buildRows(data, start, depth, parentId, query.grouping)
+        if (generation === (next ?? shown)) t.acceptPinnedBlock?.(rows)
+        return rows
+      },
       idOf: row => row.id,
       expanded: () => expandedSetOf(t, notExpanded),
       canExpand: row =>
@@ -597,6 +605,7 @@ const createServerSource = (table: unknown): ServerSource => {
    * скелет. Прочий кэш уходит вместе с прежним хранилищем.
    */
   const refresh = (purge: boolean) => {
+    queryVersion++
     const query = queryOf(t)
     if (!purge) {
       startNext(query, false)
@@ -643,7 +652,12 @@ const createServerSource = (table: unknown): ServerSource => {
       generation.store.replaceRow(index, updated!)
       found = true
     }
-    if (found) changed()
+    if (!found) t.updatePinnedData?.(id, updater)
+    else {
+      const updated = shown.store.rowById(id) ?? next?.store.rowById(id)
+      if (updated) t.updatePinnedData?.(id, () => updated.original)
+      changed()
+    }
   }
 
   /** Добавленные без места (ADR 0157, §1): вспыхивают, когда придёт перезапрошенное окно. */
@@ -721,6 +735,7 @@ const createServerSource = (table: unknown): ServerSource => {
     for (const transaction of batch) {
       for (const data of transaction.add ?? []) gone.delete(t.getRowId(data, 0))
     }
+    if (gone.size) t.removePinnedData?.(gone)
     removeRowDrafts(table, gone)
     announceArrivals(arrived, removed)
   }
@@ -901,6 +916,7 @@ const createServerSource = (table: unknown): ServerSource => {
         })
       }),
     refreshing: () => next !== null,
+    queryVersion: () => queryVersion,
     // Отказ списка — строк нет; итог неизвестен, пока не пришёл короткий блок (§5).
     total: () =>
       shown.store.failedEmpty()

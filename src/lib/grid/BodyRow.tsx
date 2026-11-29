@@ -48,6 +48,9 @@ import styles from '../grid/BodyRow/BodyRow.module.css'
 import type { RowCells } from './rowCells'
 
 export interface TableBodyRowProps {
+  navigationIndex?: number
+  description?: string
+  title?: string
   /**
    * Липкая копия строки группы под шапкой (ADR 0160, §3): без клавиатурной навигации и
    * `aria-*` строки; `stickyLast` — нижняя в стопке, под ней отделитель; `stickyPushed` —
@@ -159,6 +162,7 @@ export const BodyRowCells = ({
   firstRow = row.getIsFirstRow(),
   lastRow = row.getIsLastRow(),
   virtualRow,
+  navigationIndex,
   cells,
   virtualColumns: virtualColumnsProp,
   leftCellSlot,
@@ -167,6 +171,7 @@ export const BodyRowCells = ({
   actionRowSlot,
   window,
   slotDepth,
+  description,
   isRowInteract,
   copy,
   rowWave,
@@ -175,7 +180,7 @@ export const BodyRowCells = ({
     useContext(ColumnWindowContext) ?? virtualColumnsProp ?? []
   const cellProps = (cell: Cell<any, any, unknown>, absoluteLeft?: number) => ({
     cell,
-    rowIndex: virtualRow?.index,
+    rowIndex: navigationIndex ?? virtualRow?.index,
     firstRow,
     lastRow,
     leftCellSlot,
@@ -185,6 +190,7 @@ export const BodyRowCells = ({
     interact: isRowInteract,
     window,
     slotDepth,
+    flat: !!description,
     absoluteLeft,
     copy,
   })
@@ -232,6 +238,7 @@ export const BodyRowCells = ({
  */
 export const BodyRow = memo((props: TableBodyRowProps) => {
   const { row, virtualRow, ariaRowIndexBase, drag } = props
+  const navigationIndex = props.navigationIndex ?? virtualRow.index
 
   const table = (row as unknown as { table: RowContributionContext['table'] })
     .table
@@ -259,7 +266,7 @@ export const BodyRow = memo((props: TableBodyRowProps) => {
   const flashed = flashRender([{ layer: 'row', entry: flash }])
   const navRow = useKeyboardNavigationRow(
     (row as unknown as { table: unknown }).table,
-    virtualRow.index,
+    navigationIndex,
   )
   const nav = props.copy ? undefined : navRow
 
@@ -308,7 +315,9 @@ export const BodyRow = memo((props: TableBodyRowProps) => {
       data-kn-active={nav?.isActive || undefined}
       className={clsx('data-grid__body-row', styles.body__row)}
       role="row"
-      aria-rowindex={ariaRowIndexBase + virtualRow.index + 1}
+      aria-rowindex={ariaRowIndexBase + navigationIndex + 1}
+      aria-description={props.description}
+      title={props.title}
       // aria-expanded строки допустим только в treegrid; в table состояние несёт
       // кнопка раскрытия (ADR 0015, RE10, RE12).
       aria-expanded={

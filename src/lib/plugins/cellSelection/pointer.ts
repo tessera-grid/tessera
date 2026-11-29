@@ -4,6 +4,7 @@
  */
 import type { BodyEventTarget } from '../../core/bodyContributions'
 import { reportAction } from '../../core/debugActions'
+import { bodyEdgesOf, navigationRowsOf } from '../../core/bodyEdges'
 import { isInteractive } from './copyEvent'
 
 /** Поверхность стоковой фичи на ячейке. */
@@ -21,6 +22,26 @@ const selectableOf = (target: BodyEventTarget) => {
     return undefined
   }
   return cell
+}
+
+const crossesPinnedEdge = ({ table, row }: BodyEventTarget) => {
+  const edges = bodyEdgesOf<{ id: string }>(table)
+  if (!edges || !(edges.top.length || edges.bottom.length) || !row) return false
+  const range = (
+    table.store.get().cellSelection as
+      { anchorRowId?: string; anchorRowIndex?: number }[] | undefined
+  )?.at(-1)
+  const anchor =
+    range?.anchorRowId ??
+    (range?.anchorRowIndex === undefined
+      ? undefined
+      : navigationRowsOf(table).at(range.anchorRowIndex)?.id)
+  if (anchor === undefined) return false
+  return [edges.top, edges.bottom].some(
+    rows =>
+      rows.some(item => item.id === row.id) !==
+      rows.some(item => item.id === anchor),
+  )
 }
 
 /**
@@ -60,7 +81,8 @@ const reportStart = (table: unknown, cell: SelectableCell, shift: boolean) => {
 export const startSelection = (event: MouseEvent, target: BodyEventTarget) => {
   // Только левой кнопкой: правый клик шлёт mousedown до contextmenu и не должен рвать
   // мультивыбор — выделением по нему владеет контекстное меню (ADR 0030).
-  if (event.button !== 0) return
+  if (event.button !== 0 || (event.shiftKey && crossesPinnedEdge(target)))
+    return
   const cell = selectableOf(target)
   const start = cell?.getSelectionStartHandler?.()
   if (!cell || !start) return
@@ -71,5 +93,6 @@ export const startSelection = (event: MouseEvent, target: BodyEventTarget) => {
 }
 
 export const extendSelection = (event: MouseEvent, target: BodyEventTarget) => {
-  selectableOf(target)?.getSelectionExtendHandler?.()(event)
+  if (!crossesPinnedEdge(target))
+    selectableOf(target)?.getSelectionExtendHandler?.()(event)
 }

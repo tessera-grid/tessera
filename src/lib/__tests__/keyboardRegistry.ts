@@ -17,6 +17,8 @@ export const KEYBOARD_REGISTRY: Record<string, KeyboardRow> = {
   treeLines: VIEW,
   textWrap: ['KX9'],
   rowDragging: ['KB4'],
+  rowPinning: ['RPN24'],
+  rowPinningModel: MODEL,
   rowGrouping: ['KX16'],
   rowGroupingModel: MODEL,
   rowActions: ['KX2'],

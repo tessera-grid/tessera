@@ -15,6 +15,7 @@ import {
 
 import type { Table } from '../../types'
 import { useActiveCellIndex } from '../keyboardNavigation'
+import { bodyEdgesOf } from '../bodyEdges'
 import { useTableState } from '../reactivity'
 import { ESTIMATE_SIZE } from './measureRows'
 import { rowMeasureElement } from './rowMeasureElement'
@@ -49,6 +50,8 @@ export interface RowVirtualizerParams {
   rowHeight?: number
 }
 
+const slotKey = (index: number) => index
+
 export const useRowVirtualizer = ({
   table,
   getScrollElement,
@@ -75,17 +78,21 @@ export const useRowVirtualizer = ({
   // строк — один раз, а не модель на каждый индекс.
   // Источник клиента — один объект на таблицу: список строк — свой на каждую модель.
   const list = rows.keyByIndex ? undefined : rows.rows?.()
+  const [needs] = useState(() => rowNeedsOf(table))
+  const estimate = estimatedRowHeightOf(table)
+  // With equal heights, moving a row to an edge changes the contents of a slot
+  // but leaves its geometry intact. Body rows themselves stay keyed by row ID.
+  const fixedSlots =
+    'getBodyEdges' in table && !needs.size && estimate === undefined
   const getItemKey = useMemo(() => {
-    if (rows.keyByIndex) return (index: number) => index
+    if (rows.keyByIndex || fixedSlots) return slotKey
     return list
       ? (index: number) => list[index]?.id ?? index
       : (index: number) => rows.at(index)?.id ?? index
-  }, [rows, list])
+  }, [rows, list, fixedSlots])
 
   // Размер строки — по высоте её содержимого (ADR 0218, §4). Источник строк читает текущую
   // модель, функция оценки постоянна: её смена пересчитывала бы все места (ADR 0143, §3).
-  const [needs] = useState(() => rowNeedsOf(table))
-  const estimate = estimatedRowHeightOf(table)
   // Ключ строки — индекс (ADR 0138, §14): высота строки — только через `resizeItem`, кэш
   // виртуализатора по индексу переживает уход блока. Оценка по id применяла бы высоту
   // перезагруженной строки молча, без поправки прокрутки.
@@ -102,12 +109,15 @@ export const useRowVirtualizer = ({
   const built = useRef<RowBuild | undefined>(undefined)
   const getFirstChangedIndex = useCallback(() => {
     const next = rowBuildOf(table, list)
+    if (fixedSlots) next.keyByIndex = true
     const previous = built.current
     built.current = next
     return previous ? firstChangedIndex(table, previous, next) : undefined
-  }, [table, list])
+  }, [table, list, fixedSlots])
 
-  const activeRowIndex = useActiveCellIndex(table, 'rowIndex')
+  const active = useActiveCellIndex(table, 'rowIndex')
+  const topCount = bodyEdgesOf(table)?.top.length ?? 0
+  const activeRowIndex = active === undefined ? undefined : active - topCount
 
   // Строка активной ячейки — по её `id`: новый `data` клиента сдвигает строку раньше, чем
   // ячейка переезжает за ней после коммита (ADR 0194, IU12), — строка с фокусом остаётся в окне.

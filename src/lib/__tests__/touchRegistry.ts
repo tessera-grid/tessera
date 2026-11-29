@@ -15,6 +15,8 @@ export const TOUCH_REGISTRY: Record<string, TouchRow> = {
   treeLines: VIEW,
   textWrap: VIEW,
   rowDragging: ['TU9', 'TU10', 'NX7', 'TV20'],
+  rowPinning: ['TU10'],
+  rowPinningModel: MODEL,
   rowGrouping: ['TV19'],
   rowGroupingModel: MODEL,
   rowActions: ['TV21'],

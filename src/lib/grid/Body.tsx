@@ -1,3 +1,4 @@
+import { hasRowSizes } from '../core/rowSizes'
 // Body: контейнер тела. Виртуализация приходит пропсами (virtualRows/virtualColumns
 // считает DataGrid), Body лишь маппит строки в BodyRow; декораторы плагинов оборачивают
 // строку и незагруженную строку (ADR 0168, §2).
@@ -12,11 +13,12 @@ import { isKeyboardNavigationEnabled } from '../core/keyboardNavigation'
 import { useLocalization } from '../core/localization'
 import type { RowFailure, RowSource } from '../core/rowSource'
 import { BodyRow } from './BodyRow'
+import { bodyEdgesOf } from '../core/bodyEdges'
 import { ColumnWindowContext } from './columnWindow'
 import { type DropPreview, findDropParent } from '../core/dragSession'
 import { LoadMoreError } from '../ui/LoadMoreError/LoadMoreError'
 import { RowMotion } from './rowMotion/RowMotion'
-import { useDecorators, wrappersOf } from './pluginWrappers'
+import { useDecorators, wrappersOf, wrapWith } from './pluginWrappers'
 import { hasStickyRows, StickyRows } from './StickyRows'
 import { isPlaceholderRow } from '../core/lazyPlaceholder'
 import { FailedRow, PendingRow } from './PendingRow'
@@ -27,7 +29,6 @@ import { useWindowData } from '../core/bodyContributions'
 import { useActiveCellIndex } from '../core/keyboardNavigation'
 import { useRowPortions } from './rowPortions'
 import { isIncremental } from '../core/virtualization/windowPortions'
-import { hasRowSizes } from '../core/rowSizes'
 import { viewportOf } from '../core/scrollToRow/viewport'
 
 import styles from '../grid/Body/Body.module.css'
@@ -146,6 +147,8 @@ export const Body = ({
     [treeRows, rows, sourceAria, roots.offset, roots.total],
   )
   const rowCount = rowSource.count()
+  const edges = bodyEdgesOf<{ id: string }>(table)
+  const topCount = edges?.top.length ?? 0
   const firstRowId = rowCount ? rowSource.at(0)?.id : undefined
   const lastRowId = rowCount ? rowSource.at(rowCount - 1)?.id : undefined
   const drop = dropPreview ?? null
@@ -174,7 +177,7 @@ export const Body = ({
     drop?.acceptable && drop.depth > 0
       ? findDropParent(rowSource, drop, first)
       : -1
-  return (
+  const body = (
     <div
       ref={bodyRef}
       className={clsx('data-grid__body', styles.body)}
@@ -215,6 +218,7 @@ export const Body = ({
           />
         )}
         <RowMotion
+          edges={edges}
           enabled={rowAnimation}
           getRows={getRows}
           source={rowSource}
@@ -302,6 +306,7 @@ export const Body = ({
             const rowProps = {
               row,
               virtualRow,
+              navigationIndex: virtualRow.index + topCount,
               firstRow: row.id === firstRowId,
               lastRow: row.id === lastRowId,
               cells: rowCellsOf(table, row),
@@ -352,6 +357,33 @@ export const Body = ({
           </div>
         ))}
     </div>
+  )
+  if (!wrappers.bodyEdges.length) return body
+  return wrapWith(
+    wrappers.bodyEdges,
+    {
+      table,
+      stickyRows: hasStickyRows(table),
+      rowHeight: rowHeight ?? 0,
+      renderRow: (row, virtualRow, description, path) => (
+        <BodyRow
+          key={row.id}
+          description={description}
+          title={path}
+          row={row}
+          virtualRow={virtualRow}
+          cells={rowCellsOf(table, row)}
+          virtualColumns={virtualColumns}
+          leafColumns={leafColumns}
+          leftCellSlot={leftCellSlot}
+          rightCellSlot={rightCellSlot}
+          cellSlot={cellSlot}
+          actionRowSlot={actionRowSlot}
+          ariaRowIndexBase={ariaRowIndexBase}
+        />
+      ),
+    },
+    body,
   )
 }
 

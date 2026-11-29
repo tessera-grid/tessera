@@ -10,6 +10,7 @@ import {
 import { getDisplayColumns } from '../core/displayColumns'
 import { getFooterPosition } from '../core/footer'
 import { getRowWindow } from '../core/pagination'
+import { bodyEdgeCount } from '../core/bodyEdges'
 import type { RowSource } from '../core/rowSource'
 import { authorRootAttrsOf, rootAttrsOf } from '../core/bodyContributions'
 import { RenderSlot } from '../core/renderSlots'
@@ -100,6 +101,7 @@ export const DataGridTable = ({
   )
 
   const rowWindow = getRowWindow(table, getRows(), rowSource)
+  const edgeCount = bodyEdgeCount(table)
   const rootRef = useRef<HTMLDivElement>(null)
 
   const {
@@ -119,7 +121,12 @@ export const DataGridTable = ({
   const ariaRowCount =
     totalRowCount === -1
       ? -1
-      : headerGroups.length + Math.max(totalRowCount ?? 0, rowWindow.total)
+      : headerGroups.length +
+        Math.max(
+          totalRowCount ?? 0,
+          rowWindow.total,
+          rowWindow.offset + rowSource.count() + edgeCount,
+        )
   const bodyBusy = !!options.getBodyBusy?.(table.store.get())
 
   // Скелет — не таблица с данными: без роли и aria таблицы, загрузку объявляет статус.
@@ -153,7 +160,11 @@ export const DataGridTable = ({
     leafColumns,
     virtualColumns,
     nextAriaRowIndex:
-      headerGroups.length + rowWindow.offset + rowSource.count() + 1,
+      headerGroups.length +
+      rowWindow.offset +
+      rowSource.count() +
+      edgeCount +
+      1,
     renderSkeletonRows: (request: SkeletonRowsRequest) => (
       <SkeletonRows
         table={table}

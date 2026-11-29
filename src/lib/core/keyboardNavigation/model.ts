@@ -1,3 +1,4 @@
+import { navigationRowsOf } from '../bodyEdges'
 /**
  * Модель клавиатурной навигации: активная ячейка в модельных индексах, константы
  * DOM-атрибутов и duck-typed поверхность таблицы, которую читает шов.
@@ -134,11 +135,11 @@ const clampActive = (
  * последней строки тела (ADR 0032, W14).
  */
 export const getNavRowCount = (t: NavTable) =>
-  t.getRowSource().count() + (t.options.enableFooter ? 1 : 0)
+  navigationRowsOf(t).count() + (t.options.enableFooter ? 1 : 0)
 
 /** Индекс строки навигации — футер (за последней строкой тела). */
 export const isFooterRowIndex = (table: unknown, rowIndex: number) =>
-  rowIndex >= (table as NavTable).getRowSource().count()
+  rowIndex >= navigationRowsOf(table as NavTable).count()
 
 export const resolveActive = (t: NavTable, state: Record<string, unknown>) => {
   const raw = rawActiveCellOf(state)

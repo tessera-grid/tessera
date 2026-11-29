@@ -31,6 +31,8 @@ import {
   rowActionMenu,
   rowActions,
   rowDragging,
+  rowPinning,
+  rowPinningModel,
   rowExpanding,
   rowGrouping,
   rowGroupingModel,
@@ -68,6 +70,8 @@ const FACTORIES = {
   treeLines,
   textWrap,
   rowDragging,
+  rowPinning,
+  rowPinningModel,
   columnPinning,
   columnSizing,
   columnSorting,
@@ -115,6 +119,8 @@ type Callback = `on${string}`
  * Остальные бизнес-хуки демо передаёт аргументами `<фабрика><Колбэк>` (StoryComponent).
  */
 const CALLBACKS = {
+  rowPinning: ['onRowPin', 'onRowPinningChange'],
+  rowPinningModel: ['onRowPinningChange'],
   rowDragging: ['onRowDragEnd', 'onRowDragCancel', 'onRowOrderChange'],
   rowExpanding: ['onExpandedChange'],
   rowExpandingModel: ['onExpandedChange'],
@@ -226,6 +232,10 @@ export const argsToPlugins = (o: FeatureToggles) => {
     treeLines(argsOf(o, 'treeLines')),
     textWrap(argsOf(o, 'textWrap')),
     rowDragging(argsOf(o, 'rowDragging')),
+    ...(o.enableRowPinning ? [rowPinning(argsOf(o, 'rowPinning'))] : []),
+    ...(o.enableRowPinningModel
+      ? [rowPinningModel(argsOf(o, 'rowPinningModel'))]
+      : []),
     columnPinning(argsOf(o, 'columnPinning')),
     columnSizing(argsOf(o, 'columnSizing')),
     columnSorting(argsOf(o, 'columnSorting')),

@@ -103,6 +103,40 @@ async function focusBodyCell(rowIndex: number, position: number) {
   return cell
 }
 
+test('RPN24: arrows and Ctrl+Home/End navigate both pinned edges', async () => {
+  const pins = {
+    enableRowPinningModel: true,
+    rowPinningModelInitialRowPinning: {
+      top: ['item-id-10'],
+      bottom: ['item-id-11'],
+    },
+    dataCount: 25,
+  }
+  const screen = await renderNavigation(pins)
+  const edge = (side: string) =>
+    document.querySelector<HTMLElement>(
+      `[data-body-edge="${side}"] [role="gridcell"][data-column-id="firstName"]`,
+    )!
+  const focusedRow = () =>
+    document.activeElement
+      ?.closest('[data-row-id]')
+      ?.getAttribute('data-row-id')
+  await userEvent.click(edge('top'))
+  await expect.poll(() => document.activeElement).toBe(edge('top'))
+  await press('{ArrowDown}')
+  await expect.poll(focusedRow).toBe('item-id-0')
+  await press('{Control>}{End}{/Control}')
+  await expect.poll(focusedRow).toBe('item-id-11')
+  await press('{Control>}{Home}{/Control}')
+  await expect.poll(focusedRow).toBe('item-id-10')
+  await screen.unmount()
+  await renderNavigation({ ...pins, enableKeyboardNavigation: false })
+  expect(gridRoot().getAttribute('role')).toBe('table')
+  expect(
+    document.querySelector('[data-body-edge="bottom"] [role="cell"]'),
+  ).toBeTruthy()
+})
+
 /**
  * Грид между двумя внешними кнопками — чтобы наблюдать уход фокуса по Tab. Грид истории
  * без её консоли и тулбара: их кнопки стояли бы между гридом и соседом.

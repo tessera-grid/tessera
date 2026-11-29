@@ -68,6 +68,7 @@ export const SortableHeadCell = memo(
       store && ancestors.length > 0 ? store.subscribe : noopSubscribe,
       () =>
         store && ancestors.length > 0 ? store.snapshot(ancestors) : '0|false',
+      () => '0|false',
     )
     const [inheritedX, inheritedHidden] = inherited.split('|')
 

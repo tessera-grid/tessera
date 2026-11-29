@@ -54,7 +54,9 @@ export const rowsOf = <T = unknown>(
   const model = modelOf(table, view) as ViewModel<T>
   return {
     rows: model.rows,
-    flatRows: model.flatRows,
+    get flatRows() {
+      return model.flatRows
+    },
     byId: id => model.rowsById[id],
     children: row => childrenOf(model as never, row as never) as never,
   }

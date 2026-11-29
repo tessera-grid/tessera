@@ -360,14 +360,18 @@ export async function measureScrollWork(
   const samples: boolean[] = []
   const start = performance.now()
   let previous = start
+  let previousFrame: number | undefined
   let measured = 0
+  const intervals: number[] = []
   let longFrames = 0
   for (let i = 1; i <= frames; i++) {
     const next = advance()
     setPos(next)
     // eslint-disable-next-line no-await-in-loop
-    await nextFrame()
+    const frame = await nextFrame()
     const now = performance.now()
+    if (previousFrame !== undefined) intervals.push(frame - previousFrame)
+    previousFrame = frame
     if (now - previous > LONG_FRAME_MS) longFrames++
     previous = now
     measured = i
@@ -396,7 +400,13 @@ export async function measureScrollWork(
       `measureScrollWork(${axis}): ${fast ? 'быстрая' : 'спокойная'} прокрутка, кадров со скелетами ${skeletal} из ${samples.length}`,
     )
   }
-  return { ...result, frameMs, longFrames }
+  intervals.sort((a, b) => a - b)
+  return {
+    ...result,
+    frameMs,
+    frameP95Ms: intervals[Math.ceil(intervals.length * 0.95) - 1],
+    longFrames,
+  }
 }
 
 const SAMPLE_EVERY = 10

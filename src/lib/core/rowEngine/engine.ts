@@ -78,6 +78,7 @@ export const stageOfSlot = (slot: unknown): RowStage | undefined =>
   typeof slot === 'function' ? stages.get(slot) : undefined
 
 interface EngineTable {
+  projectBodyCenter?: (input: unknown) => unknown
   options: Record<string, unknown> & { features?: Record<string, unknown> }
   getCoreRowModel: () => unknown
   [getter: string]: unknown
@@ -85,12 +86,14 @@ interface EngineTable {
 
 /** Движок таблицы: стадии в постоянном порядке, выход стадии — вход следующей. */
 export interface RowEngine {
-  /** Выход стадии; стадия в ручном режиме, без плагина и при хранилище блоков отдаёт вход. */
-  output: (id: StageId) => unknown
+  /** Выход стадии; `pinned` отдаёт строки центра после раскрытия и до разбиения на страницы. */
+  output: (id: StageId | 'pinned') => unknown
   /** Вход стадии: выход предыдущей стадии с плагином, без неё — модель ядра. */
   input: (id: StageId) => unknown
   /** Выход последней стадии — строки тела. */
   last: () => unknown
+  /** Page in data order, before moving rows to the edges. */
+  dataPage: () => unknown
   /** Конвейер досчитан: записи смен моделей отпускают прежние модели и строки (EN26). */
   settle: () => void
 }
@@ -100,6 +103,7 @@ const engines = new WeakMap<object, RowEngine>()
 const createEngine = (table: object): RowEngine => {
   const t = table as EngineTable
   const runs = new Map<StageId, StageRun>()
+  let dataPage: StageRun | undefined
   const slotAt = (at: number) => t.options.features?.[STAGES[at]!.slot]
   const stageAt = (at: number) => stageOfSlot(slotAt(at))
   /** Выход места конвейера: своя стадия — движком, чужой слот — моделью TanStack. */
@@ -108,14 +112,20 @@ const createEngine = (table: object): RowEngine => {
       ? engine.output(STAGES[at]!.id)
       : (t[STAGES[at]!.output] as () => unknown)()
   const indexOf = (id: StageId) => STAGES.findIndex(step => step.id === id)
+  const beforePage = () => {
+    const input = previousOutput(indexOf('page'))
+    return t.projectBodyCenter ? t.projectBodyCenter(input) : input
+  }
+  const previousOutput = (end: number) => {
+    for (let at = end - 1; at >= 0; at--) {
+      if (slotAt(at)) return outputAt(at)
+    }
+    return t.getCoreRowModel()
+  }
   const engine: RowEngine = {
-    input: id => {
-      for (let at = indexOf(id) - 1; at >= 0; at--) {
-        if (slotAt(at)) return outputAt(at)
-      }
-      return t.getCoreRowModel()
-    },
+    input: id => (id === 'page' ? beforePage() : previousOutput(indexOf(id))),
     output: id => {
+      if (id === 'pinned') return beforePage()
       const at = indexOf(id)
       const stage = stageAt(at)
       // Хранилище блоков (ADR 0138): порядок, отбор и группы — с сервера, стадии не идут.
@@ -129,11 +139,16 @@ const createEngine = (table: object): RowEngine => {
       }
       return run(() => engine.input(id))
     },
-    last: () => {
-      for (let at = STAGES.length - 1; at >= 0; at--) {
-        if (slotAt(at)) return outputAt(at)
-      }
-      return t.getCoreRowModel()
+    last: () =>
+      slotAt(indexOf('page')) ? outputAt(indexOf('page')) : beforePage(),
+    dataPage: () => {
+      const at = indexOf('page')
+      const input = previousOutput(at)
+      if (input === beforePage()) return engine.last()
+      const stage = stageAt(at)
+      if (!stage || t.options[STAGES[at]!.manual]) return input
+      dataPage ??= stage.create(table)
+      return dataPage(() => input)
     },
     settle: () => {
       // Подсказку виртуализатору спрашивают только у итогового списка: прочие отпускаются.

@@ -12,11 +12,8 @@ import {
   followSpans,
   shiftIndexSpan,
 } from '../../core/rowListFollow'
-import {
-  type RowListChange,
-  type RowSource,
-  rowSourceOf,
-} from '../../core/rowSource'
+import { type RowListChange, type RowSource } from '../../core/rowSource'
+import { navigationRowsOf } from '../../core/bodyEdges'
 import type { TableFeature } from '../../types'
 import {
   applyBoundsOperations,
@@ -45,6 +42,9 @@ interface Row {
   id: string
   getAllCellsByColumnId: () => Record<string, Cell | undefined>
 }
+
+const visibleRowsOf = (table: unknown) =>
+  navigationRowsOf(table as { getRowSource: () => RowSource<Row> })
 
 interface Column {
   id: string
@@ -160,12 +160,13 @@ const NO_BOUNDS: SelectionBounds[] = []
 
 /** Выделение по индексам одной таблицы: прямоугольники — один раз на смену входов. */
 const createIndexSelection = (t: SelectionTable) => {
-  const source = () => rowSourceOf<Row>(t)
+  const source = () => visibleRowsOf(t)
   let cache:
     | {
         ranges: CellSelectionState
         columns: Record<string, number>
         count: number
+        list?: readonly Row[]
         bounds: SelectionBounds[]
       }
     | undefined
@@ -233,11 +234,14 @@ const createIndexSelection = (t: SelectionTable) => {
     const ranges = live()
     if (ranges.length === 0) return NO_BOUNDS
     const columns = t.getCellSelectionColumnIndexes()
-    const count = source().count()
+    const visible = source()
+    const count = visible.count()
+    const list = visible.rows?.()
     if (
       cache?.ranges === ranges &&
       cache.columns === columns &&
-      cache.count === count
+      cache.count === count &&
+      cache.list === list
     ) {
       return cache.bounds
     }
@@ -265,6 +269,7 @@ const createIndexSelection = (t: SelectionTable) => {
       ranges,
       columns,
       count,
+      list,
       bounds: applyBoundsOperations(operations),
     }
     return cache.bounds
@@ -716,7 +721,7 @@ const followIds = (
 const followClientOrder = (t: FollowTable, table: unknown) => {
   let list: unknown
   const check = () => {
-    const source = rowSourceOf(table)
+    const source = visibleRowsOf(table)
     if (source.keyByIndex) return
     const next = source.rows?.()
     if (next === list) return
@@ -765,7 +770,7 @@ export const followRowList = (table: unknown) => {
         t.setCellSelection(() => [])
         return
       }
-      const source = rowSourceOf<Row>(table)
+      const source = visibleRowsOf(table)
       const next = shifted.map(range => followCorners(range, source, []))
       if (next.some((range, index) => range !== current[index])) {
         t.setCellSelection(() => next)
@@ -773,7 +778,7 @@ export const followRowList = (table: unknown) => {
     },
     newRows: batches => {
       const current = ranges()
-      const source = rowSourceOf<Row>(table)
+      const source = visibleRowsOf(table)
       const next = current.map(range => followCorners(range, source, batches))
       if (next.some((range, index) => range !== current[index])) {
         t.setCellSelection(() => next)

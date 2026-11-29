@@ -1,3 +1,4 @@
+import { bodyEdgeCount, navigationRowsOf } from '../bodyEdges'
 /**
  * Обработчик клавиш корня грида в режиме навигации (фокус на ячейке): стрелки,
  * действия плагинов, вход в режим действия, Tab-выход, синхронизация с выделением.
@@ -176,7 +177,7 @@ export const handleGridKeyDown = (
       trackingOf(t).follow = {
         rowId:
           active.rowIndex >= 0
-            ? t.getRowSource().at(active.rowIndex)?.id
+            ? navigationRowsOf(t).at(active.rowIndex)?.id
             : undefined,
         columnId: getDisplayColumns(t).ids[active.columnIndex],
       }
@@ -220,7 +221,7 @@ export const handleGridKeyDown = (
   // Строка за последней строкой тела (ошибка догрузки, ADR 0081) — в порядке экрана:
   // `↓` с последней строки, а под незакреплённым футером — с футера; над закреплённым
   // футером в неё же ведёт `↑` с футера (ADR 0118, §3).
-  const lastBodyRow = t.getRowSource().count() - 1
+  const lastBodyRow = navigationRowsOf(t).count() - 1
   const inlineFooter = isFooterInline(t)
   if (
     !modified &&
@@ -249,6 +250,13 @@ export const handleGridKeyDown = (
   })
   if (!resolved) {
     return
+  }
+  if (
+    primaryModifier(event, platform) &&
+    (event.key === 'Home' || event.key === 'End')
+  ) {
+    if (bodyEdgeCount(t))
+      resolved.rowIndex = event.key === 'Home' ? 0 : lastBodyRow
   }
   // Прыжки (Ctrl/Alt+стрелка) приземляются как PageUp/Home — без обхода спанов.
   const next = skipHeaderSpans(t, active, resolved, modified ? '' : event.key)

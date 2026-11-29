@@ -25,7 +25,13 @@ import { buildTesseraFeatures, foldEntries, foldHooks } from '../core/features'
 import { childrenOf } from '../core/rowEngine/displayChildren'
 import { STAGES, engineOf, stageOfSlot } from '../core/rowEngine/engine'
 import { positionOf } from '../core/rowPosition'
-import { rowSourceOf } from '../core/rowSource'
+import { pinnedEdges } from '../plugins/rowPinningModel/pinnedStage'
+import {
+  reconcilePinnedRows,
+  retryPinnedRows,
+  serverPinLoad,
+} from '../plugins/rowPinningModel/server'
+import { dataRowSourceOf, rowSourceOf } from '../core/rowSource'
 import {
   columnFiltering,
   columnFilteringModel,
@@ -40,6 +46,7 @@ import {
   rowGrouping,
   rowGroupingModel,
   rowSelection,
+  rowPinningModel,
   serverRowModel,
 } from '../plugins'
 import { setLoadedAnswer } from '../plugins/rowExpanding/lazyChildrenFeature'
@@ -122,6 +129,126 @@ const sources = (dir: string): string[] =>
   })
 
 describe('Движок строк (ADR 0200)', () => {
+  it('RPN5: keep shows a filtered row, and the last pin needs no extra page', () => {
+    const data = Array.from({ length: 21 }, (_, i) =>
+      item(String(i), i === 20 ? 'Rome' : 'Oslo'),
+    )
+    const table = build(
+      [
+        rowPinningModel({ visibility: 'keep' }),
+        columnFilteringModel(),
+        paginationModel(),
+      ],
+      {
+        data,
+        initialState: { pagination: { pageIndex: 0, pageSize: 20 } },
+      },
+    )
+    table.pinRow('20', 'bottom')
+    expect(table.getPageCount()).toBe(1)
+    table.setColumnFilters([
+      { id: 'city', value: { operator: 'contains', value: 'Oslo' } },
+    ])
+    expect(pinnedEdges(table).bottom.map(row => row.id)).toEqual(['20'])
+    expect(table.getRowSource().count()).toBe(20)
+  })
+  it('RPN27: restored server pins cancel stale requests and ignore their answers', async () => {
+    const calls: {
+      ids: string[]
+      signal: AbortSignal
+      resolve: (answer: { rows: Item[]; filteredOut?: string[] }) => void
+    }[] = []
+    const table = build(
+      [
+        rowPinningModel({
+          getPinnedRows: ({ ids, signal }) =>
+            new Promise(resolve => calls.push({ ids, signal, resolve })),
+        }),
+      ],
+      {
+        initialState: { rowPinning: { top: ['b', 'c'], bottom: ['d'] } },
+        getRowSource: () => ({ queryVersion: () => 0 }),
+      },
+    )
+    reconcilePinnedRows(table)
+    await Promise.resolve()
+    expect(serverPinLoad(table)?.status).toBe('pending')
+    expect(calls[0]!.ids).toEqual(['b', 'c', 'd'])
+    retryPinnedRows(table)
+    await Promise.resolve()
+    expect(calls[0]!.signal.aborted).toBe(true)
+    calls[0]!.resolve({ rows: [] })
+    calls[1]!.resolve({ rows: [item('b', 'Rome')], filteredOut: ['c'] })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(serverPinLoad(table)?.status).toBe('ready')
+    expect(table.atoms.rowPinning.get()).toEqual({
+      top: ['b', 'c'],
+      bottom: [],
+    })
+    expect(pinnedEdges(table).top.map(row => row.id)).toEqual(['b'])
+  })
+
+  it('RPN4: hide keeps the last row on its original page at the edge', () => {
+    const data = Array.from({ length: 21 }, (_, i) =>
+      item(String(i + 1), 'Rome'),
+    )
+    const table = build([rowPinningModel(), paginationModel()], {
+      data,
+      initialState: { pagination: { pageIndex: 1, pageSize: 20 } },
+    })
+    table.pinRow('21', 'top')
+    expect(table.getPageCount()).toBe(2)
+    expect(table.getRowSource().rows()).toHaveLength(0)
+    expect(pinnedEdges(table).top.map(row => row.id)).toEqual(['21'])
+    table.setPageIndex(0)
+    expect(table.getRowSource().rows()).toHaveLength(20)
+    expect(pinnedEdges(table).top).toEqual([])
+  })
+
+  it('RPN6: a pin frees a place in the center of a full page', () => {
+    const table = build([rowPinningModel(), paginationModel()], {
+      initialState: { pagination: { pageIndex: 0, pageSize: 3 } },
+    })
+    table.pinRow('a', 'bottom')
+    expect(ids({ rows: table.getRowSource().rows() })).toEqual(['b', 'c', 'd'])
+    expect(pinnedEdges(table).bottom.map(row => row.id)).toEqual(['a'])
+    const source = dataRowSourceOf<Item>(table)
+    expect(
+      Array.from(
+        { length: source.count() },
+        (_, index) => source.at(index)?.id,
+      ),
+    ).toEqual(['a', 'b', 'c'])
+  })
+
+  it('RPN3: restored rows can move between edges and return to the list', () => {
+    const table = build([rowPinningModel()], {
+      initialState: { rowPinning: { top: ['b'], bottom: [] } },
+    })
+    const row = table.getRowSource().byId('b')
+    expect(row.getIsPinned()).toBe('top')
+    table.pinRow('b', 'bottom')
+    expect(table.atoms.rowPinning.get()).toEqual({ top: [], bottom: ['b'] })
+    expect(row.getIsPinned()).toBe('bottom')
+    table.pinRow('b', false)
+    expect(row.getIsPinned()).toBe(false)
+  })
+
+  it('RPN7: sorting orders the edge without changing the saved pin order', () => {
+    const table = build([rowPinningModel(), columnSortingModel()])
+    table.pinRow('c', 'top')
+    table.pinRow('a', 'top')
+    table.pinRow('b', 'top')
+    const edgeIds = () => pinnedEdges(table).top.map(row => row.id)
+    expect(edgeIds()).toEqual(['c', 'a', 'b'])
+    table.setSorting([{ id: 'name', desc: false }])
+    expect(edgeIds()).toEqual(['a', 'b', 'c'])
+    table.setSorting([{ id: 'name', desc: true }])
+    expect(edgeIds()).toEqual(['c', 'b', 'a'])
+    table.setSorting([])
+    expect(edgeIds()).toEqual(['c', 'a', 'b'])
+  })
+
   it('EN1: каркас движка в ядре, стадии приносят плагины моделей — каркас не импортирует плагины, shared/, грид и кит, обёртку стадии зовут только плагины моделей', () => {
     const root = join(__dirname, '..')
     for (const name of readdirSync(join(root, 'core/rowEngine'))) {
@@ -1014,6 +1141,7 @@ describe('Набор изменений (ADR 0200, этап 5)', () => {
       'plugins/columnSortingModel/sortedRowModel.ts',
       'shared/rowModels/expandedRowModel.ts',
       'plugins/paginationModel/pageStage.ts',
+      'plugins/rowPinningModel/pinnedStage.ts',
     ]) {
       expect(readFileSync(join(root, file), 'utf8'), file).not.toMatch(
         /\bprev\.output\.rowsById\b/,
@@ -1225,6 +1353,7 @@ describe('Без опор на TanStack (ADR 0200, этап 5)', () => {
     const ENGINE = [
       'core/rowSource.ts',
       'core/dataChanges.ts',
+      'plugins/rowPinningModel/pinnedStage.ts',
       'plugins/rowExpanding/lazyCoreRowModel.ts',
       'shared/rowModels/filteredRowModel.ts',
       'plugins/rowGroupingModel/groupStage.ts',

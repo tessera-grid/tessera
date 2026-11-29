@@ -7,7 +7,8 @@
 import { followDataChanges } from '../dataFollow'
 import { pluginStateKey, setPluginState } from '../definePlugin'
 import { followIndex, followRowList } from '../rowListFollow'
-import { type RowListChange, rowSourceOf } from '../rowSource'
+import type { RowListChange } from '../rowSource'
+import { navigationRowsOf } from '../bodyEdges'
 import { trackingOf } from './focus'
 import { type ActiveCell, KEYBOARD_NAVIGATION, type NavTable } from './model'
 
@@ -35,7 +36,7 @@ export const followActiveCell = (table: unknown) => {
   }
   const shift = (batches: readonly (readonly RowListChange[])[]) => {
     const current = active()!
-    const own = held === undefined ? -1 : rowSourceOf(table).indexOf(held)
+    const own = held === undefined ? -1 : navigationRowsOf(t).indexOf(held)
     moveTo(current, own >= 0 ? own : followIndex(current.rowIndex, batches))
   }
   // Клиент: строка ушла из списка — на её месте следующая, у конца — последняя.
@@ -53,7 +54,7 @@ export const followActiveCell = (table: unknown) => {
     // Строка ячейки — по `id` с последней смены состояния: список до смены `data` помнится с
     // прошлого рендера приложения, а новая строка слоя появляется и без него (ADR 0196).
     const id = held ?? previous[current.rowIndex]?.id
-    const own = id === undefined ? -1 : rowSourceOf(table).indexOf(id)
+    const own = id === undefined ? -1 : navigationRowsOf(t).indexOf(id)
     moveTo(
       current,
       own >= 0 ? own : Math.min(current.rowIndex, next.length - 1),
@@ -68,10 +69,7 @@ export const followActiveCell = (table: unknown) => {
   // После слежения за списком — запомнить строку ячейки для следующей смены.
   const remember = () => {
     const rowIndex = active()?.rowIndex ?? -1
-    held =
-      rowIndex >= 0
-        ? rowSourceOf<{ id: string }>(table).at(rowIndex)?.id
-        : undefined
+    held = rowIndex >= 0 ? navigationRowsOf(t).at(rowIndex)?.id : undefined
   }
   remember()
   const subscription = t.store.subscribe(remember)

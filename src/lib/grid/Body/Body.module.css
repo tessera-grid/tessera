@@ -76,7 +76,7 @@
  */
 .sticky {
   position: sticky;
-  top: var(--tsr-comp-head-height);
+  top: calc(var(--tsr-comp-head-height) + var(--tsr-body-edge-top-height, 0px));
   grid-row: 1;
   grid-column: 1;
   height: 0;

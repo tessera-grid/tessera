@@ -1,3 +1,4 @@
+import type { VirtualItem } from '../../vendor/tanstack-virtual/react-virtual'
 /**
  * Обёртки и декораторы плагинов (ADR 0168, §2): чем плагин перетаскивания встраивается в
  * тело и шапку грида. Внутренние: в публичный `PluginSlot` не входят.
@@ -60,6 +61,19 @@ export interface HeadSeriesProps {
   children: ReactNode
 }
 
+export interface BodyEdgesProps {
+  stickyRows: boolean
+  rowHeight: number
+  table: Table<any, any>
+  renderRow: (
+    row: Row<any, any>,
+    virtualRow: VirtualItem,
+    description: string,
+    path?: string,
+  ) => ReactNode
+  children: ReactNode
+}
+
 /** Пропсы строки, которые декоратор пробрасывает строке тела как есть. */
 export interface DecoratedRowProps {
   row: Row<any, any>
@@ -95,6 +109,7 @@ export interface PluginWrapper<P> {
 
 /** Обёртки и декораторы записи плагина. */
 export interface PluginWrappers {
+  bodyEdges?: PluginWrapper<BodyEdgesProps>
   /** Вокруг тела; собирается и у выключенной записи — сессия доживает до отмены. */
   bodyBoundary?: PluginWrapper<BodyBoundaryProps>
   rowDecorator?: PluginWrapper<RowDecoratorProps<any>>
@@ -110,6 +125,7 @@ export type FoldedWrappers = {
 }
 
 export const createEmptyWrappers = (): FoldedWrappers => ({
+  bodyEdges: [],
   bodyBoundary: [],
   rowDecorator: [],
   pendingRowDecorator: [],

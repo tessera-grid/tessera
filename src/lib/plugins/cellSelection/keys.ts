@@ -11,6 +11,7 @@ import {
   keyboardPlatformOf,
   primaryModifier,
 } from '../../core/keyboardPlatform'
+import { bodyEdgesOf, navigationRowsOf } from '../../core/bodyEdges'
 import { getDisplayColumns } from '../../core/displayColumns'
 import { cellSelectionLabels } from './labels'
 import { scrollToRowIndex } from '../../core/scrollToRow/scrollToRowFeature'
@@ -74,7 +75,7 @@ const collapseSelectionTo = (t: NavTable, active: ActiveCell) => {
     return
   }
   const row =
-    active.rowIndex >= 0 ? t.getRowSource().at(active.rowIndex) : undefined
+    active.rowIndex >= 0 ? navigationRowsOf(t).at(active.rowIndex) : undefined
   const columnId = getDisplayColumns(t).ids[active.columnIndex]
   const cell = row?.getVisibleCells()[active.columnIndex]
   if (
@@ -115,9 +116,30 @@ const moveRangeFocus = (
     reveal = false,
   }: { rowIndex?: number; columnId?: string; reveal?: boolean },
 ) => {
-  const rows = t.getRowSource()
+  const rows = navigationRowsOf(t)
   const patch: Record<string, unknown> = {}
   if (rowIndex !== undefined) {
+    const edges = bodyEdgesOf(t)
+    if (edges && (edges.top.length || edges.bottom.length)) {
+      const range = (
+        t.store.get().cellSelection as CellRange[] | undefined
+      )?.at(-1)
+      const anchor =
+        range?.anchorRowIndex ??
+        (range?.anchorRowId === undefined
+          ? -1
+          : rows.indexOf(range.anchorRowId))
+      if (anchor < 0) return
+      const start = edges.top.length
+      const end = rows.count() - edges.bottom.length
+      const [first, last] =
+        anchor < start
+          ? [0, start - 1]
+          : anchor < end
+            ? [start, end - 1]
+            : [end, rows.count() - 1]
+      rowIndex = Math.max(first!, Math.min(last!, rowIndex))
+    }
     if (byIndex(t)) {
       patch.focusRowIndex = rowIndex
     } else {
@@ -132,7 +154,9 @@ const moveRangeFocus = (
   )
   // Фокус диапазона за экраном — к нему (ADR 0146, §3).
   if (reveal && rowIndex !== undefined) {
-    void scrollToRowIndex(t, rowIndex, { align: 'auto' })
+    const center = rowIndex - (bodyEdgesOf(t)?.top.length ?? 0)
+    if (center >= 0 && center < t.getRowSource().count())
+      void scrollToRowIndex(t, center, { align: 'auto' })
   }
 }
 
@@ -147,12 +171,12 @@ const rangeFocusIndex = (t: NavTable): number => {
     ? (range.focusRowIndex ?? -1)
     : range.focusRowId === undefined
       ? -1
-      : t.getRowSource().indexOf(range.focusRowId)
+      : navigationRowsOf(t).indexOf(range.focusRowId)
 }
 
 /** Сдвинуть фокус активного диапазона до края таблицы в направлении `direction`. */
 const extendSelectionToEdge = (t: NavTable, direction: Direction) => {
-  const count = t.getRowSource().count()
+  const count = navigationRowsOf(t).count()
   const columnIds = selectableColumnIds(t)
   if (direction === 'up' || direction === 'down') {
     if (count)
@@ -180,7 +204,7 @@ const anchorAt = (t: NavTable, active: ActiveCell) => {
     }
     return
   }
-  const row = t.getRowSource().at(active.rowIndex)
+  const row = navigationRowsOf(t).at(active.rowIndex)
   const focused = t.getFocusedCell?.()
   if (row && (focused?.row.id !== row.id || focused?.column.id !== columnId)) {
     collapseSelectionTo(t, active)
@@ -211,6 +235,12 @@ const extendSelectionFrom = (
   anchorAt(t, active)
   if (toEdge) {
     extendSelectionToEdge(t, direction)
+  } else if (bodyEdgesOf(t) && (direction === 'up' || direction === 'down')) {
+    const focus = rangeFocusIndex(t)
+    moveRangeFocus(t, {
+      rowIndex:
+        (focus < 0 ? active.rowIndex : focus) + (direction === 'up' ? -1 : 1),
+    })
   } else {
     t.extendCellSelection!(direction)
   }
@@ -237,7 +267,7 @@ const extendSelectionByKey = (
     return false
   }
   anchorAt(t, active)
-  const count = t.getRowSource().count()
+  const count = navigationRowsOf(t).count()
   if (!count) return true
   if (page) {
     const from = rangeFocusIndex(t)

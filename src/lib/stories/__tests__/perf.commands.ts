@@ -70,6 +70,8 @@ export interface ScrollWorkResult {
    * разбитую на задачи, p95 задач не видит, интервал кадра — видит.
    */
   frameMs?: number
+  /** 95th percentile of observed animation frame intervals during scrolling. */
+  frameP95Ms?: number
   /** Кадров прокрутки длиннее двух кадров (34 мс): без vsync в headless — пропуски. */
   longFrames?: number
 }

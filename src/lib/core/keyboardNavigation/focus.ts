@@ -1,3 +1,4 @@
+import { navigationRowsOf } from '../bodyEdges'
 /** Фокус: запрос от клавиатуры, восстановление и следование за переставленной строкой. */
 import { setPluginState } from '../definePlugin'
 import { getDisplayColumns } from '../displayColumns'
@@ -48,7 +49,7 @@ export const applyFollow = (t: NavTable) => {
   const rowIndex =
     follow.rowId === undefined
       ? active.rowIndex
-      : t.getRowSource().indexOf(follow.rowId)
+      : navigationRowsOf(t).indexOf(follow.rowId)
   const columnIndex =
     follow.columnId === undefined
       ? undefined

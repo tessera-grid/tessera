@@ -92,6 +92,7 @@ interface TableBodyCellProps {
   window?: WindowRow
   /** Ячейка слота перетаскивания: скелет с отступом этой глубины (ADR 0108). */
   slotDepth?: number
+  flat?: boolean
   // Абсолютная позиция центральной (непиннутой) виртуализированной ячейки: её `left`
   // от левого края строки. Ячейка выносится из потока (position:absolute), чтобы её
   // монтаж/демонтаж на границе окна не пере-раскладывал соседей. Для пиннутых и
@@ -114,6 +115,7 @@ export const BodyCell = memo(
     interact = true,
     window,
     slotDepth,
+    flat,
     absoluteLeft,
     copy,
   }: TableBodyCellProps) => {
@@ -221,7 +223,7 @@ export const BodyCell = memo(
 
     // Слот перетаскивания стоит на глубине места броска (ADR 0108, §2).
     const isSlot = slotDepth !== undefined
-    const depth = slotDepth ?? cell.row.depth
+    const depth = flat ? 0 : (slotDepth ?? cell.row.depth)
     const { paddingLeft } = getCellExpandingStyles({
       column: cell.column as never,
       rowDepth: depth,

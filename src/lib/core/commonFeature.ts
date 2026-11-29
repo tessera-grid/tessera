@@ -119,7 +119,14 @@ export const commonFeature: TableFeature = {
       },
       table_getRowSource: {
         fn: () => {
-          const source = options().getRowSource?.(table) ?? rowSource
+          const server = options().getRowSource?.(table)
+          const source = server
+            ? ((
+                table as {
+                  projectServerCenter?: (s: typeof server) => typeof server
+                }
+              ).projectServerCenter?.(server) ?? server)
+            : rowSource
           return options().rowSourceLayer?.(source, table) ?? source
         },
       },

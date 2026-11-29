@@ -1,3 +1,4 @@
+import { navigationRowsOf } from '../bodyEdges'
 /** Режим действия: виджеты ячейки, действия плагинов, фокус на строке treegrid. */
 import { reportNavigation } from './model'
 import { type KeyboardPlatform, primaryModifier } from '../keyboardPlatform'
@@ -70,7 +71,7 @@ export const resolveActionTarget = (
     const header = getHeaderOwner(t, active.rowIndex, active.columnIndex)
     return header ? { scope: 'header', ctx: header.getContext() } : null
   }
-  const cell = t.getRowSource().at(active.rowIndex)?.getVisibleCells()[
+  const cell = navigationRowsOf(t).at(active.rowIndex)?.getVisibleCells()[
     active.columnIndex
   ] as { getContext?: () => unknown } | undefined
   return cell?.getContext ? { scope: 'cell', ctx: cell.getContext() } : null
@@ -82,7 +83,7 @@ const toggleRowExpansion = (
   rowIndex: number,
   event: ReactKeyboardEvent<HTMLElement>,
 ): boolean =>
-  toggleRowByAction(t, t.getRowSource().at(rowIndex), event, 'keyboard')
+  toggleRowByAction(t, navigationRowsOf(t).at(rowIndex), event, 'keyboard')
 
 /**
  * Клавиши в режиме фокуса на строке treegrid (паттерн APG Treegrid): следующая
@@ -93,7 +94,7 @@ export const resolveRowFocusKey = (
   active: ActiveCell,
   event: ReactKeyboardEvent<HTMLElement>,
 ): ActiveCell | 'handled' | null => {
-  const rows = t.getRowSource()
+  const rows = navigationRowsOf(t)
   const row = rows.at(active.rowIndex)
   const atRow = (rowIndex: number): ActiveCell => ({
     rowIndex: Math.min(Math.max(rowIndex, 0), rows.count() - 1),

@@ -321,6 +321,24 @@ export const dataGridArgTypes = {
     'Rows',
     {
       enableRowDragging: enableRowDraggingType,
+      enableRowPinning: { control: 'boolean' },
+      ...when('enableRowPinning', {
+        rowPinningRowPinning: { control: 'object' },
+        rowPinningInitialRowPinning: { control: 'object' },
+        rowPinningMaxPinnedRows: { control: { type: 'number', min: 0 } },
+        rowPinningVisibility: { control: 'select', options: ['hide', 'keep'] },
+        rowPinningSides: { control: 'check', options: ['top', 'bottom'] },
+      }),
+      enableRowPinningModel: { control: 'boolean' },
+      ...when('enableRowPinningModel', {
+        rowPinningModelRowPinning: { control: 'object' },
+        rowPinningModelInitialRowPinning: { control: 'object' },
+        rowPinningModelMaxPinnedRows: { control: { type: 'number', min: 0 } },
+        rowPinningModelVisibility: {
+          control: 'select',
+          options: ['hide', 'keep'],
+        },
+      }),
       ...when('enableRowDragging', {
         rowDraggingExpandDelay: rowDraggingExpandDelayType,
         rowDraggingRevertOnReject: rowDraggingRevertOnRejectType,

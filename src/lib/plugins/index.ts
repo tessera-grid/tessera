@@ -239,3 +239,11 @@ export type { RowInsertBatchItem } from '../plugins/cellEditing/types'
 export type { RowPlace } from '../core/cellWrites'
 export type { SearchScope } from '../shared/filtering/filtering'
 export type { BUILT_IN_DATA_TYPES } from '../core/dataTypes'
+export {
+  rowPinningModel,
+  type RowPinningModelOptions,
+  type PinPosition,
+  type PinnedRowsState,
+} from './rowPinningModel'
+export { rowPinning, type RowPinningOptions } from './rowPinning'
+export type { GetPinnedRows, PinnedRowsRequest } from './rowPinningModel/server'

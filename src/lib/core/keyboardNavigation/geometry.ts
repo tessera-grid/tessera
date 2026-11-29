@@ -17,17 +17,20 @@ import {
 export const getBodyViewport = (scroller: HTMLElement) => {
   const clientTop = scroller.getBoundingClientRect().top + scroller.clientTop
   const clientBottom = clientTop + scroller.clientHeight
-  const head = scroller.querySelector(HEAD_SELECTOR)
-  const footer = scroller.querySelector(
-    `${FOOTER_SELECTOR}:not([data-position='inline'])`,
-  )
+  const bounds = (selector: string) =>
+    scroller.querySelector(selector)?.getBoundingClientRect()
   return {
-    top: head
-      ? Math.max(clientTop, head.getBoundingClientRect().bottom)
-      : clientTop,
-    bottom: footer
-      ? Math.min(clientBottom, footer.getBoundingClientRect().top)
-      : clientBottom,
+    top: Math.max(
+      clientTop,
+      bounds(HEAD_SELECTOR)?.bottom ?? clientTop,
+      bounds('[data-body-edge="top"]')?.bottom ?? clientTop,
+    ),
+    bottom: Math.min(
+      clientBottom,
+      bounds(`${FOOTER_SELECTOR}:not([data-position='inline'])`)?.top ??
+        clientBottom,
+      bounds('[data-body-edge="bottom"]')?.top ?? clientBottom,
+    ),
   }
 }
 
@@ -86,7 +89,13 @@ export const ensureCellVisible = (
   isSticky: boolean,
 ) => {
   const rect = cell.getBoundingClientRect()
-  if (!isSticky) {
+  const edge = cell.closest<HTMLElement>('[data-body-edge]')
+  if (edge) {
+    const box = edge.getBoundingClientRect()
+    if (rect.top < box.top) edge.scrollTop += rect.top - box.top
+    else if (rect.bottom > box.bottom)
+      edge.scrollTop += rect.bottom - box.bottom
+  } else if (!isSticky) {
     const viewport = getBodyViewport(scroller)
     const { bottom } = viewport
     // Стопка липких строк закрывает верх тела: ячейка встаёт под неё (ADR 0232, KX6).

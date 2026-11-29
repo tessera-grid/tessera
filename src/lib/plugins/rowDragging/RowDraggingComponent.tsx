@@ -4,6 +4,8 @@
  * перестановки и вложенности (ADR 0034, DA3–DA4).
  */
 import { useSelector } from '@tanstack/react-store'
+import { useContext } from 'react'
+import { PinnedHandleContext } from '../../shared/dnd/pinnedHandle'
 
 import type { CellComponentProps } from '../../core/createSlots'
 import { useLocalization } from '../../core/localization'
@@ -54,6 +56,20 @@ export const RowDraggingComponent = ({ row, table }: CellComponentProps) => {
   useTableState(table as never, () => rowDraggingInertReason(table))
   // Ручка — по ответу `canDragRow` (ADR 0193).
   const canDrag = usePredicateResult(() => row.getCanDrag())
+  const pinnedHandle = useContext(PinnedHandleContext)
+  if (row.getIsPinned?.()) {
+    if (!pinnedHandle) return null
+    return (
+      <DragHandler
+        type="row"
+        id={row.id}
+        table={table}
+        label={pinnedHandle.reason ?? rowDraggingLabels(labels).moveRow}
+        disabled={!!pinnedHandle.reason}
+        getMenuItems={pinnedHandle.items}
+      />
+    )
+  }
 
   if (!canDrag) {
     return null

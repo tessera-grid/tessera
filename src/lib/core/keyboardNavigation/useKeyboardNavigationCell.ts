@@ -1,3 +1,4 @@
+import { navigationRowsOf } from '../bodyEdges'
 import {
   createContext,
   type FocusEvent as ReactFocusEvent,
@@ -113,7 +114,7 @@ const isActiveBodyCell = (
   // Нижняя граница шапки может поднять отрицательный индекс только до нуля.
   if (rowIndex > 0 && rawRow < rowIndex) return false
 
-  const bodyRows = table.getRowSource().count()
+  const bodyRows = navigationRowsOf(table).count()
   const last = bodyRows + (table.options.enableFooter ? 1 : 0) - 1
   const row = Math.min(
     rawRow < 0 ? Math.max(rawRow, -table.getHeaderGroups().length) : rawRow,

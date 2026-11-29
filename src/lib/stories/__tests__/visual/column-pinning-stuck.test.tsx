@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest'
 import '../../../ui/theme/theme.css'
 import { useCreateTable } from '../../../core/useCreateTable'
 import { DataGrid } from '../../../grid/DataGrid'
-import { cellSelection, columnPinning } from '../../../plugins'
+import { cellSelection, columnPinning, rowPinningModel } from '../../../plugins'
 import { toRgba } from './a11y-helpers'
 
 // Вид закреплённого блока при прилипании (ADR 0011, 2026-10-31): тон, разделитель и тень —
@@ -26,11 +26,13 @@ const Grid = ({
   size = 150,
   footer = false,
   select = false,
+  pinnedRows = 0,
   sizing = NO_SIZING,
 }: {
   size?: number
   footer?: boolean
   select?: boolean
+  pinnedRows?: number
   /** Ширины колонок срезом приложения. */
   sizing?: Record<string, number>
 }) => {
@@ -54,7 +56,20 @@ const Grid = ({
       columnSizing: sizing,
     },
     enableFooter: footer,
-    plugins: [columnPinning(), ...(select ? [cellSelection()] : [])] as never,
+    plugins: [
+      columnPinning(),
+      ...(pinnedRows
+        ? [
+            rowPinningModel({
+              initialRowPinning: {
+                top: ROWS.slice(0, pinnedRows).map(row => row.id),
+                bottom: [],
+              },
+            }),
+          ]
+        : []),
+      ...(select ? [cellSelection()] : []),
+    ] as never,
   } as never)
   return (
     <div style={{ width: 600, height: 400 }}>
@@ -262,4 +277,18 @@ describe('вид прилипшего закреплённого блока (ADR
       await footed.unmount()
     }
   })
+})
+
+test('RPN12: horizontal scroll keeps edge cells aligned with the center, including pinned columns', async () => {
+  await render(<Grid pinnedRows={5} />)
+  const top = q('[data-body-edge="top"]')
+  await expect.poll(() => top.hasAttribute('data-overflow')).toBe(true)
+  await scrollLeft(110)
+  expect(container().scrollLeft).toBeGreaterThan(0)
+  for (const column of ['a', 'c', 'f']) {
+    const edge = cellEl('r0', column).getBoundingClientRect()
+    const center = cellEl('r5', column).getBoundingClientRect()
+    expect(Math.abs(edge.left - center.left), column).toBeLessThan(1)
+    expect(edge.width, column).toBe(center.width)
+  }
 })

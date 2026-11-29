@@ -11,6 +11,7 @@ import { Component, createRef, type ReactNode, type RefObject } from 'react'
 import type { VirtualItem } from '../../../vendor/tanstack-virtual/react-virtual'
 
 import type { RowSource } from '../../core/rowSource'
+import type { EdgeRows } from '../../core/bodyEdges'
 import { priorIndex } from '../../core/rowListFollow'
 import { planRowMotion, type RowMotionPlan } from './planRowMotion'
 import { rowMotionTiming } from '../../ui/theme/rowMotionTiming'
@@ -23,6 +24,7 @@ const REPLACED_WINDOW = Symbol('replaced window')
 const DND_SHIFT = /translate3d\([^,]+,\s*(-?[\d.]+)px/
 
 interface RowMotionProps {
+  edges?: EdgeRows<{ id: string }>
   enabled: boolean
   /**
    * Список строк модели — геттером, а не массивом: dev-журнал React 19 сравнивает пропсы
@@ -150,6 +152,8 @@ export class RowMotion extends Component<RowMotionProps> {
   getSnapshotBeforeUpdate(
     prev: RowMotionProps,
   ): Snapshot | typeof REPLACED_WINDOW | null {
+    // The edge transition animates the moved row. Its new block also moves the origin of the center.
+    if (prev.edges?.order !== this.props.edges?.order) return REPLACED_WINDOW
     const body = this.props.bodyRef.current
     const { epoch } = this.props
     const newEpoch = epoch !== undefined && epoch !== this.shownEpoch

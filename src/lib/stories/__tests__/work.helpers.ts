@@ -152,7 +152,7 @@ const watchModels = (
   source.getRowModel()
   const engine = engineOf(source)
   const output = engine.output
-  const watched = new Map<StageId, { name: string; last: unknown }>()
+  const watched = new Map<StageId | 'pinned', { name: string; last: unknown }>()
   const models = source._rowModels
   for (const name of names) {
     const step = STAGE_OF_MODEL[name]

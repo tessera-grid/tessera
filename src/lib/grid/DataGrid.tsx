@@ -24,6 +24,7 @@ import clsx from 'clsx'
 
 import { FastScrollProvider, useFastScroll } from '../core/fastScroll'
 import { useRowSourceWindow } from '../core/rowSourceWindow'
+import { bodyEdgeCount } from '../core/bodyEdges'
 import { clampBodyHeight } from '../core/scrollHeightLimit'
 import { scrollLayer, useScrollStretch } from '../core/scrollStretch'
 import {
@@ -134,6 +135,7 @@ const NO_ROWS: Row<any, any>[] = []
 const Toolbar = preloadable(() =>
   import('./Toolbar/Toolbar').then(module => module.Toolbar),
 )
+export const preloadGridToolbar = Toolbar.load
 
 /**
  * Контейнер прокрутки при `keyboardNavigation` вне порядка Tab (KN32) и фокус не держит:
@@ -191,7 +193,7 @@ const DataGridView = <D extends LabelDictionary = LabelDictionary>({
   const rows = (rowSource.rows?.() ?? NO_ROWS) as Row<any, any>[]
   // Компонентам ниже — геттером: dev-журнал React обошёл бы массив строк (ADR 0199, MS12).
   const getRows = rowsGetterOf(rows)
-  const rowCount = rowSource.count()
+  const rowCount = rowSource.count() + bodyEdgeCount(table)
 
   const labels = useMemo(
     () => resolveLabels(localization, locale),

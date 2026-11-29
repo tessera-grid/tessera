@@ -98,6 +98,37 @@ async function renderCellSelection(args: CellSelectionArgs = {}) {
   return container
 }
 
+test('RPN25: pinned rows have consecutive screen indexes and a drag range stays within an edge', async () => {
+  const container = await renderCellSelection({
+    enableRowPinningModel: true,
+    rowPinningModelInitialRowPinning: {
+      top: ['item-id-10', 'item-id-11'],
+      bottom: ['item-id-12'],
+    },
+    dataCount: 15,
+  })
+  const pinned = container.querySelectorAll<HTMLElement>(
+    '[data-body-edge="top"] [role="row"]',
+  )
+  const center = container.querySelector<HTMLElement>(
+    '.data-grid__body [data-row-id]',
+  )!
+  const cell = (row: HTMLElement) =>
+    row.querySelector<HTMLElement>('[data-column-id="firstName"]')!
+  expect(pinned).toHaveLength(2)
+  expect(Number(center.getAttribute('aria-rowindex'))).toBe(
+    Number(pinned[1]!.getAttribute('aria-rowindex')) + 1,
+  )
+  expect(
+    Number(
+      container.querySelector('[aria-rowcount]')?.getAttribute('aria-rowcount'),
+    ),
+  ).toBe(16)
+  dragCells(cell(pinned[0]!), [cell(pinned[1]!), cell(center)])
+  await expect.poll(() => cell(pinned[1]!).dataset.cellSelected).toBe('true')
+  expect(cell(center).dataset.cellSelected).not.toBe('true')
+})
+
 // --- Requirements (CRS1–CRS12) --------------------------------------------------
 
 describe('Cell Selection — activation', () => {

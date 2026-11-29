@@ -5,6 +5,51 @@
 import type { BehaviourDifference, ParityBase } from './modelParity.check'
 
 export const MODEL_PARITY: ParityBase = {
+  rowPinningModel: {
+    inertOnServer: {
+      reason:
+        'Без getPinnedRows серверная модель не восстанавливает строки по ID',
+      adr: 241,
+    },
+    same: [
+      'enabled',
+      'initialRowPinning',
+      'rowPinning',
+      'onRowPinningChange',
+      'visibility',
+      'maxPinnedRows',
+    ],
+    differs: {
+      getPinnedRows: {
+        reason: 'В серверной модели восстанавливает строки вне кэша блоков',
+        adr: 241,
+      },
+    },
+  },
+  rowPinning: {
+    inertOnServer: {
+      reason:
+        'Без getPinnedRows серверная модель не восстанавливает строки по ID',
+      adr: 241,
+    },
+    same: [
+      'enabled',
+      'initialRowPinning',
+      'rowPinning',
+      'onRowPinningChange',
+      'visibility',
+      'maxPinnedRows',
+      'sides',
+      'canPinRow',
+      'onRowPin',
+    ],
+    differs: {
+      getPinnedRows: {
+        reason: 'В серверной модели восстанавливает строки вне кэша блоков',
+        adr: 241,
+      },
+    },
+  },
   rowSelection: {
     same: [
       'enabled',

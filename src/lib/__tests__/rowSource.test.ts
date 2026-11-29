@@ -198,6 +198,8 @@ const sourceFiles = (dir: string): string[] =>
  * переведённый на источник, уходит из списка.
  */
 const MODEL_READERS: Record<string, string> = {
+  'plugins/rowPinningModel/pinnedStage.ts':
+    'Стадия закрепления читает словарь входной модели для родителей и сохраняет его для поиска по ID (ADR 0241).',
   'core/rowEngine/engine.ts':
     'каркас движка: вход стадии — модель ядра или выход прежней стадии (ADR 0200, §2)',
   'core/rowEngine/rows.ts':

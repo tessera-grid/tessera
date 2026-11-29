@@ -334,5 +334,10 @@ export const dataRowSourceOf = <TRow = unknown>(
   table: unknown,
 ): RowSource<TRow> => {
   const source = rowSourceOf<TRow>(table)
-  return source.base ?? source
+  const base = source.base ?? source
+  return (
+    (
+      table as { projectDataRows?: (base: RowSource<TRow>) => RowSource<TRow> }
+    ).projectDataRows?.(base) ?? base
+  )
 }

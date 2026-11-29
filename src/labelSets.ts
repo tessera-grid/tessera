@@ -27,6 +27,7 @@ import { rowActionsLabels } from './lib/plugins/rowActions/labels'
 import { rowDraggingLabels } from './lib/plugins/rowDragging/labels'
 import { rowExpandingLabels } from './lib/plugins/rowExpanding/labels'
 import { rowGroupingLabels } from './lib/plugins/rowGrouping/labels'
+import { rowPinningLabels } from './lib/shared/rowPinning/labels'
 import { rowSelectionLabels } from './lib/plugins/rowSelection/labels'
 import { rowSelectionModelLabels } from './lib/plugins/rowSelectionModel/labels'
 import { serverRowModelLabels } from './lib/plugins/serverRowModel/labels'
@@ -58,6 +59,7 @@ export const allLabelSets = [
   rowDraggingLabels,
   rowExpandingLabels,
   rowGroupingLabels,
+  rowPinningLabels,
   rowSelectionLabels,
   rowSelectionModelLabels,
   serverRowModelLabels,
@@ -93,6 +95,7 @@ export type { RowActionsLabels } from './lib/plugins/rowActions/labels'
 export type { RowDraggingLabels } from './lib/plugins/rowDragging/labels'
 export type { RowExpandingLabels } from './lib/plugins/rowExpanding/labels'
 export type { RowGroupingLabels } from './lib/plugins/rowGrouping/labels'
+export type { RowPinningLabels } from './lib/shared/rowPinning/labels'
 export type { RowSelectionLabels } from './lib/plugins/rowSelection/labels'
 export type { RowSelectionModelLabels } from './lib/plugins/rowSelectionModel/labels'
 export type { ServerRowModelLabels } from './lib/plugins/serverRowModel/labels'

@@ -7,7 +7,12 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import '../../../ui/theme/theme.css'
 import { useCreateTable } from '../../../core/useCreateTable'
 import { DataGrid } from '../../../grid/DataGrid'
-import { cellSelection, columnPinning, rowSelection } from '../../../plugins'
+import {
+  cellSelection,
+  columnPinning,
+  rowPinningModel,
+  rowSelection,
+} from '../../../plugins'
 import type {
   HighlightOptions,
   HighlightTarget,
@@ -54,6 +59,43 @@ const sys = (name: string) => {
 }
 
 const style = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo)
+
+test.each(['light', 'dark'] as const)(
+  'RPN33: pinned row divider in %s, increased contrast and forced colors',
+  async colorMode => {
+    for (const mode of ['auto', 'more', 'forced'] as const) {
+      // eslint-disable-next-line no-await-in-loop
+      await fc.forcedColors(mode === 'forced')
+      // eslint-disable-next-line no-await-in-loop
+      const screen = await render(
+        <Grid
+          pinned
+          colorMode={colorMode}
+          contrast={mode === 'more' ? 'more' : 'auto'}
+        />,
+      )
+      // eslint-disable-next-line no-await-in-loop
+      await expect
+        .poll(
+          () =>
+            document.querySelectorAll('[data-body-edge] [data-row-id]').length,
+        )
+        .toBe(2)
+      for (const [side, property] of [
+        ['top', 'borderBottomColor'],
+        ['bottom', 'borderTopColor'],
+      ] as const) {
+        const edge = document.querySelector(`[data-body-edge="${side}"]`)!
+        const line = toRgba(style(edge)[property])
+        expect(
+          contrast(line, effectiveBg(edge.querySelector('[role="row"]')!)),
+        ).toBeGreaterThanOrEqual(3)
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await screen.unmount()
+    }
+  },
+)
 
 /** Цвет токена, разрешённый в контексте элемента. */
 const tokenIn = (el: Element, name: string) => {
@@ -113,6 +155,9 @@ const Grid = ({
   selected = [] as string[],
   footer = false,
   nested = false,
+  pinned = false,
+  colorMode = 'light' as 'light' | 'dark',
+  contrast = 'auto' as 'auto' | 'more',
 }) => {
   const data = useMemo(
     () =>
@@ -136,6 +181,13 @@ const Grid = ({
     enableFooter: footer,
     state: { columnPinning: { start: ['a'], end: [] } },
     plugins: [
+      ...(pinned
+        ? [
+            rowPinningModel({
+              initialRowPinning: { top: ['r0'], bottom: ['r1'] },
+            }),
+          ]
+        : []),
       columnPinning(),
       rowSelection({
         rowSelection: Object.fromEntries(selected.map(id => [id, true])),
@@ -145,7 +197,11 @@ const Grid = ({
   }) as unknown as Api
   return (
     <div style={{ width: 520, height: 420 }}>
-      <DataGrid table={table as never} />
+      <DataGrid
+        colorMode={colorMode}
+        contrast={contrast}
+        table={table as never}
+      />
     </div>
   )
 }
