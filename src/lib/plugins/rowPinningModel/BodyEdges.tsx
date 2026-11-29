@@ -113,6 +113,7 @@ export const BodyEdges = ({
         edgeItem(row, index + offset, sizeOf(row.id)),
         description,
         path.length > 1 ? path.join(' › ') : undefined,
+        !!Renderer,
       )
     }
     return Renderer ? (

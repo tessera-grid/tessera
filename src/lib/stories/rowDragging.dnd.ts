@@ -90,9 +90,11 @@ export const beginDrag = async (handle: HTMLElement) => {
 export const dragRowOnto = async (
   sourceRow: HTMLElement,
   targetRow: HTMLElement,
+  afterLift?: () => void,
 ) => {
   const handle = sourceRow.querySelector<HTMLElement>(HANDLE)!
   const { hx } = await beginDrag(handle)
+  afterLift?.()
   const tr = targetRow.getBoundingClientRect()
   const ty = tr.top + tr.height / 2
   firePointer('pointermove', document, hx, ty)

@@ -44,7 +44,10 @@ import {
   touchSensorOptions,
 } from '../../shared/dnd/parameters'
 import { DragHandler } from '../../shared/dnd'
-import { windowedListSortingStrategy } from './windowedListSortingStrategy'
+import { windowedListSortingStrategy } from '../../shared/dnd/windowedListSortingStrategy'
+import { bodyEdgesOf } from '../../core/bodyEdges'
+import { viewportOf } from '../../core/scrollToRow/viewport'
+import type { Row } from '../../types'
 import { useIsomorphicLayoutEffect } from '../../util/useIsomorphicLayoutEffect'
 import { useLatest } from '../../util/useLatest'
 import { usePredicateResult } from '../../core/renderVersion'
@@ -155,15 +158,14 @@ const DndBodyWrapper = ({
   const dragMove = useLatest(onRowDragMove ?? (() => {}))
   const pendingOver = useRef<DragMoveEvent | null>(null)
   const deferOver = REACT_MAJOR < 19
+  const sourceEdge = useRef<Element | null>(null)
   const startDrag = (event: DragStartEvent) => {
     const { row } = event.active.data.current as { row: { depth: number } }
-    dropLevel.start(
-      (event.activatorEvent?.target as Element | null)?.closest?.(
-        '.data-grid__body-row',
-      ),
-      row.depth,
-      readRowNestingIndent(table),
+    const source = (event.activatorEvent?.target as Element | null)?.closest?.(
+      '.data-grid__body-row',
     )
+    sourceEdge.current = source?.closest('[data-body-edge]') ?? null
+    dropLevel.start(source, row.depth, readRowNestingIndent(table))
     onRowDragStart?.(event)
   }
 
@@ -214,10 +216,15 @@ const DndBodyWrapper = ({
 
   const activeId =
     rowDragging.activeId === null ? null : String(rowDragging.activeId)
-  const draggableRow = useMemo(
-    () => findDraggableRow(rows, activeId),
-    [activeId, rows],
-  )
+  const draggableRow = useMemo(() => {
+    const center = findDraggableRow(rows, activeId)
+    if (center || !activeId) return center
+    const edges = bodyEdgesOf<Row<any, any>>(table)
+    return (
+      edges?.top.find(row => row.id === activeId) ??
+      edges?.bottom.find(row => row.id === activeId)
+    )
+  }, [activeId, rows, table])
 
   // Ответ `canDragRow` у взятой строки — по новой версии предикатов тоже (ADR 0193).
   const canDragActive = usePredicateResult(
@@ -253,9 +260,46 @@ const DndBodyWrapper = ({
       id="data-grid-dnd-rows"
       accessibility={dndAccessibility}
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={args => {
+        const side = args.active.data.current?.pinned?.side
+        const edges = bodyEdgesOf(table)
+        if (!edges || (!edges.top.length && !edges.bottom.length))
+          return closestCenter(args)
+        if (args.pointerCoordinates) {
+          const { x, y } = args.pointerCoordinates
+          const bands = viewportOf(table)
+            ?.getScrollElement()
+            ?.querySelectorAll<HTMLElement>('[data-body-edge]')
+          const targetSide = Array.from(bands ?? []).find(band => {
+            const rect = band.getBoundingClientRect()
+            return (
+              x >= rect.left &&
+              x <= rect.right &&
+              y >= rect.top &&
+              y <= rect.bottom
+            )
+          })?.dataset.bodyEdge
+          if (targetSide !== side) return []
+        }
+        return closestCenter({
+          ...args,
+          droppableContainers: args.droppableContainers.filter(
+            node => node.data.current?.pinned?.side === side,
+          ),
+        })
+      }}
       measuring={measuring}
-      autoScroll={autoScrollOnlyY}
+      autoScroll={
+        activeId !== null && rowDragging.fromIndex === null
+          ? {
+              ...autoScrollOnlyY,
+              layoutShiftCompensation: false,
+              canScroll: element =>
+                element === sourceEdge.current &&
+                element.hasAttribute('data-overflow'),
+            }
+          : autoScrollOnlyY
+      }
       onDragStart={startDrag}
       onDragMove={event => {
         // Отложенная смена места применится с последним сдвигом указателя.

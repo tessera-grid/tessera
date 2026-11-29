@@ -70,6 +70,7 @@ export interface BodyEdgesProps {
     virtualRow: VirtualItem,
     description: string,
     path?: string,
+    sortable?: boolean,
   ) => ReactNode
   children: ReactNode
 }

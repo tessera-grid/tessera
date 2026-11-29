@@ -12,7 +12,7 @@ import type { CellSlot } from '../core/createSlots'
 import { isKeyboardNavigationEnabled } from '../core/keyboardNavigation'
 import { useLocalization } from '../core/localization'
 import type { RowFailure, RowSource } from '../core/rowSource'
-import { BodyRow } from './BodyRow'
+import { BodyRow, type TableBodyRowProps } from './BodyRow'
 import { bodyEdgesOf } from '../core/bodyEdges'
 import { ColumnWindowContext } from './columnWindow'
 import { type DropPreview, findDropParent } from '../core/dragSession'
@@ -177,6 +177,30 @@ export const Body = ({
     drop?.acceptable && drop.depth > 0
       ? findDropParent(rowSource, drop, first)
       : -1
+  const renderBodyRow = (
+    row: Row<any, any>,
+    virtualRow: VirtualItem,
+    extra: Partial<TableBodyRowProps>,
+    decorate?: boolean,
+  ) => {
+    const props = {
+      row,
+      virtualRow,
+      cells: rowCellsOf(table, row),
+      leafColumns,
+      leftCellSlot,
+      rightCellSlot,
+      cellSlot,
+      actionRowSlot,
+      ariaRowIndexBase,
+      ...extra,
+    }
+    return decorate && decoratedRow ? (
+      <decoratedRow.Outer key={row.id} {...props} Row={decoratedRow.Inner} />
+    ) : (
+      <BodyRow key={row.id} {...props} />
+    )
+  }
   const body = (
     <div
       ref={bodyRef}
@@ -191,30 +215,21 @@ export const Body = ({
             table={table}
             source={rowSource}
             rowHeight={rowHeight ?? virtualRows[0]!.size}
-            renderRow={(entry, { last, pushed }) => (
-              <BodyRow
-                key={`sticky-${entry.row.id}`}
-                copy
-                stickyLast={last}
-                stickyPushed={pushed}
-                row={entry.row}
-                virtualRow={{
+            renderRow={(entry, { last, pushed }) =>
+              renderBodyRow(
+                entry.row,
+                {
                   key: `sticky-${entry.row.id}`,
                   index: entry.index,
                   start: entry.top,
                   end: entry.top + (rowHeight ?? virtualRows[0]!.size),
                   size: rowHeight ?? virtualRows[0]!.size,
                   lane: 0,
-                }}
-                cells={rowCellsOf(table, entry.row)}
-                leafColumns={leafColumns}
-                leftCellSlot={leftCellSlot}
-                rightCellSlot={rightCellSlot}
-                cellSlot={cellSlot}
-                actionRowSlot={actionRowSlot}
-                ariaRowIndexBase={ariaRowIndexBase}
-              />
-            )}
+                },
+                { copy: true, stickyLast: last, stickyPushed: pushed },
+                false,
+              )
+            }
           />
         )}
         <RowMotion
@@ -303,33 +318,20 @@ export const Body = ({
               )
             }
             const isActive = drop?.activeId === row.id
-            const rowProps = {
+            return renderBodyRow(
               row,
               virtualRow,
-              navigationIndex: virtualRow.index + topCount,
-              firstRow: row.id === firstRowId,
-              lastRow: row.id === lastRowId,
-              cells: rowCellsOf(table, row),
-              leafColumns,
-              leftCellSlot,
-              rightCellSlot,
-              cellSlot,
-              actionRowSlot,
-              ariaRowIndexBase,
-              treeSetSize: treeAria?.setSize(virtualRow.index),
-              treePosInSet: treeAria?.posInSet(virtualRow.index),
-              window: windowData.rowOf(virtualRow.index, isActive),
-              slotDepth: isActive ? drop.depth : undefined,
-              dropParent: virtualRow.index === dropParent || undefined,
-            }
-            return decoratedRow ? (
-              <decoratedRow.Outer
-                key={row.id}
-                {...rowProps}
-                Row={decoratedRow.Inner}
-              />
-            ) : (
-              <BodyRow key={row.id} {...rowProps} />
+              {
+                navigationIndex: virtualRow.index + topCount,
+                firstRow: row.id === firstRowId,
+                lastRow: row.id === lastRowId,
+                treeSetSize: treeAria?.setSize(virtualRow.index),
+                treePosInSet: treeAria?.posInSet(virtualRow.index),
+                window: windowData.rowOf(virtualRow.index, isActive),
+                slotDepth: isActive ? drop.depth : undefined,
+                dropParent: virtualRow.index === dropParent || undefined,
+              },
+              true,
             )
           })}
         </RowMotion>
@@ -365,23 +367,18 @@ export const Body = ({
       table,
       stickyRows: hasStickyRows(table),
       rowHeight: rowHeight ?? 0,
-      renderRow: (row, virtualRow, description, path) => (
-        <BodyRow
-          key={row.id}
-          description={description}
-          title={path}
-          row={row}
-          virtualRow={virtualRow}
-          cells={rowCellsOf(table, row)}
-          virtualColumns={virtualColumns}
-          leafColumns={leafColumns}
-          leftCellSlot={leftCellSlot}
-          rightCellSlot={rightCellSlot}
-          cellSlot={cellSlot}
-          actionRowSlot={actionRowSlot}
-          ariaRowIndexBase={ariaRowIndexBase}
-        />
-      ),
+      renderRow: (row, virtualRow, description, title, sortable) =>
+        renderBodyRow(
+          row,
+          virtualRow,
+          {
+            description,
+            title,
+            virtualColumns,
+            slotDepth: sortable ? row.depth : undefined,
+          },
+          sortable,
+        ),
     },
     body,
   )

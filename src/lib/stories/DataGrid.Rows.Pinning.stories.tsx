@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { expect, within } from 'storybook/test'
+import { dragRowOnto, OVERLAY, DRAG_FILL } from './rowDragging.dnd'
 import { checkStep, setSearch } from './__mocks__/pinningGuide'
 import ruLabels from './__mocks__/localization.ru.json'
 import { rowPinning, rowPinningModel } from '../plugins'
@@ -30,6 +31,7 @@ export const PinningPlayground: StoryObj<StoryProps> = {
     'dataCount',
     'height',
     'enableRowActions',
+    'enableRowActionMenu',
     'actionsDemo',
     'enableRowPinning',
     'rowPinningMaxPinnedRows',
@@ -159,13 +161,13 @@ const ToTopSteps: readonly DemoStoryStep[] = [
       en: 'The selected row stays below the header as the grid scrolls.',
     },
     enter: stepAction(async canvasElement => {
-      const button = within(
-        canvasElement.querySelector<HTMLElement>('[data-row-id="item-id-2"]')!,
-      ).getByRole('button', {
-        name: new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
-      })
-      const id = button.closest('[data-row-id]')!.getAttribute('data-row-id')
-      ;(button as HTMLElement).click()
+      const id = 'item-id-2'
+      const item = await findPinItem(
+        canvasElement,
+        /pin to top|закрепить сверху/i,
+        id,
+      )
+      item.click()
       const row = () =>
         canvasElement.querySelector<HTMLElement>(`[data-row-id="${id}"]`)!
       await checkStep(() =>
@@ -177,6 +179,18 @@ const ToTopSteps: readonly DemoStoryStep[] = [
         ),
       )
       const top = row().getBoundingClientRect().top
+      await checkStep(() => {
+        const trigger = within(row()).getByRole('button', {
+          name: /^(row pinning|закрепление строки)$/i,
+        })
+        expect(
+          trigger.querySelector('[data-active-indicator]'),
+        ).toHaveAttribute('data-shown', 'true')
+        expect(trigger.closest('.row__button')).toHaveAttribute(
+          'data-button-active',
+          'true',
+        )
+      })
       const scroller = canvasElement.querySelector<HTMLElement>(
         '.data-grid__container',
       )!
@@ -224,6 +238,23 @@ const rowOf = (canvas: HTMLElement, id = firstId) =>
   canvas.querySelector<HTMLElement>(`[data-row-id="${id}"]`)!
 const findRowButton = async (canvas: HTMLElement, name: RegExp, id = firstId) =>
   checkStep(() => within(rowOf(canvas, id)).getByRole('button', { name }))
+const findPinItem = async (canvas: HTMLElement, name: RegExp, id = firstId) => {
+  const trigger = await findRowButton(
+    canvas,
+    /row pinning|закрепление строки|row options|действия строки/i,
+    id,
+  )
+  if (trigger.getAttribute('aria-expanded') !== 'true') trigger.click()
+  return checkStep(() => {
+    const menu = within(canvas.ownerDocument.body).getByRole('menu')
+    const group = trigger.hasAttribute('data-action-menu')
+      ? within(menu).getByRole('group', {
+          name: /row pinning|закрепление строки/i,
+        })
+      : menu
+    return within(group).getByRole('menuitem', { name })
+  })
+}
 const fixture = (options: Parameters<typeof rowPinning>[0] = {}) => ({
   ...PinningPlayground.args,
   height: '400',
@@ -249,7 +280,7 @@ const ToBottomSteps: readonly DemoStoryStep[] = [
     },
     enter: stepAction(async canvasElement => {
       ;(
-        (await findRowButton(
+        (await findPinItem(
           canvasElement,
           new RegExp('pin to bottom|' + ruLabels['rowPinning.pinBottom'], 'i'),
         )) as HTMLElement
@@ -312,7 +343,7 @@ const UnpinSteps: readonly DemoStoryStep[] = [
     },
     enter: stepAction(async canvasElement => {
       ;(
-        (await findRowButton(
+        (await findPinItem(
           canvasElement,
           new RegExp('pin to bottom|' + ruLabels['rowPinning.pinBottom'], 'i'),
         )) as HTMLElement
@@ -337,7 +368,7 @@ const UnpinSteps: readonly DemoStoryStep[] = [
     },
     enter: stepAction(async canvasElement => {
       ;(
-        (await findRowButton(
+        (await findPinItem(
           canvasElement,
           new RegExp('unpin row|' + ruLabels['rowPinning.unpin'], 'i'),
         )) as HTMLElement
@@ -394,13 +425,13 @@ const LimitSteps: readonly DemoStoryStep[] = [
       en: 'The only slot is taken. The pin action on the second row is disabled.',
     },
     enter: stepAction(async canvasElement => {
-      const pinButton = await findRowButton(
+      const pinButton = await findPinItem(
         canvasElement,
         new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
         firstId,
       )
       pinButton.click()
-      const button = await findRowButton(
+      const button = await findPinItem(
         canvasElement,
         new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
         'item-id-1',
@@ -423,7 +454,7 @@ export const PinningLimit: StoryObj<StoryProps> = {
     if (globals.catalog !== true) return
     await step(LimitSteps[0]!.title.ru, async () => {
       expect(
-        await findRowButton(
+        await findPinItem(
           canvasElement,
           new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
           'item-id-1',
@@ -460,7 +491,7 @@ const pendingSave = (refused: boolean): DemoStoryStep => ({
     ],
   }),
   enter: stepAction(async canvasElement => {
-    const button = await findRowButton(
+    const button = await findPinItem(
       canvasElement,
       new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
       firstId,
@@ -504,6 +535,17 @@ const ServerSaveSteps: readonly DemoStoryStep[] = [
           ),
         )
         await checkStep(() => expect(flash.seen()).toBe(true))
+        await checkStep(() => {
+          const trigger = rowOf(canvasElement).querySelector(
+            '[data-action-menu="row"]',
+          )!
+          expect(
+            trigger.querySelector('[data-active-indicator]'),
+          ).toHaveAttribute('data-shown', 'true')
+          expect(trigger.closest('.row__button')).not.toHaveClass(
+            'row__button--hidden',
+          )
+        })
       } finally {
         flash.stop()
       }
@@ -518,7 +560,7 @@ export const PinningServerSave: StoryObj<StoryProps> = {
       title={ServerSaveSteps[2]!.title}
       steps={ServerSaveSteps}
       atomicSteps
-      args={guideArgs(fixture(), args)}
+      args={guideArgs({ ...fixture(), enableRowActionMenu: true }, args)}
     />
   ),
   play: async ({ canvasElement, globals, step }) => {
@@ -604,8 +646,41 @@ const ReorderSteps: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Переставить строки', en: 'Reorder pinned rows' },
     hint: {
-      ru: 'Клавиша Enter открывает меню ручки. Команда перемещает первую строку ниже второй.',
-      en: 'Enter opens the handle menu. Its command moves the first row below the second.',
+      ru: 'Перетащите Maya за ручку на место Ben. Обе строки останутся закреплены сверху.',
+      en: 'Drag Maya by the row handle onto Ben. Both rows stay pinned to the top.',
+    },
+    enter: stepAction(async canvasElement => {
+      await dragRowOnto(
+        rowOf(canvasElement),
+        rowOf(canvasElement, 'item-id-1'),
+        () => {
+          expect(canvasElement.querySelector(OVERLAY)).toBeInTheDocument()
+          expect(rowOf(canvasElement).matches(DRAG_FILL)).toBe(true)
+        },
+      )
+      await checkStep(() =>
+        expect(
+          canvasElement.querySelector('[data-body-edge="top"] [data-row-id]'),
+        ).toHaveAttribute('data-row-id', 'item-id-1'),
+      )
+    }),
+  },
+  {
+    title: {
+      ru: 'Вернуть строку клавиатурой',
+      en: 'Move the row back with the keyboard',
+    },
+    remount: true,
+    props: () => ({
+      extraPlugins: [
+        rowPinning({
+          initialRowPinning: { top: ['item-id-1', firstId], bottom: [] },
+        }),
+      ],
+    }),
+    hint: {
+      ru: 'Откройте меню ручки Maya клавишей Enter и переместите строку выше.',
+      en: 'Press Enter on Maya’s handle and choose Move up.',
     },
     enter: stepAction(async canvasElement => {
       const handle = await findRowButton(
@@ -616,16 +691,16 @@ const ReorderSteps: readonly DemoStoryStep[] = [
       handle.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
       )
-      const down = await checkStep(() =>
+      const up = await checkStep(() =>
         within(canvasElement.ownerDocument.body).getByRole('menuitem', {
-          name: new RegExp('move down|' + ruLabels['rowPinning.down'], 'i'),
+          name: new RegExp('move up|' + ruLabels['rowPinning.up'], 'i'),
         }),
       )
-      ;(down as HTMLElement).click()
+      up.click()
       await checkStep(() =>
         expect(
-          canvasElement.querySelector('[data-body-edge="top"] [data-row-id]'),
-        ).toHaveAttribute('data-row-id', 'item-id-1'),
+          canvasElement.querySelector('[data-body-edge=top]'),
+        ).toHaveTextContent(/Maya.*Ben/),
       )
     }),
   },
@@ -657,8 +732,16 @@ export const PinningReorder: StoryObj<StoryProps> = {
           canvasElement.querySelector('[data-body-edge=top]'),
         ).toHaveTextContent(/Maya.*Ben/)
       })
+      await dragRowOnto(rowOf(canvasElement), rowOf(canvasElement, 'item-id-0'))
+      expect(
+        canvasElement.querySelector('[data-body-edge=top]'),
+      ).toHaveTextContent(/Maya.*Ben/)
     })
     await step(ReorderSteps[1]!.title.ru, async () => {
+      await guideNext(canvasElement)
+      await stepDone(canvasElement)
+    })
+    await step(ReorderSteps[2]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
     })
@@ -845,7 +928,7 @@ const GroupsSteps: readonly DemoStoryStep[] = [
       en: 'The leaf appears at the top. The group itself cannot be pinned.',
     },
     enter: stepAction(async canvasElement => {
-      const pinButton = await findRowButton(
+      const pinButton = await findPinItem(
         canvasElement,
         new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
         'item-id-0',
@@ -856,7 +939,7 @@ const GroupsSteps: readonly DemoStoryStep[] = [
           'aria-description',
         ),
       )
-      const button = await findRowButton(
+      const button = await findPinItem(
         canvasElement,
         new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
         'city:Paris',

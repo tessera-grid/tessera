@@ -2,7 +2,8 @@
  * Декоратор строки тела (ADR 0168, §2): регистрирует строку в `SortableContext` тела и
  * отдаёт строке привязку перетаскивания; ручке в ячейках — атрибуты dnd-kit через контекст.
  */
-import { memo, useCallback, useRef } from 'react'
+import { memo, useCallback, useContext, useRef } from 'react'
+import { PinnedHandleContext } from '../../shared/dnd/pinnedHandle'
 
 import { useSortable } from '@dnd-kit/sortable'
 
@@ -19,6 +20,7 @@ const transformAt = (y: number) => `translate3d(0px, ${y}px, 0px)`
 
 export const SortableRow = memo(({ Row, ...props }: RowDecoratorProps) => {
   const { row, virtualRow } = props
+  const pinned = useContext(PinnedHandleContext)
   const table = (row as unknown as { table: object }).table
   // Строка перетаскивается — по ответу `canDragRow` (ADR 0193).
   const canDrag = usePredicateResult(() => row.getCanDrag())
@@ -48,10 +50,11 @@ export const SortableRow = memo(({ Row, ...props }: RowDecoratorProps) => {
       type: 'row',
       virtualIndex: virtualRow.index,
       row,
+      pinned,
       parentRow: row.getParentRow(),
     },
     // Строку с незавершённым переносом не тянут, но на неё бросают (ADR 0112).
-    disabled: { draggable: !!move, droppable: false },
+    disabled: { draggable: !!move || !!pinned?.reason, droppable: false },
     animateLayoutChanges,
   })
 

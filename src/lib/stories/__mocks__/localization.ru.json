@@ -1,7 +1,8 @@
 {
+  "rowPinning.group": "Закрепление строки",
   "rowPinning.pinTop": "Закрепить сверху",
   "rowPinning.pinBottom": "Закрепить снизу",
-  "rowPinning.unpin": "Открепить",
+  "rowPinning.unpin": "Открепить строку",
   "rowPinning.move": "Переместить закреплённую строку",
   "rowPinning.up": "Переместить выше",
   "rowPinning.down": "Переместить ниже",

@@ -44,6 +44,7 @@ const pinAction = (side: 'top' | 'bottom'): RowAction => {
     slot: 'actionRowSlot',
     id: name,
     icon: () => <PinIcon />,
+    active: ({ row }) => row.getIsPinned() === side,
     action: ({ row }) => (row.getIsPinned() === side ? 'unpin' : name),
     visible: ({ table, row }) => {
       if (pinningInert(table)) return false
@@ -93,6 +94,24 @@ const pinAction = (side: 'top' | 'bottom'): RowAction => {
 }
 
 const actions = [pinAction('top'), pinAction('bottom')]
+const groupLabel: NonNullable<RowAction['menuGroupLabel']> = labels =>
+  rowPinningLabels(labels).group
+
+const pinMenu: RowAction = {
+  slot: 'actionRowSlot',
+  id: 'rowPinning',
+  label: groupLabel,
+  icon: () => <PinIcon />,
+  active: ({ row }) => !!row.getIsPinned(),
+  visible: ctx =>
+    !ctx.table.options.actionMenu?.actionRowSlot &&
+    actions.some(action => action.visible?.(ctx)),
+  submenu: (ctx, labels) => ({
+    title: groupLabel(labels),
+    items: actions.filter(action => action.visible?.(ctx)),
+  }),
+  onSelect: () => {},
+}
 
 export const rowPinning = definePlugin<RowPinningOptions>()({
   id: 'rowPinning',
@@ -124,6 +143,16 @@ export const rowPinning = definePlugin<RowPinningOptions>()({
     canPinRow: o.canPinRow,
     sides: o.sides,
   }),
-  slotActions: actions,
+  slotActions: [
+    pinMenu,
+    ...actions.map((action): RowAction => ({
+      ...action,
+      placement: 'menu',
+      menuGroupLabel: groupLabel,
+      visible: ctx =>
+        !!ctx.table.options.actionMenu?.actionRowSlot &&
+        !!action.visible?.(ctx),
+    })),
+  ],
   contextMenuActions: actions,
 })

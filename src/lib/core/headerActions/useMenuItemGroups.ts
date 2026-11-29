@@ -77,7 +77,8 @@ export const useMenuItemGroups = ({
     (value: ActionStatus) => value,
   )
 
-  return menuGroups(actions, context, labels).map(
+  const groups = menuGroups(actions, context, labels)
+  const models = groups.map<MenuGroupModel>(
     ({ action, items, groupLabel, divided }) => {
       const slotAction = action as SlotAction
       const withPanel = !!slotAction.panel && !!onOpenPanel
@@ -211,4 +212,13 @@ export const useMenuItemGroups = ({
       }
     },
   )
+  // Consecutive actions sharing a group label keep their individual async state.
+  const result: MenuGroupModel[] = []
+  for (const [index, model] of models.entries()) {
+    const label = groups[index]!.action.menuGroupLabel
+    if (label && label === groups[index - 1]?.action.menuGroupLabel)
+      result[result.length - 1]!.items.push(...model.items)
+    else result.push(model)
+  }
+  return result
 }

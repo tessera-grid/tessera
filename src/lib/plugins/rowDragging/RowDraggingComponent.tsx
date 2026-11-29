@@ -58,7 +58,7 @@ export const RowDraggingComponent = ({ row, table }: CellComponentProps) => {
   const canDrag = usePredicateResult(() => row.getCanDrag())
   const pinnedHandle = useContext(PinnedHandleContext)
   if (row.getIsPinned?.()) {
-    if (!pinnedHandle) return null
+    if (!pinnedHandle || (!canDrag && !pinnedHandle.reason)) return null
     return (
       <DragHandler
         type="row"

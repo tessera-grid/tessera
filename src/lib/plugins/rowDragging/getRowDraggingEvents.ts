@@ -366,8 +366,8 @@ export const getRowDraggingEvents = (
         // Возможность переместить строку на данную вложенность (зависит от
         // ограничения по глубине вложенности)
         acceptable: true,
-        fromIndex: virtualIndex,
-        overIndex: virtualIndex,
+        fromIndex: active.data.current?.pinned ? null : virtualIndex,
+        overIndex: active.data.current?.pinned ? null : virtualIndex,
         overId: row.id,
         depth: row.depth,
         openedByDelay: [],
@@ -376,6 +376,13 @@ export const getRowDraggingEvents = (
       collapseDraggableGroup(row)
     },
     onRowDragMove: ({ active, over, delta }) => {
+      if (active.data.current?.pinned) {
+        const acceptable = !!over
+        onRowDraggingChange(prev =>
+          prev.acceptable === acceptable ? prev : { ...prev, acceptable },
+        )
+        return
+      }
       if (!over) {
         return
       }
@@ -476,6 +483,26 @@ export const getRowDraggingEvents = (
       }))
     },
     onRowDragEnd: ({ active, over }) => {
+      const pinned = active.data.current?.pinned
+      if (pinned) {
+        if (
+          !over ||
+          over.id === active.id ||
+          over.data.current?.pinned?.side !== pinned.side
+        )
+          return cancel(active.id, 'cancel')
+        reportAction(table, {
+          plugin: 'rowDragging',
+          action: 'drop',
+          detail: { rowId: String(active.id), overId: String(over.id) },
+          source: 'pointer',
+          phase: 'end',
+        })
+        releaseSessionHooks(table as never, 'rowDragging')
+        resetDragState()
+        pinned.drop(String(over.id))
+        return
+      }
       const {
         virtualIndex: activeVirtualIndex,
         row: activeRow,

@@ -436,13 +436,13 @@ const DataGridView = <D extends LabelDictionary = LabelDictionary>({
     columns: columnVirtualizer,
   })
 
-  const dragPointerY = useDragPointerY(rowDragging?.activeId != null)
+  const draggingCenterRow = rowDragging?.fromIndex != null
+  const dragPointerY = useDragPointerY(draggingCenterRow)
   // Автопрокрутка перетаскивания строки в растянутой области — 1:1 (ADR 0142, XS6).
   useIsomorphicLayoutEffect(() => {
     const scroller = getScrollElement()
-    if (scroller)
-      scrollLayer(scroller).followDrag(rowDragging?.activeId != null)
-  }, [getScrollElement, rowDragging?.activeId])
+    if (scroller) scrollLayer(scroller).followDrag(draggingCenterRow)
+  }, [getScrollElement, draggingCenterRow])
   const fastScrollStore = useFastScroll({
     getScrollElement,
     forceFast: () => {

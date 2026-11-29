@@ -3,8 +3,11 @@ import { render } from 'vitest-browser-react'
 import { describe, expect, test } from 'vitest'
 
 import { composed } from '../stories'
+import { rowPinning } from '../../../plugins/rowPinning'
+import { makeFilteringData } from '../../__mocks__/filteringData'
 import {
   HANDLE,
+  OVERLAY,
   ROW,
   SCROLLER,
   nextFrame,
@@ -77,6 +80,72 @@ const dragPastWindow = async (rows = 5) => {
 }
 
 describe('Перетаскивание строки через границу окна', () => {
+  for (const side of ['top', 'bottom'] as const) {
+    test.each([1, 10])(
+      `RPN37: dragging ${side} pins with %i pinned rows scrolls only the overflowing edge`,
+      async count => {
+        const ids = Array.from({ length: count }, (_, i) => `item-id-${i}`)
+        const { container } = await render(
+          <composed.RowDraggingPlayground
+            dataOverride={makeFilteringData(100)}
+            columnCount={30}
+            extraPlugins={[
+              rowPinning({
+                maxPinnedRows: 10,
+                initialRowPinning: { top: [], bottom: [], [side]: ids },
+              }),
+            ]}
+          />,
+        )
+        const edge = container.querySelector<HTMLElement>(
+          `[data-body-edge="${side}"]`,
+        )!
+        const grid = container.querySelector<HTMLElement>(SCROLLER)!
+        expect(grid.scrollWidth).toBeGreaterThan(grid.clientWidth)
+        grid.scrollTop = 200
+        await nextFrame()
+        const before = [grid.scrollTop, grid.scrollLeft]
+        expect(before[0]).toBeGreaterThan(0)
+        const box = grid.getBoundingClientRect()
+        const from = center(edge.querySelector(HANDLE)!)
+        const nearEdge = {
+          x: from.x,
+          y: edge.getBoundingClientRect().bottom - 2,
+        }
+        try {
+          await pointer.realDragHold(from, nearEdge)
+          await expect.poll(() => !!container.querySelector(OVERLAY)).toBe(true)
+          const limit = edge.scrollHeight - edge.clientHeight
+          if (count > 1) {
+            expect(limit).toBeGreaterThan(0)
+            await expect
+              .poll(() => edge.scrollTop, { timeout: 5000 })
+              .toBeGreaterThanOrEqual(limit - 1)
+          } else expect(limit).toBe(0)
+          const corner = { x: box.right - 2, y: box.bottom - 2 }
+          await pointer.realMouseMove(nearEdge, corner)
+          for (let i = 0; i < 8; i++) {
+            // eslint-disable-next-line no-await-in-loop
+            await nextFrame()
+            expect([grid.scrollTop, grid.scrollLeft]).toEqual(before)
+          }
+          expect(edge.scrollLeft).toBe(0)
+          if (count > 1) {
+            const upperEdge = {
+              x: from.x,
+              y: edge.getBoundingClientRect().top + 2,
+            }
+            await pointer.realMouseMove(corner, upperEdge)
+            await expect.poll(() => edge.scrollTop).toBe(0)
+            await nextFrame()
+            expect([grid.scrollTop, grid.scrollLeft]).toEqual(before)
+          }
+        } finally {
+          await pointer.realMouseUp()
+        }
+      },
+    )
+  }
   test('D35: настоящее перетаскивание вниз через границу окна с автопрокруткой ставит строку на верный индекс', async () => {
     const { container, sourceId, rowHeight } = await dragPastWindow()
     // Над-строка — последняя строка, сдвинутая на высоту строки вверх.
