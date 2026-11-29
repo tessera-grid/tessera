@@ -41,6 +41,7 @@ const preview: Preview = {
         items: [
           { value: 'light', title: 'Light', icon: 'sun' },
           { value: 'dark', title: 'Dark', icon: 'moon' },
+          { value: 'system', title: 'System' },
         ],
         dynamicTitle: true,
       },
@@ -142,8 +143,11 @@ const preview: Preview = {
   ],
   decorators: [
     (Story, context) => {
-      const theme: ThemeName =
-        context.globals.theme === 'dark' ? 'dark' : 'light'
+      const dark =
+        context.globals.theme === 'dark' ||
+        (context.globals.theme === 'system' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches)
+      const theme: ThemeName = dark ? 'dark' : 'light'
       const palette: Palette =
         context.globals.palette === 'tessera' ? 'tessera' : 'stories'
       const contrast: Contrast =

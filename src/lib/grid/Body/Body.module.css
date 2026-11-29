@@ -82,19 +82,6 @@
   height: 0;
   z-index: var(--tsr-comp-z-index-sticky-rows);
 
-  /*
-   * Как закреплённые колонки (ADR 0011, CP28): ступень тона на всю строку — и у её
-   * закреплённых ячеек, чётной строки и нечётной, — и линия по краю у тела.
-   */
-  & [data-sticky-copy]:not([data-sticky-pushed]) {
-    --tsr-comp-row-bg: var(--tsr-comp-sticky-row-bg);
-    --tsr-comp-row-odd-bg: var(--tsr-comp-sticky-row-bg);
-    --tsr-comp-cell-pinned-left-bg: var(--tsr-comp-sticky-row-bg);
-    --tsr-comp-cell-odd-pinned-left-bg: var(--tsr-comp-sticky-row-bg);
-    --tsr-comp-cell-pinned-right-bg: var(--tsr-comp-sticky-row-bg);
-    --tsr-comp-cell-odd-pinned-right-bg: var(--tsr-comp-sticky-row-bg);
-  }
-
   /* Нижние углы скруглены; линия у тела — тенью, она идёт за скруглением. */
   & [data-sticky-last] {
     border-bottom-left-radius: var(--tsr-comp-sticky-radius);
@@ -114,4 +101,15 @@
     background-color: var(--tsr-comp-cell-divider-color);
     pointer-events: none;
   }
+}
+
+/* Липкие группы и закреплённые строки используют одну заливку до обоих краёв. */
+.sticky [data-sticky-copy]:not([data-sticky-pushed]),
+[data-body-edge] [data-row-id] {
+  --tsr-comp-row-bg: var(--tsr-comp-sticky-row-bg);
+  --tsr-comp-row-odd-bg: var(--tsr-comp-sticky-row-bg);
+  --tsr-comp-cell-pinned-left-bg: var(--tsr-comp-sticky-row-bg);
+  --tsr-comp-cell-odd-pinned-left-bg: var(--tsr-comp-sticky-row-bg);
+  --tsr-comp-cell-pinned-right-bg: var(--tsr-comp-sticky-row-bg);
+  --tsr-comp-cell-odd-pinned-right-bg: var(--tsr-comp-sticky-row-bg);
 }

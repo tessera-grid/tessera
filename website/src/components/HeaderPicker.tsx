@@ -36,13 +36,6 @@ export function HeaderPicker({
       (a, b) => themeOrder.indexOf(a.value) - themeOrder.indexOf(b.value),
     )
   }
-  if (kind === 'language') {
-    items.sort(
-      (a, b) =>
-        Number(languageCodes[b.label] === 'ru') -
-        Number(languageCodes[a.label] === 'ru'),
-    )
-  }
   function choose(next: string | null) {
     if (next === null) return
     setValue(next)

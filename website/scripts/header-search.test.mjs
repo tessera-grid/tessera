@@ -27,7 +27,20 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
       value: { platform: 'Windows' },
     }),
   )
-  await page.goto(server.resolvedUrls.local[0])
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(new URL('ru/', server.resolvedUrls.local[0]).href)
+  const storyGlobals = () =>
+    page
+      .locator('.storybook-link a')
+      .evaluate(link => new URL(link.href).searchParams.get('globals'))
+  assert.equal(await storyGlobals(), 'theme:dark;locale:ru')
+  const sectionLinks = page.locator('.docs-header .sections a')
+  assert.deepEqual(await sectionLinks.allTextContents(), [
+    'Домой',
+    'Старт',
+    'Гайды',
+    'API',
+  ])
   const trigger = page.locator('.header-search button[data-open-modal]')
   const github = page.getByRole('link', { name: 'GitHub', exact: true }).first()
   for (const width of [320, 390, 800, 1024, 1440]) {
@@ -62,7 +75,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
     }
     const navLabel = page
       .locator('.docs-header .sections a > span')
-      .filter({ hasText: 'Get started' })
+      .filter({ hasText: 'Домой' })
     assert(
       await navLabel.evaluate(
         el =>
@@ -82,7 +95,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
       .locator('.sections, .storybook-link, .tools')
       .evaluateAll(elements => elements.map(el => el.getBoundingClientRect().x))
   const homePositions = await headerPositions()
-  for (const section of ['Get started', 'Home']) {
+  for (const section of ['Старт', 'Домой']) {
     const swapped = page.evaluate(
       () =>
         new Promise(resolve => {
@@ -110,7 +123,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
     assert.deepEqual(await swapped, {
       pickers: 3,
       visibleFallbacks: 0,
-      preview: section === 'Home',
+      preview: section === 'Домой',
     })
     await page.waitForFunction(
       name =>
@@ -146,6 +159,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
   }
   await theme.click()
   await page.getByRole('option', { name: 'Светлая', exact: true }).click()
+  assert.equal(await storyGlobals(), 'theme:light;locale:ru')
   await page.mouse.move(0, 300)
   await theme.hover()
   await tooltip.filter({ hasText: /^Тема$/ }).waitFor()
@@ -185,7 +199,21 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
   assert.equal(await input.count(), 1)
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })
-  await page.goto(new URL('en/', server.resolvedUrls.local[0]).href)
+  await page.goto(new URL('ru/', server.resolvedUrls.local[0]).href)
+  await language.click()
+  assert.deepEqual(await page.getByRole('option').allTextContents(), [
+    'ENEnglish',
+    'RUРусский',
+  ])
+  await page.getByRole('option', { name: 'English', exact: true }).click()
+  await page.waitForURL(server.resolvedUrls.local[0])
+  assert.equal(await storyGlobals(), 'theme:light;locale:en')
+  assert.deepEqual(await sectionLinks.allTextContents(), [
+    'Home',
+    'Get started',
+    'Guides',
+    'API',
+  ])
   for (const [button, text] of [
     [trigger, 'Search (Ctrl + K)'],
     [theme, 'Theme'],
@@ -196,12 +224,34 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
     assert.equal(await tooltip.filter({ hasText: text }).innerText(), text)
   }
   const mac = await browser.newPage()
+  for (const path of [
+    '',
+    'data/sorting/',
+    'api/plugins/interfaces/exportformat/',
+  ]) {
+    const suffix = path + '?from=bookmark#details'
+    await page.goto(new URL('en/' + suffix, server.resolvedUrls.local[0]).href)
+    await page.waitForURL(new URL(suffix, server.resolvedUrls.local[0]).href)
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+  }
+  await page.goto(new URL('data/sorting/', server.resolvedUrls.local[0]).href)
+  const storyUrl = new URL(
+    await page
+      .locator('a[data-story-link]')
+      .first()
+      .evaluate(link => link.href),
+  )
+  assert.equal(storyUrl.searchParams.get('globals'), 'theme:light;locale:en')
+  assert.equal(
+    storyUrl.searchParams.get('path'),
+    '/story/tessera-datagrid-columns-sorting--column-sorting-playground',
+  )
   await mac.addInitScript(() =>
     Object.defineProperty(navigator, 'userAgentData', {
       value: { platform: 'macOS' },
     }),
   )
-  await mac.goto(server.resolvedUrls.local[0])
+  await mac.goto(new URL('ru/', server.resolvedUrls.local[0]).href)
   await mac.getByRole('button', { name: 'Поиск', exact: true }).hover()
   const macTip = mac.locator('[data-tooltip-popup]')
   await macTip.waitFor()

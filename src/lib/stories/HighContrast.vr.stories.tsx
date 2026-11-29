@@ -11628,6 +11628,12 @@ export const HighContrastPinningUnpinStep2 = {
   tags: ['!test'],
 }
 
+export const HighContrastPinningUnpinStep3 = {
+  ...twinStep(rowsPinningStories, rowsPinningStories.PinningUnpin, 3),
+  name: 'Rows/Pinning — Unpin, step 3',
+  tags: ['!test'],
+}
+
 export const HighContrastPinningLimitStep1 = {
   ...twinStep(rowsPinningStories, rowsPinningStories.PinningLimit, 1),
   name: 'Rows/Pinning — Limit, step 1',
@@ -11652,6 +11658,12 @@ export const HighContrastPinningServerSaveStep2 = {
   tags: ['!test'],
 }
 
+export const HighContrastPinningServerSaveStep3 = {
+  ...twinStep(rowsPinningStories, rowsPinningStories.PinningServerSave, 3),
+  name: 'Rows/Pinning — Server Save, step 3',
+  tags: ['!test'],
+}
+
 export const HighContrastPinningServerRefusedStep1 = {
   ...twinStep(rowsPinningStories, rowsPinningStories.PinningServerRefused, 1),
   name: 'Rows/Pinning — Server Refused, step 1',
@@ -11661,6 +11673,12 @@ export const HighContrastPinningServerRefusedStep1 = {
 export const HighContrastPinningServerRefusedStep2 = {
   ...twinStep(rowsPinningStories, rowsPinningStories.PinningServerRefused, 2),
   name: 'Rows/Pinning — Server Refused, step 2',
+  tags: ['!test'],
+}
+
+export const HighContrastPinningServerRefusedStep3 = {
+  ...twinStep(rowsPinningStories, rowsPinningStories.PinningServerRefused, 3),
+  name: 'Rows/Pinning — Server Refused, step 3',
   tags: ['!test'],
 }
 
@@ -11688,6 +11706,12 @@ export const HighContrastPinningFilterHideStep2 = {
   tags: ['!test'],
 }
 
+export const HighContrastPinningFilterHideStep3 = {
+  ...twinStep(rowsPinningStories, rowsPinningStories.PinningFilterHide, 3),
+  name: 'Rows/Pinning — Filter Hide, step 3',
+  tags: ['!test'],
+}
+
 export const HighContrastPinningKeepStep1 = {
   ...twinStep(rowsPinningStories, rowsPinningStories.PinningKeep, 1),
   name: 'Rows/Pinning — Keep, step 1',
@@ -11697,6 +11721,12 @@ export const HighContrastPinningKeepStep1 = {
 export const HighContrastPinningKeepStep2 = {
   ...twinStep(rowsPinningStories, rowsPinningStories.PinningKeep, 2),
   name: 'Rows/Pinning — Keep, step 2',
+  tags: ['!test'],
+}
+
+export const HighContrastPinningKeepStep3 = {
+  ...twinStep(rowsPinningStories, rowsPinningStories.PinningKeep, 3),
+  name: 'Rows/Pinning — Keep, step 3',
   tags: ['!test'],
 }
 

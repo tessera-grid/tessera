@@ -15,7 +15,7 @@ let englishHref: string | undefined
 if (!isFallback && lang === 'ru') {
   const english = await getEntry('docs', englishIdOf(id))
   if (english && translationStatus(english.data.revision, entry.data.revision) === 'outdated') {
-    englishHref = '/en' + Astro.url.pathname
+    englishHref = Astro.url.pathname.replace(/^\/ru(?:\/|$)/, '/')
   }
 }
 ---

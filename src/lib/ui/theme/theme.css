@@ -396,11 +396,7 @@
   --tsr-comp-row-selected-outline: none;
   /* Разделители ячеек, строк шапки и футера. */
   --tsr-comp-cell-divider-color: var(--tsr-sys-overlay-hover);
-  --tsr-comp-pinned-row-divider: color-mix(
-    in srgb,
-    var(--tsr-sys-fg) 55%,
-    var(--tsr-sys-surface)
-  );
+  --tsr-comp-pinned-row-divider: var(--tsr-comp-sticky-row-border-color);
   /* Линии между колонками в шапке, теле и футере (ADR 0207, §4): 0 — без линий. */
   --tsr-comp-column-divider-width: 0px;
 
@@ -1349,7 +1345,7 @@
     --tsr-comp-fill-frame-color: Highlight;
     /* Разделители тише текста, как линии дерева: кольцо и наведение заметнее (HC18). */
     --tsr-comp-cell-divider-color: GrayText;
-    --tsr-comp-pinned-row-divider: CanvasText;
+    --tsr-comp-pinned-row-divider: var(--tsr-comp-cell-divider-color);
     --tsr-comp-pending-spinner-1: Highlight;
     --tsr-comp-pending-spinner-2: Highlight;
     --tsr-comp-pending-spinner-3: Highlight;

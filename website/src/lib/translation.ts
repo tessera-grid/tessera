@@ -18,4 +18,4 @@ export const translationStatus = (
 
 /** Id английской пары русской страницы. */
 export const englishIdOf = (ruId: string) =>
-  ruId && ruId !== 'index' ? 'en/' + ruId : 'en'
+  ruId.replace(/^ru(?:\/|$)/, '') || 'index'

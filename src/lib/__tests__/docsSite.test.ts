@@ -73,11 +73,10 @@ describe('Docs site', () => {
       expect(read(file), file).not.toMatch(/website/)
   })
 
-  it('DC2: русская локаль в корне, английская в /en/; у каждой русской страницы есть английская пара', () => {
+  it('DC2: английская локаль в корне, русская в /ru/; у каждой русской страницы есть английская пара', () => {
     const config = read('website/astro.config.mjs')
-    expect(config).toMatch(/defaultLocale: 'en'/)
-    expect(config).toMatch(/en: \{ label: 'English', lang: 'en' \}/)
-    expect(config).toMatch(/root: \{ label: 'Русский', lang: 'ru' \}/)
+    expect(config).toMatch(/root: \{ label: 'English', lang: 'en' \}/)
+    expect(config).toMatch(/ru: \{ label: 'Русский', lang: 'ru' \}/)
     const ids = new Set(pages().map(page => page.id))
     const russian = [...ids].filter(id => id.startsWith('ru/'))
     expect(russian.length).toBeGreaterThan(0)
@@ -256,11 +255,20 @@ describe('Docs site', () => {
       expect(text, name).toMatch(/```tsx\n[\s\S]*useCreateTable[\s\S]*```/)
       expect(text, name).toMatch(/storybook|chromatic\.com/i)
       expect(text.split('\n').length, name).toBeLessThan(120)
+      expect(text.trimEnd(), name).toMatch(
+        /brand\/mark\/[^>]+>\s*<\/picture>\s*<\/p>$/,
+      )
     }
-    expect(english).not.toMatch(/[А-Яа-яЁё]/)
+    expect(english.split('## Other languages')[0]).not.toMatch(/[А-Яа-яЁё]/)
     expect(russian).toMatch(/[А-Яа-яЁё]/)
-    expect(english).toMatch(/## Read the documentation\s+Coming soon!/)
-    expect(russian).toMatch(/## Документация\s+Скоро будет!/)
+    expect(english).toContain('](https://tessera-grid.github.io/)')
+    expect(english.trimEnd()).toMatch(
+      /## Other languages\s+\[Русский\]\(\.\/README\.ru\.md\)\s+<p align="center">/,
+    )
+    expect(russian).toContain('](https://tessera-grid.github.io/ru/)')
+    expect(russian.trimEnd()).toMatch(
+      /## Другие языки\s+\[English\]\(\.\/README\.md\)\s+<p align="center">/,
+    )
   })
 
   it('DC15: JSDoc публичных деклараций ., /plugins и /ui и их членов — на английском; тип вне экспорта назван в intentionallyNotExported с причиной', () => {

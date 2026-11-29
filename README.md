@@ -21,13 +21,13 @@ Tessera is a table library for React built on TanStack Table. It provides ready-
 - **Customizable behavior and appearance.** Choose which actions are available for columns, rows, and cells. Adjust sorting, order, visibility, and more.
 - **Built-in UI kit.** Reuse and customize the ready-to-use components.
 
-## Install
+## Installation
 
 ```bash
 npm install @tessera-grid/tessera
 ```
 
-## Example
+## Basic usage
 
 ```tsx
 import { DataGrid, useCreateTable } from '@tessera-grid/tessera'
@@ -42,22 +42,38 @@ export const People = ({ columns, people }) => {
 }
 ```
 
-## Read the documentation
+## Explore
 
-Coming soon!
+Learn more about Tessera in the [documentation](https://tessera-grid.github.io/).
 
-## Try the live demo
+## Try it yourself
 
-Explore the full collection of [interactive Storybook examples](https://master--6ace36e34624f121dc46dd4d.chromatic.com/).
+Explore the full collection of [interactive Storybook examples](https://master--6ace36e34624f121dc46dd4d.chromatic.com/?globals=locale:en;theme:system).
 
-## Included for free
+## Use without limits
 
-| Feature                                                                                                                                                                  | Benefit                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| [Server-side row model](https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-data-loading-server-row-model--server-row-model-playground) | Load and cache rows in blocks as you scroll, with support for server-side grouping. |
-| [Row grouping and aggregation](https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-rows-grouping--row-grouping-playground)              | Group rows by column values and calculate totals for each group.                    |
-| [Cell range selection and clipboard paste](https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-cells-selection--cell-selection-range)   | Select a rectangular range of cells and paste values into multiple cells at once.   |
-| [Excel export](https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-export--export-excel)                                                | Download table data as an Excel workbook (`.xlsx`).                                 |
+<table>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-data-loading-server-row-model--server-row-model-playground&amp;globals=locale:en;theme:system">Server-side row model</a></td>
+    <td>Load and cache rows in blocks as you scroll, with support for server-side grouping.</td>
+  </tr>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-rows-grouping--row-grouping-playground&amp;globals=locale:en;theme:system">Row grouping and aggregation</a></td>
+    <td>Group rows by column values and calculate totals for each group.</td>
+  </tr>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-cells-selection--cell-selection-range&amp;globals=locale:en;theme:system">Cell range selection and clipboard paste</a></td>
+    <td>Select a rectangular range of cells and paste values into multiple cells at once.</td>
+  </tr>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-export--export-excel&amp;globals=locale:en;theme:system">Excel export</a></td>
+    <td>Download table data as an Excel workbook (<code>.xlsx</code>).</td>
+  </tr>
+</table>
+
+## Other languages
+
+[Русский](./README.ru.md)
 
 <p align="center">
   <picture>

@@ -31,7 +31,7 @@ Tessera — библиотека таблиц для React поверх TanStack
 npm install @tessera-grid/tessera
 ```
 
-## Пример
+## Простое использование
 
 ```tsx
 import { DataGrid, useCreateTable } from '@tessera-grid/tessera'
@@ -46,10 +46,42 @@ export const People = ({ columns, people }) => {
 }
 ```
 
-## Документация
+## Исследуйте
 
-Скоро будет!
+Узнайте больше о Tessera в [разделе документации](https://tessera-grid.github.io/ru/).
 
-## Живое демо
+## Попробуйте сами
 
-Все возможности — в [интерактивных историях Storybook](https://master--6ace36e34624f121dc46dd4d.chromatic.com/).
+Все возможности — в [интерактивных историях Storybook](https://master--6ace36e34624f121dc46dd4d.chromatic.com/?globals=locale:ru;theme:system).
+
+## Используйте без ограничений
+
+<table>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-data-loading-server-row-model--server-row-model-playground&amp;globals=locale:ru;theme:system">Серверная модель строк</a></td>
+    <td>Загружайте и кэшируйте строки блоками по мере прокрутки. Строки можно группировать на сервере.</td>
+  </tr>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-rows-grouping--row-grouping-playground&amp;globals=locale:ru;theme:system">Группировка и агрегация строк</a></td>
+    <td>Группируйте строки по значениям в колонках и рассчитывайте итоги для каждой группы.</td>
+  </tr>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-cells-selection--cell-selection-range&amp;globals=locale:ru;theme:system">Выделение диапазона и вставка из буфера обмена</a></td>
+    <td>Выделяйте прямоугольный диапазон и вставляйте значения сразу в несколько ячеек.</td>
+  </tr>
+  <tr>
+    <td><a href="https://master--6ace36e34624f121dc46dd4d.chromatic.com/?path=/story/tessera-datagrid-export--export-excel&amp;globals=locale:ru;theme:system">Экспорт в Excel</a></td>
+    <td>Скачивайте данные таблицы в формате Excel (<code>.xlsx</code>).</td>
+  </tr>
+</table>
+
+## Другие языки
+
+[English](./README.md)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/mark/mark-color-dark-bg.svg">
+    <img src="brand/mark/mark-color-light-bg.svg" alt="Tessera" width="48" height="48">
+  </picture>
+</p>

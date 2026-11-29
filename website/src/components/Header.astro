@@ -18,8 +18,11 @@ import { sections, sectionOf } from '../lib/sections'
 const github = config.social?.find(link => link.icon === 'github')
 const root = Astro.locals.starlightRoute.siteTitleHref.replace(/\/?$/, '/')
 const active = sectionOf(Astro.url.pathname.slice(root.length))
-const options = sections.map(({ label, path }) => ({ label, href: root + path }))
-const currentHref = options.find(({ label }) => label === active)!.href
+const options = sections.map(({ label, ru, path }) => ({
+  label: Astro.locals.starlightRoute.lang === 'ru' ? ru : label,
+  href: root + path,
+}))
+const currentHref = root + sections.find(({ label }) => label === active)!.path
 const storybook = 'https://master--6ace36e34624f121dc46dd4d.chromatic.com'
 ---
 <div class="docs-header">
@@ -69,7 +72,16 @@ const storybook = 'https://master--6ace36e34624f121dc46dd4d.chromatic.com'
   }
   customElements.define('docs-header-search', DocsHeaderSearch)
   const applyTheme = (doc: Document) => doc.querySelectorAll('.docs-header, .project-footer .contacts, .docs-text-links, .docs-version.data-grid-theme, .tsr-docs-sidebar.data-grid-theme, inventory-preview').forEach(el => el.classList.toggle('dark', doc.documentElement.dataset.theme === 'dark'))
-  const syncTheme = () => applyTheme(document)
+  const syncTheme = () => {
+    applyTheme(document)
+    const theme = document.documentElement.dataset.theme
+    if (theme !== 'dark' && theme !== 'light') return
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.storybook-link a, a[data-story-link]')) {
+      const url = new URL(link.href)
+      url.searchParams.set('globals', `theme:${theme};locale:${document.documentElement.lang}`)
+      link.href = url.href
+    }
+  }
   new MutationObserver(syncTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']})
   document.addEventListener('astro:page-load', syncTheme)
   syncTheme()

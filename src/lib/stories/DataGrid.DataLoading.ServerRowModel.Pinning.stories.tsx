@@ -13,8 +13,11 @@ import type { StoryProps } from './DataGridStory.types'
 import { normalizeArgs } from './__mocks__/utils/normalizeArgs'
 import { filteringColumns, makeFilteringData } from './__mocks__/filteringData'
 
-const records = makeFilteringData(200)
+const records = makeFilteringData(200).map((row, index) =>
+  index === 150 ? { ...row, name: 'Nora' } : row,
+)
 const pin = records[150]!
+const remainingRecords = records.filter(row => row.id !== pin.id)
 type Args = StoryProps & { answer: 'ready' | 'removed' | 'failOnce' }
 const serverPlugins = (answer: Args['answer']) => {
   let first = true
@@ -78,7 +81,7 @@ const meta = {
       rowCount: records.length,
     }),
   },
-  render: args => <ServerGrid {...args} />,
+  render: args => <ServerGrid key={args.answer} {...args} />,
 } satisfies Meta<Args>
 export default meta
 
@@ -90,25 +93,27 @@ export const ServerPinningPlayground: StoryObj<Args> = {
   },
 }
 
-const intro = {
-  title: { ru: 'Сохранённая строка', en: 'Saved pin' },
-  hint: {
-    ru: 'Таблица запрашивает строку по её идентификатору.',
-    en: 'The grid requests the row by its saved ID.',
-  },
-}
 const restored = (root: HTMLElement) =>
   expect(
     root.querySelector('[data-body-edge="top"] [data-row-id]'),
   ).toHaveAttribute('data-row-id', pin.id)
 
 const RestoreSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Первые 20 строк', en: 'First 20 rows' },
+    hint: {
+      ru: 'Видна первая порция данных. Nora находится в 151-й строке, далеко за пределами этой порции.',
+      en: 'The first block is loaded. Nora is row 151, far outside this block.',
+    },
+    props: () => ({ extraPlugins: [] }),
+  },
   {
     title: { ru: 'Строка восстановлена', en: 'Row restored' },
+    remount: true,
+    props: () => ({ extraPlugins: serverPlugins('ready').plugins }),
     hint: {
-      ru: 'Сервер вернул строку по ID до загрузки её блока.',
-      en: 'The server returned the pinned row before its block was loaded.',
+      ru: 'Над первой порцией появилась Nora. Прокручивать до 151-й строки не пришлось.',
+      en: 'Nora now appears above the first block, without scrolling to row 151.',
     },
     enter: stepAction(async canvasElement => {
       await checkStep(() => restored(canvasElement))
@@ -122,11 +127,12 @@ export const ServerPinningRestore: StoryObj<Args> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(RestoreSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
+      await checkStep(() => {
         expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+          canvasElement.querySelector('.data-grid__body'),
+        ).toHaveTextContent('Alice 0')
+        expect(canvasElement.querySelector('[data-body-edge]')).toBeNull()
+      })
     })
     await step(RestoreSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
@@ -135,12 +141,29 @@ export const ServerPinningRestore: StoryObj<Args> = {
   },
 }
 const RemovedSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Nora закреплена', en: 'Nora is pinned' },
+    hint: {
+      ru: 'Nora видна над первой строкой Alice 0. На следующем шаге таблица заново запросит удалённую запись.',
+      en: 'Nora sits above Alice 0. Reopen the grid after her record is deleted.',
+    },
+    props: () => ({ extraPlugins: serverPlugins('ready').plugins }),
+  },
   {
     title: { ru: 'Строка удалена', en: 'The row was deleted' },
+    remount: true,
+    props: () => ({
+      extraPlugins: serverPlugins('removed').plugins,
+      serverRowModelGetRows: ({ start, end }) => {
+        return {
+          rows: remainingRecords.slice(start, end),
+          rowCount: remainingRecords.length,
+        }
+      },
+    }),
     hint: {
-      ru: 'Ответ без запрошенного ID снимает закрепление.',
-      en: 'Omitting the requested ID removes the pin.',
+      ru: 'Верхняя область исчезла. Теперь сразу под заголовком видна Alice 0.',
+      en: 'The pinned area disappears. Alice 0 now sits directly below the header.',
     },
     enter: stepAction(async canvasElement => {
       await checkStep(() => {
@@ -164,11 +187,12 @@ export const ServerPinningRemoved: StoryObj<Args> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(RemovedSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
+      await checkStep(() => {
         expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+          canvasElement.querySelector('.data-grid__body'),
+        ).toHaveTextContent('Alice 0')
+        restored(canvasElement)
+      })
     })
     await step(RemovedSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
@@ -177,12 +201,22 @@ export const ServerPinningRemoved: StoryObj<Args> = {
   },
 }
 const RefusedSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: {
+      ru: 'Ошибка загрузки над списком',
+      en: 'Load error above the list',
+    },
+    hint: {
+      ru: 'Вместо Nora сверху видны ошибка и кнопка повтора. Остальные строки уже загружены.',
+      en: 'The top area shows an error and a retry button while the other rows are available.',
+    },
+  },
   {
     title: { ru: 'Повторить загрузку', en: 'Retry loading' },
+
     hint: {
-      ru: 'После ошибки повтор загружает строку в верхнюю область.',
-      en: 'Retrying after the failure loads the row into the top area.',
+      ru: 'Вместо ошибки и кнопки повтора сверху появилась Nora.',
+      en: 'Nora replaces the error and retry button at the top.',
     },
     enter: stepAction(async canvasElement => {
       ;(
@@ -207,11 +241,14 @@ export const ServerPinningRefused: StoryObj<Args> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(RefusedSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
+      await checkStep(() => {
         expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+          canvasElement.querySelector('.data-grid__body'),
+        ).toHaveTextContent('Alice 0')
+        expect(
+          canvasElement.querySelector('[data-body-edge] button'),
+        ).toBeTruthy()
+      })
     })
     await step(RefusedSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)

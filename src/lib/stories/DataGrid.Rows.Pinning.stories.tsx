@@ -8,6 +8,7 @@ import { guideNext, stepDone, watchFlash } from './__mocks__/catalogPlay'
 import {
   DemoStory,
   type DemoStoryStep,
+  type GuideApp,
   guideArgs,
   stepAction,
 } from './demos/DemoStory'
@@ -23,13 +24,6 @@ const meta = {
 
 export default meta
 
-const intro = {
-  title: { ru: 'Таблица', en: 'The table' },
-  hint: {
-    ru: 'Следующий шаг показывает действие в таблице.',
-    en: 'Advance to see the action in the grid.',
-  },
-}
 export const PinningPlayground: StoryObj<StoryProps> = {
   name: 'Playground',
   parameters: showControls([
@@ -59,20 +53,42 @@ export const PinningPlayground: StoryObj<StoryProps> = {
     height: '300',
   },
 }
+const people = makeFilteringData(30).map((row, index) => ({
+  ...row,
+  name: ['Anna', 'Ben', 'Maya', 'Daniel', 'Leo', 'Sofia'][index] ?? row.name,
+}))
+const savedPins = { top: [people[2]!.id], bottom: [people[4]!.id] }
+
 const RestoreSteps: readonly DemoStoryStep[] = [
-  intro,
   {
-    title: { ru: 'Восстановить закрепления', en: 'Restore saved pins' },
+    title: { ru: 'Таблица без закреплений', en: 'Table without pins' },
     hint: {
-      ru: 'Открыта вторая страница. Сохранённая строка появляется сверху.',
-      en: 'The second page opens with the saved row at its top.',
+      ru: 'Maya стоит третьей, Leo — пятой. Нажмите «Далее», чтобы заново открыть таблицу с сохранёнными закреплениями.',
+      en: 'Maya is third and Leo is fifth. Select Next to reopen the table with the saved pins.',
     },
-    enter: stepAction(async canvasElement => {
+  },
+  {
+    title: {
+      ru: 'Открыть с сохранёнными закреплениями',
+      en: 'Reopen with saved pins',
+    },
+    hint: {
+      ru: 'Maya теперь под заголовком, Leo — у нижнего края. Прокрутите таблицу между ними.',
+      en: 'Maya is now below the header and Leo is at the bottom. Scroll the rows between them.',
+    },
+    remount: true,
+    props: () => ({
+      extraPlugins: [rowPinningModel({ initialRowPinning: savedPins })],
+    }),
+    enter: stepAction(async root => {
       await checkStep(() => {
-        const rows = canvasElement.querySelectorAll('[role="row"][data-row-id]')
-        expect(rows).toHaveLength(1)
-        expect(rows[0]).toHaveAttribute('data-row-id', 'item-id-20')
-        expect(rows[0]).toHaveAttribute('aria-description')
+        expect(root.querySelector('[data-body-edge="top"]')).toHaveTextContent(
+          'Maya',
+        )
+        expect(
+          root.querySelector('[data-body-edge="bottom"]'),
+        ).toHaveTextContent('Leo')
+        expect(root.querySelector('.data-grid__body')).toHaveTextContent('Anna')
       })
     }),
   },
@@ -82,19 +98,13 @@ export const PinningRestore: StoryObj<StoryProps> = {
   parameters: { scenario: '0241/S11', ...guideControls() },
   render: args => (
     <DemoStory
-      title={RestoreSteps[1]!.title}
+      title={{ ru: 'Восстановление закреплений', en: 'Restore saved pins' }}
       steps={RestoreSteps}
       args={guideArgs(
         {
-          dataCount: 21,
-          enablePaginationModel: true,
-          paginationModelInitialPagination: { pageIndex: 1, pageSize: 20 },
-          extraPlugins: [
-            rowPinningModel({
-              initialRowPinning: { top: ['item-id-20'], bottom: [] },
-            }),
-          ],
-          height: '300',
+          dataOverride: people,
+          columnsOverride: filteringColumns,
+          height: '360',
         },
         args,
       )}
@@ -103,23 +113,45 @@ export const PinningRestore: StoryObj<StoryProps> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(RestoreSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
-        expect(
-          canvasElement.querySelector(
-            '[data-body-edge=top] [data-row-id="item-id-20"]',
-          ),
-        ).toBeTruthy(),
-      )
+      await checkStep(() => {
+        const rows = canvasElement.querySelectorAll(
+          '.data-grid__body [data-row-id]',
+        )
+        expect(rows[2]).toHaveTextContent('Maya')
+        expect(rows[4]).toHaveTextContent('Leo')
+        expect(canvasElement.querySelector('[data-body-edge]')).toBeNull()
+      })
     })
     await step(RestoreSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
+      const scroller = canvasElement.querySelector<HTMLElement>(
+        '.data-grid__container',
+      )!
+      const edgeTop = (side: string) =>
+        canvasElement
+          .querySelector(`[data-body-edge="${side}"] [data-row-id]`)!
+          .getBoundingClientRect().top
+      const top = edgeTop('top')
+      const bottom = edgeTop('bottom')
+      scroller.scrollTop = 420
+      await checkStep(() => {
+        expect(scroller.scrollTop).toBeGreaterThan(300)
+        expect(Math.abs(edgeTop('top') - top)).toBeLessThanOrEqual(1)
+        expect(Math.abs(edgeTop('bottom') - bottom)).toBeLessThanOrEqual(1)
+      })
     })
   },
 }
 
 const ToTopSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Maya в третьей строке', en: 'Maya in the third row' },
+    hint: {
+      ru: 'Под Anna и Ben найдите Maya. На следующем шаге она останется под заголовком, пока список прокручивается.',
+      en: 'Find Maya below Anna and Ben. Next she stays below the header as the list scrolls.',
+    },
+  },
   {
     title: { ru: 'Закрепить сверху', en: 'Pin to top' },
     hint: {
@@ -127,12 +159,11 @@ const ToTopSteps: readonly DemoStoryStep[] = [
       en: 'The selected row stays below the header as the grid scrolls.',
     },
     enter: stepAction(async canvasElement => {
-      const canvas = within(
-        canvasElement.querySelector('.data-grid__body')! as HTMLElement,
-      )
-      const button = canvas.getAllByRole('button', {
+      const button = within(
+        canvasElement.querySelector<HTMLElement>('[data-row-id="item-id-2"]')!,
+      ).getByRole('button', {
         name: new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
-      })[0]!
+      })
       const id = button.closest('[data-row-id]')!.getAttribute('data-row-id')
       ;(button as HTMLElement).click()
       const row = () =>
@@ -169,20 +200,16 @@ export const PinningToTop: StoryObj<StoryProps> = {
     <DemoStory
       title={ToTopSteps[1]!.title}
       steps={ToTopSteps}
-      args={guideArgs(
-        { ...PinningPlayground.args, enableRowActionMenu: false },
-        args,
-      )}
+      args={guideArgs({ ...fixture(), enableRowActionMenu: false }, args)}
     />
   ),
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(ToTopSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
-        expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+      await checkStep(() => {
+        expect(rowOf(canvasElement)).toHaveTextContent('Maya')
+        expect(canvasElement.querySelector('[data-body-edge]')).toBeNull()
+      })
     })
     await step(ToTopSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
@@ -191,7 +218,7 @@ export const PinningToTop: StoryObj<StoryProps> = {
   },
 }
 
-const firstId = 'item-id-0'
+const firstId = 'item-id-2'
 const initial = { top: [firstId], bottom: [] }
 const rowOf = (canvas: HTMLElement, id = firstId) =>
   canvas.querySelector<HTMLElement>(`[data-row-id="${id}"]`)!
@@ -199,12 +226,21 @@ const findRowButton = async (canvas: HTMLElement, name: RegExp, id = firstId) =>
   checkStep(() => within(rowOf(canvas, id)).getByRole('button', { name }))
 const fixture = (options: Parameters<typeof rowPinning>[0] = {}) => ({
   ...PinningPlayground.args,
+  height: '400',
+  dataOverride: people,
+  columnsOverride: filteringColumns,
   enableRowPinning: false,
   extraPlugins: [rowPinning(options)],
 })
 
 const ToBottomSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Maya в списке', en: 'Maya in the list' },
+    hint: {
+      ru: 'Найдите Maya в третьей строке и строку итогов внизу.',
+      en: 'Find Maya in the third row and the footer at the bottom.',
+    },
+  },
   {
     title: { ru: 'Закрепить снизу', en: 'Pin to bottom' },
     hint: {
@@ -248,11 +284,10 @@ export const PinningToBottom: StoryObj<StoryProps> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(ToBottomSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
-        expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+      await checkStep(() => {
+        expect(rowOf(canvasElement)).toHaveTextContent('Maya')
+        expect(canvasElement.querySelector('.data-grid__footer')).toBeTruthy()
+      })
     })
     await step(ToBottomSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
@@ -262,12 +297,18 @@ export const PinningToBottom: StoryObj<StoryProps> = {
 }
 
 const UnpinSteps: readonly DemoStoryStep[] = [
-  intro,
   {
-    title: { ru: 'Перенести и открепить', en: 'Move and unpin' },
+    title: { ru: 'Maya закреплена сверху', en: 'Maya is pinned at the top' },
     hint: {
-      ru: 'Строка переходит вниз, затем возвращается на своё место в списке.',
-      en: 'The row moves to the bottom edge and then returns to its place in the list.',
+      ru: 'Maya находится над Anna. Перенесите её к нижнему краю.',
+      en: 'Maya is above Anna. Move her to the bottom edge.',
+    },
+  },
+  {
+    title: { ru: 'Перенести Maya вниз', en: 'Move Maya to the bottom' },
+    hint: {
+      ru: 'Maya переходит с верхнего края на нижний.',
+      en: 'Maya moves from the top edge to the bottom.',
     },
     enter: stepAction(async canvasElement => {
       ;(
@@ -286,6 +327,15 @@ const UnpinSteps: readonly DemoStoryStep[] = [
           ),
         ),
       )
+    }),
+  },
+  {
+    title: { ru: 'Вернуть Maya в список', en: 'Return Maya to the list' },
+    hint: {
+      ru: 'После открепления Maya снова третья, под Ben.',
+      en: 'Maya returns to third place below Ben.',
+    },
+    enter: stepAction(async canvasElement => {
       ;(
         (await findRowButton(
           canvasElement,
@@ -305,19 +355,24 @@ export const PinningUnpin: StoryObj<StoryProps> = {
     <DemoStory
       title={UnpinSteps[1]!.title}
       steps={UnpinSteps}
+      atomicSteps
       args={guideArgs(fixture({ initialRowPinning: initial }), args)}
     />
   ),
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(UnpinSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
+      await checkStep(() => {
         expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+          canvasElement.querySelector('[data-body-edge=top]'),
+        ).toHaveTextContent('Maya')
+      })
     })
     await step(UnpinSteps[1]!.title.ru, async () => {
+      await guideNext(canvasElement)
+      await stepDone(canvasElement)
+    })
+    await step(UnpinSteps[2]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
     })
@@ -325,14 +380,26 @@ export const PinningUnpin: StoryObj<StoryProps> = {
 }
 
 const LimitSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Есть одно свободное место', en: 'One pin available' },
+    hint: {
+      ru: 'У Maya и Ben доступны кнопки закрепления. Закрепите Maya и посмотрите на кнопку у Ben.',
+      en: 'Maya and Ben can both be pinned. Pin Maya and watch the button on Ben’s row.',
+    },
+  },
   {
     title: { ru: 'Проверить предел', en: 'Check the pin limit' },
     hint: {
-      ru: 'Единственное место занято. Пункт закрепления второй строки выключен.',
+      ru: 'Maya занимает единственное место. У Ben кнопка закрепления стала недоступна.',
       en: 'The only slot is taken. The pin action on the second row is disabled.',
     },
     enter: stepAction(async canvasElement => {
+      const pinButton = await findRowButton(
+        canvasElement,
+        new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
+        firstId,
+      )
+      pinButton.click()
       const button = await findRowButton(
         canvasElement,
         new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
@@ -349,20 +416,19 @@ export const PinningLimit: StoryObj<StoryProps> = {
     <DemoStory
       title={LimitSteps[1]!.title}
       steps={LimitSteps}
-      args={guideArgs(
-        fixture({ initialRowPinning: initial, maxPinnedRows: 1 }),
-        args,
-      )}
+      args={guideArgs(fixture({ maxPinnedRows: 1 }), args)}
     />
   ),
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(LimitSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
-        expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+      expect(
+        await findRowButton(
+          canvasElement,
+          new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
+          'item-id-1',
+        ),
+      ).not.toBeDisabled()
     })
     await step(LimitSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
@@ -371,35 +437,64 @@ export const PinningLimit: StoryObj<StoryProps> = {
   },
 }
 
-const save = (refuse: boolean) => () =>
-  new Promise<void>((resolve, reject) =>
-    setTimeout(
-      () => (refuse ? reject(new Error('Save refused')) : resolve()),
-      350,
-    ),
-  )
+const replies = new WeakMap<GuideApp, () => void>()
+const pendingSave = (refused: boolean): DemoStoryStep => ({
+  title: { ru: 'Запрос отправлен', en: 'Request sent' },
+  hint: {
+    ru: 'Maya уже под заголовком. Запрос ещё выполняется. Нажмите «Далее», чтобы получить ответ.',
+    en: 'Maya is already below the header. Advance to receive the server response.',
+  },
+  props: ({ app }) => ({
+    extraPlugins: [
+      rowPinning({
+        onRowPin: ({ signal }) =>
+          new Promise<void>((resolve, reject) => {
+            replies.set(app, () =>
+              refused ? reject(new Error('Save refused')) : resolve(),
+            )
+            signal.addEventListener('abort', () => resolve(), {
+              once: true,
+            })
+          }),
+      }),
+    ],
+  }),
+  enter: stepAction(async canvasElement => {
+    const button = await findRowButton(
+      canvasElement,
+      new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
+      firstId,
+    )
+    button.click()
+    await checkStep(() =>
+      expect(rowOf(canvasElement)).toHaveAttribute('aria-description'),
+    )
+  }),
+})
 
 const ServerSaveSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Maya в списке', en: 'Maya in the list' },
+    hint: {
+      ru: 'Найдите Maya под Ben. Отправьте запрос на закрепление.',
+      en: 'Find Maya below Ben, then request a pin.',
+    },
+  },
+  pendingSave(false),
   {
     title: { ru: 'Сервер сохранил', en: 'The server saved' },
     hint: {
-      ru: 'Строка видна сверху, пока сервер сохраняет изменение.',
-      en: 'The row appears at the top while the server saves the change.',
+      ru: 'Сервер подтвердил закрепление. Индикатор ожидания исчез, Maya остаётся сверху.',
+      en: 'The server confirmed the pin. The pending indicator disappears and Maya stays at the top.',
     },
-    enter: stepAction(async canvasElement => {
+    enter: stepAction(async (canvasElement, _step, app: GuideApp) => {
       const flash = watchFlash(
         canvasElement,
         `[data-row-id="${firstId}"]`,
         'accepted',
       )
       try {
-        ;(
-          (await findRowButton(
-            canvasElement,
-            new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
-          )) as HTMLElement
-        ).click()
+        replies.get(app)!()
         await checkStep(() =>
           expect(rowOf(canvasElement)).toHaveAttribute(
             'aria-description',
@@ -420,21 +515,25 @@ export const PinningServerSave: StoryObj<StoryProps> = {
   parameters: { scenario: '0241/S7', ...guideControls() },
   render: args => (
     <DemoStory
-      title={ServerSaveSteps[1]!.title}
+      title={ServerSaveSteps[2]!.title}
       steps={ServerSaveSteps}
-      args={guideArgs(fixture({ onRowPin: save(false) }), args)}
+      atomicSteps
+      args={guideArgs(fixture(), args)}
     />
   ),
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(ServerSaveSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
-        expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+      await checkStep(() => {
+        expect(rowOf(canvasElement)).toHaveTextContent('Maya')
+        expect(canvasElement.querySelector('[data-body-edge]')).toBeNull()
+      })
     })
     await step(ServerSaveSteps[1]!.title.ru, async () => {
+      await guideNext(canvasElement)
+      await stepDone(canvasElement)
+    })
+    await step(ServerSaveSteps[2]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
     })
@@ -442,23 +541,22 @@ export const PinningServerSave: StoryObj<StoryProps> = {
 }
 
 const ServerRefusedSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Maya в списке', en: 'Maya in the list' },
+    hint: {
+      ru: 'Найдите Maya под Ben. Посмотрите, куда она вернётся после отказа.',
+      en: 'Find Maya below Ben and watch where she returns after the request is refused.',
+    },
+  },
+  pendingSave(true),
   {
     title: { ru: 'Сервер отказал', en: 'The server refused' },
     hint: {
       ru: 'После отказа строка возвращается на прежнее место.',
       en: 'After the refusal the row returns to its original place.',
     },
-    enter: stepAction(async canvasElement => {
-      ;(
-        (await findRowButton(
-          canvasElement,
-          new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
-        )) as HTMLElement
-      ).click()
-      await checkStep(() =>
-        expect(rowOf(canvasElement)).toHaveAttribute('aria-description'),
-      )
+    enter: stepAction(async (canvasElement, _step, app: GuideApp) => {
+      replies.get(app)!()
       await checkStep(() =>
         expect(rowOf(canvasElement)).not.toHaveAttribute('aria-description'),
       )
@@ -470,24 +568,25 @@ export const PinningServerRefused: StoryObj<StoryProps> = {
   parameters: { scenario: '0241/S8', ...guideControls() },
   render: args => (
     <DemoStory
-      title={ServerRefusedSteps[1]!.title}
+      title={ServerRefusedSteps[2]!.title}
       steps={ServerRefusedSteps}
-      args={guideArgs(
-        { ...fixture({ onRowPin: save(true) }), enableFailureLog: true },
-        args,
-      )}
+      atomicSteps
+      args={guideArgs({ ...fixture(), enableFailureLog: true }, args)}
     />
   ),
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(ServerRefusedSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
-        expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+      await checkStep(() => {
+        expect(rowOf(canvasElement)).toHaveTextContent('Maya')
+        expect(canvasElement.querySelector('[data-body-edge]')).toBeNull()
+      })
     })
     await step(ServerRefusedSteps[1]!.title.ru, async () => {
+      await guideNext(canvasElement)
+      await stepDone(canvasElement)
+    })
+    await step(ServerRefusedSteps[2]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
     })
@@ -495,7 +594,13 @@ export const PinningServerRefused: StoryObj<StoryProps> = {
 }
 
 const ReorderSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Сверху сначала Maya, затем Ben', en: 'Maya above Ben' },
+    hint: {
+      ru: 'Обе строки закреплены сверху. Переместите Maya на одну позицию вниз.',
+      en: 'Both rows are pinned at the top. Move Maya down one position.',
+    },
+  },
   {
     title: { ru: 'Переставить строки', en: 'Reorder pinned rows' },
     hint: {
@@ -547,11 +652,11 @@ export const PinningReorder: StoryObj<StoryProps> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(ReorderSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
+      await checkStep(() => {
         expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+          canvasElement.querySelector('[data-body-edge=top]'),
+        ).toHaveTextContent(/Maya.*Ben/)
+      })
     })
     await step(ReorderSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
@@ -562,18 +667,24 @@ export const PinningReorder: StoryObj<StoryProps> = {
 
 const searchArgs = (visibility: 'hide' | 'keep') => ({
   ...fixture({ initialRowPinning: initial, visibility }),
-  dataOverride: makeFilteringData(30),
+  dataOverride: [...people, ...makeFilteringData(60).slice(30)],
   columnsOverride: filteringColumns,
   enableToolbar: true,
   enableQuickSearch: true,
 })
 const FilterHideSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Maya из Rome закреплена', en: 'Maya from Rome is pinned' },
+    hint: {
+      ru: 'Над списком видна Maya из Rome. Найдите строки из Berlin.',
+      en: 'Maya from Rome sits above the list. Search for Berlin.',
+    },
+  },
   {
     title: { ru: 'Скрыть фильтром', en: 'Hide a pin with a filter' },
     hint: {
-      ru: 'Поиск скрывает закреплённую строку. Очистка возвращает её к краю.',
-      en: 'Searching hides the pinned row. Clearing the search restores it to the edge.',
+      ru: 'В списке остаётся Berlin. Верхняя область с Maya исчезает.',
+      en: 'Only Berlin remains. The pinned area with Maya disappears.',
     },
     enter: stepAction(async canvasElement => {
       const search = within(canvasElement).getByTestId('quick-search')
@@ -582,7 +693,16 @@ const FilterHideSteps: readonly DemoStoryStep[] = [
       )
       setSearch(search, 'Berlin')
       await checkStep(() => expect(rowOf(canvasElement)).toBeNull())
-      setSearch(search, '')
+    }),
+  },
+  {
+    title: { ru: 'Очистить поиск', en: 'Clear the search' },
+    hint: {
+      ru: 'Maya снова сверху, а под ней видны строки из других городов.',
+      en: 'Maya returns to the top and other cities reappear below her.',
+    },
+    enter: stepAction(async canvasElement => {
+      setSearch(within(canvasElement).getByTestId('quick-search'), '')
       await checkStep(() =>
         expect(rowOf(canvasElement)).toHaveAttribute('aria-description'),
       )
@@ -596,41 +716,66 @@ export const PinningFilterHide: StoryObj<StoryProps> = {
     <DemoStory
       title={FilterHideSteps[1]!.title}
       steps={FilterHideSteps}
+      atomicSteps
       args={guideArgs(searchArgs('hide'), args)}
     />
   ),
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(FilterHideSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
+      await checkStep(() => {
         expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+          canvasElement.querySelector('[data-body-edge=top]'),
+        ).toHaveTextContent('Maya')
+        expect(rowOf(canvasElement)).toHaveTextContent('Rome')
+      })
     })
     await step(FilterHideSteps[1]!.title.ru, async () => {
+      await guideNext(canvasElement)
+      await stepDone(canvasElement)
+    })
+    await step(FilterHideSteps[2]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
     })
   },
 }
 const KeepSteps: readonly DemoStoryStep[] = [
-  intro,
   {
-    title: { ru: 'Перейти на другую страницу', en: 'Change pages' },
+    title: { ru: 'Maya над первой страницей', en: 'Maya above the first page' },
     hint: {
-      ru: 'При поиске и смене страницы закреплённая строка остаётся сверху.',
-      en: 'The pin remains at the top during a search and a page change.',
+      ru: 'Найдите Maya из Rome. Сравните её с городами в списке после поиска.',
+      en: 'Find Maya from Rome. Compare her city with the rows after searching.',
+    },
+  },
+  {
+    title: { ru: 'Найти Berlin', en: 'Search for Berlin' },
+    hint: {
+      ru: 'В списке виден только Berlin. Над списком по-прежнему Maya из Rome.',
+      en: 'Only Berlin appears in the list. Maya from Rome stays above it.',
     },
     enter: stepAction(async canvasElement => {
       setSearch(within(canvasElement).getByTestId('quick-search'), 'Berlin')
       await checkStep(() => {
+        expect(rowOf(canvasElement)).toHaveAttribute('aria-description')
         expect(rowOf(canvasElement, 'item-id-6')).toBeTruthy()
-        expect(rowOf(canvasElement, 'item-id-2')).toBeNull()
+        expect(rowOf(canvasElement, 'item-id-0')).toBeNull()
         expect(
           canvasElement.querySelectorAll('.data-grid__body [data-row-id]'),
         ).toHaveLength(5)
       })
+    }),
+  },
+  {
+    title: {
+      ru: 'Следующая страница Berlin',
+      en: 'Next page of Berlin results',
+    },
+    hint: {
+      ru: 'Под Maya сменяются строки из Berlin. Maya остаётся сверху.',
+      en: 'The Berlin rows below Maya change. Maya stays at the top.',
+    },
+    enter: stepAction(async canvasElement => {
       ;(
         canvasElement.querySelector<HTMLElement>(
           '[data-page-action="next"]',
@@ -639,7 +784,9 @@ const KeepSteps: readonly DemoStoryStep[] = [
       await checkStep(() => {
         expect(
           canvasElement.querySelectorAll('.data-grid__body [data-row-id]'),
-        ).toHaveLength(1)
+        ).toHaveLength(5)
+        expect(rowOf(canvasElement, 'item-id-26')).toBeTruthy()
+        expect(rowOf(canvasElement, 'item-id-6')).toBeNull()
         expect(rowOf(canvasElement)).toHaveAttribute('aria-description')
       })
     }),
@@ -652,6 +799,7 @@ export const PinningKeep: StoryObj<StoryProps> = {
     <DemoStory
       title={KeepSteps[1]!.title}
       steps={KeepSteps}
+      atomicSteps
       args={guideArgs(
         {
           ...searchArgs('keep'),
@@ -665,20 +813,31 @@ export const PinningKeep: StoryObj<StoryProps> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(KeepSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
+      await checkStep(() => {
         expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+          canvasElement.querySelector('[data-body-edge=top]'),
+        ).toHaveTextContent('Maya')
+        expect(rowOf(canvasElement)).toHaveTextContent('Rome')
+      })
     })
     await step(KeepSteps[1]!.title.ru, async () => {
+      await guideNext(canvasElement)
+      await stepDone(canvasElement)
+    })
+    await step(KeepSteps[2]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
     })
   },
 }
 const GroupsSteps: readonly DemoStoryStep[] = [
-  intro,
+  {
+    title: { ru: 'Anna внутри группы Paris', en: 'Anna in the Paris group' },
+    hint: {
+      ru: 'В раскрытой группе Paris найдите Anna. Закрепите её над группами.',
+      en: 'Find Anna in the expanded Paris group. Pin her above the groups.',
+    },
+  },
   {
     title: { ru: 'Закреплённый лист группы', en: 'Pinned group member' },
     hint: {
@@ -686,8 +845,16 @@ const GroupsSteps: readonly DemoStoryStep[] = [
       en: 'The leaf appears at the top. The group itself cannot be pinned.',
     },
     enter: stepAction(async canvasElement => {
+      const pinButton = await findRowButton(
+        canvasElement,
+        new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
+        'item-id-0',
+      )
+      pinButton.click()
       await checkStep(() =>
-        expect(rowOf(canvasElement)).toHaveAttribute('aria-description'),
+        expect(rowOf(canvasElement, 'item-id-0')).toHaveAttribute(
+          'aria-description',
+        ),
       )
       const button = await findRowButton(
         canvasElement,
@@ -707,8 +874,8 @@ export const PinningGroups: StoryObj<StoryProps> = {
       steps={GroupsSteps}
       args={guideArgs(
         {
-          ...fixture({ initialRowPinning: initial }),
-          dataOverride: makeFilteringData(15),
+          ...fixture(),
+          dataOverride: people.slice(0, 15),
           columnsOverride: filteringColumns,
           enableRowGrouping: true,
           initialGrouping: ['city'],
@@ -722,11 +889,11 @@ export const PinningGroups: StoryObj<StoryProps> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(GroupsSteps[0]!.title.ru, async () => {
-      await checkStep(() =>
-        expect(
-          canvasElement.querySelector('.data-grid__body [data-row-id]'),
-        ).toBeTruthy(),
-      )
+      await checkStep(() => {
+        expect(rowOf(canvasElement, 'city:Paris')).toBeTruthy()
+        expect(rowOf(canvasElement, 'item-id-0')).toHaveTextContent('Anna')
+        expect(canvasElement.querySelector('[data-body-edge]')).toBeNull()
+      })
     })
     await step(GroupsSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)

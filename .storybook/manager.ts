@@ -1,8 +1,13 @@
 import { addons } from 'storybook/manager-api'
 import { create } from 'storybook/theming/create'
 
-// Логотип Tessera в шапке Storybook — под системную тему на момент загрузки.
-const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+const theme = new URLSearchParams(window.location.search)
+  .get('globals')
+  ?.split(';')
+  .find(value => value === 'theme:dark' || value === 'theme:light')
+const dark = theme
+  ? theme === 'theme:dark'
+  : window.matchMedia('(prefers-color-scheme: dark)').matches
 
 addons.setConfig({
   theme: create({

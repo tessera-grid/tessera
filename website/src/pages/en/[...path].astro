@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content'
+
+export async function getStaticPaths() {
+  const pages = await getCollection('docs')
+  return pages
+    .filter(({ id }) => id !== 'ru' && !id.startsWith('ru/'))
+    .map(({ id }) => ({ params: { path: id === 'index' ? undefined : id } }))
+}
+
+const target = Astro.params.path ? `/${Astro.params.path}/` : '/'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page moved · Tessera</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(target, Astro.site)} />
+    <script is:inline define:vars={{ target }}>
+      location.replace(target + location.search + location.hash)
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
+  </head>
+  <body><a href={target}>Continue to the English documentation</a></body>
+</html>

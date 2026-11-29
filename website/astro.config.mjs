@@ -1,4 +1,4 @@
-// Сайт организации: русский в корне, английский в /en/, Storybook в /storybook/.
+// Сайт организации: английский в корне, русский в /ru/, Storybook в /storybook/.
 
 import starlight from '@astrojs/starlight'
 import sitemap from '@astrojs/sitemap'
@@ -28,7 +28,10 @@ export default defineConfig({
     preview: { strictPort: true },
   },
   integrations: [
-    sitemap({ i18n: { defaultLocale: 'ru', locales: { ru: 'ru', en: 'en' } } }),
+    sitemap({
+      i18n: { defaultLocale: 'en', locales: { en: 'en', ru: 'ru' } },
+      filter: url => !new URL(url).pathname.startsWith('/en/'),
+    }),
     localDocsServer(),
     ordersAssets(),
     starlight({
@@ -40,10 +43,9 @@ export default defineConfig({
         replacesTitle: true,
       },
       favicon: '/favicon.svg',
-      defaultLocale: 'en',
       locales: {
-        root: { label: 'Русский', lang: 'ru' },
-        en: { label: 'English', lang: 'en' },
+        root: { label: 'English', lang: 'en' },
+        ru: { label: 'Русский', lang: 'ru' },
       },
       social: [
         {
@@ -74,13 +76,5 @@ export default defineConfig({
       ],
       sidebar,
     }),
-    {
-      // Starlight falls back to English content. Astro resolves UI translations by URL.
-      name: 'root-language',
-      hooks: {
-        'astro:config:setup': ({ updateConfig }) =>
-          updateConfig({ i18n: { defaultLocale: 'ru' } }),
-      },
-    },
   ],
 })

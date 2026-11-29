@@ -86,10 +86,27 @@ test.each(['light', 'dark'] as const)(
         ['bottom', 'borderTopColor'],
       ] as const) {
         const edge = document.querySelector(`[data-body-edge="${side}"]`)!
-        const line = toRgba(style(edge)[property])
+        const row = edge.querySelector('[role="row"]')!
+        if (mode !== 'forced')
+          expect(style(row).backgroundColor, mode).toBe(
+            tokenIn(row, '--tsr-comp-sticky-row-bg'),
+          )
         expect(
-          contrast(line, effectiveBg(edge.querySelector('[role="row"]')!)),
-        ).toBeGreaterThanOrEqual(3)
+          parseFloat(
+            side === 'top'
+              ? style(edge).borderBottomLeftRadius
+              : style(edge).borderTopLeftRadius,
+          ),
+        ).toBeGreaterThan(0)
+        if (mode === 'forced') {
+          expect(
+            contrast(toRgba(style(edge)[property]), effectiveBg(row)),
+          ).toBeGreaterThanOrEqual(3)
+        } else {
+          expect(style(edge).boxShadow).toContain(
+            tokenIn(edge, '--tsr-comp-sticky-row-border-color'),
+          )
+        }
       }
       // eslint-disable-next-line no-await-in-loop
       await screen.unmount()

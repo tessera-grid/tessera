@@ -1,8 +1,8 @@
 export const sections = [
-  { label: 'Home', path: '' },
-  { label: 'Get started', path: 'getting-started/introduction/' },
-  { label: 'Guides', path: 'guides/' },
-  { label: 'API', path: 'reference/' },
+  { label: 'Home', ru: 'Домой', path: '' },
+  { label: 'Get started', ru: 'Старт', path: 'getting-started/introduction/' },
+  { label: 'Guides', ru: 'Гайды', path: 'guides/' },
+  { label: 'API', ru: 'API', path: 'reference/' },
 ] as const
 
 export function sectionOf(path: string) {
