@@ -46,8 +46,13 @@ pnpm-debug.log*
 
 # Env
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Local code graph and working research notes
+/graphify-out/
+/docs/research/user-needs-2026-11-13.md
+/docs/research/v9-feature-adoption-plan.md
 
 # Docs site (ADR 0113): dependencies, build output, generated API reference and lists
 website/node_modules
