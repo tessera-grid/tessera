@@ -24,7 +24,16 @@ export function HeaderAction({
       label={label}
       tooltipSide="bottom"
       {...(href
-        ? { render: <a href={href} target={newTab ? '_blank' : undefined} rel={newTab ? 'me noopener' : 'me'} role="link" /> }
+        ? {
+            render: (
+              <a
+                href={href}
+                target={newTab ? '_blank' : undefined}
+                rel={newTab ? 'me noopener' : 'me'}
+                role="link"
+              />
+            ),
+          }
         : searchProps)}
     >
       <span data-header-icon="" dangerouslySetInnerHTML={{ __html: icon }} />
