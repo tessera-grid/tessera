@@ -17,6 +17,7 @@
   "rowExpanding.collapseRow": "Свернуть строку",
   "rowExpanding.expandAll": "Раскрыть всё",
   "rowExpanding.collapseAll": "Свернуть всё",
+  "columnPinning.menu": "Закрепление колонки",
   "columnPinning.pin": "Закрепить колонку",
   "columnPinning.unpin": "Открепить колонку",
   "columnPinning.pinLeft": "Закрепить слева",

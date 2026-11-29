@@ -11,12 +11,13 @@ import {
   LEFT_PINNED_HEAD,
   renderColumnPinning,
   scrollerOf,
-  waitForBodyText,
   renderedDataCells,
   pinButtonOf,
   hiddenWrapperOf,
   revealPin,
   pinFirstColumn,
+  headCellById,
+  pinViaPopover,
 } from './column-pinning-helpers'
 import { composed } from './column-pinning-helpers'
 import { luminance, toRgba } from './a11y-helpers'
@@ -103,35 +104,45 @@ describe('Column Pinning — requirements', () => {
     await expect.poll(() => getComputedStyle(wrapper).opacity).toBe('1')
   })
 
-  test('CP6: the tooltip reads "pin" before pinning and "unpin" after', async () => {
+  test('CP6: the tooltip names the menu or the direct pinning action', async () => {
     const container = await renderColumnPinning()
-    const cell = renderedDataCells(container)[0]
+    const labels = columnPinningLabels(tableLabels)
+    const expectTooltip = async (cell: HTMLElement, text: string) => {
+      const button = await revealPin(cell)
+      await userEvent.hover(button)
+      await expect
+        .poll(
+          () => document.querySelector('[data-tooltip-popup]')?.textContent,
+          {
+            timeout: 3000,
+          },
+        )
+        .toBe(text)
+      return button
+    }
 
-    // Before pinning: hovering the cell then its trigger surfaces the
-    // "Pin column" tooltip (Base UI renders the popup in a body portal after
-    // its open delay).
-    await userEvent.hover(cell)
-    const button = pinButtonOf(cell)
-    await userEvent.hover(button)
-    expect(await waitForBodyText(columnPinningLabels(tableLabels).pin)).toBe(
-      true,
+    const direct = await expectTooltip(
+      renderedDataCells(container)[0],
+      labels.pin,
     )
-
-    // Pin it, then the same trigger's tooltip flips to "Unpin column".
-    await userEvent.click(button)
+    await userEvent.click(direct)
     await expect
-      .poll(() => container.querySelector(LEFT_PINNED_HEAD) !== null)
-      .toBe(true)
-    const pinnedButton = pinButtonOf(
+      .poll(() => container.querySelector(LEFT_PINNED_HEAD))
+      .not.toBeNull()
+    await parkPointer()
+    await expectTooltip(
       container.querySelector<HTMLElement>(LEFT_PINNED_HEAD)!,
+      labels.unpin,
     )
-    // Move the pointer away first so re-hovering the (already-hovered) trigger
-    // fires a fresh enter and re-opens the tooltip with its flipped label.
-    await userEvent.hover(renderedDataCells(container)[3])
-    await userEvent.hover(pinnedButton)
-    expect(await waitForBodyText(columnPinningLabels(tableLabels).unpin)).toBe(
-      true,
-    )
+
+    const menuCell = () => headCellById(container, 'firstName')
+    await expectTooltip(menuCell(), labels.menu)
+    await pinViaPopover(menuCell(), labels.pinLeft)
+    await expect
+      .poll(() => menuCell().getAttribute('data-cell-pinned'))
+      .toBe('left')
+    await parkPointer()
+    await expectTooltip(menuCell(), labels.menu)
   })
 
   test('CP7: clicking pins the column left; clicking again unpins it', async () => {

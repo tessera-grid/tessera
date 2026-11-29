@@ -24,6 +24,9 @@ type PinningState = { start: string[]; end: string[] }
 const getPinSides = (column: Column<any, any>): PinSides =>
   (column.columnDef as { pinSides?: PinSides }).pinSides ?? 'both'
 
+const opensPinMenu = ({ column }: HeaderComponentProps): boolean =>
+  getPinSides(column) === 'both'
+
 const isLeafPinningEnabled = (table: HeaderComponentProps['table']): boolean =>
   !!table.options.enableLeafPinning
 
@@ -176,12 +179,14 @@ export const pinHeaderAction: HeaderAction = {
     />
   ),
   label: labels => columnPinningLabels(labels).pin,
-  action: ctx =>
-    getSegmentPinnedSide(getSegmentLeafColumns(ctx)) ? 'unpin' : 'pin',
+  action: ctx => {
+    if (opensPinMenu(ctx)) return 'menu'
+    return getSegmentPinnedSide(getSegmentLeafColumns(ctx)) ? 'unpin' : 'pin'
+  },
   active: ctx => !!getSegmentPinnedSide(getSegmentLeafColumns(ctx)),
   className: () => 'column-pin__button',
   // Инлайн-поповер только когда доступны обе стороны — клик неоднозначен.
-  inlineAsMenu: ({ column }) => getPinSides(column) === 'both',
+  inlineAsMenu: opensPinMenu,
   onSelect: ctx => {
     const side: PinSide = getPinSides(ctx.column) === 'end' ? 'end' : 'start'
     togglePin(ctx, side)

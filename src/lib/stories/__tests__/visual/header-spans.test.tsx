@@ -257,6 +257,6 @@ describe('Нативные спаны вложенной шапки', () => {
     expect(stretched.items).toContain(
       columnVisibilityLabels(tableLabels).hideColumn,
     )
-    expect(stretched.buttons).toContain(columnPinningLabels(tableLabels).pin)
+    expect(stretched.buttons).toContain(columnPinningLabels(tableLabels).menu)
   })
 })

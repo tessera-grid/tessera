@@ -32,6 +32,7 @@ export const columnPinning = definePlugin<ColumnPinningOptions>()({
   id: 'columnPinning',
   labels: [columnPinningLabels],
   actions: {
+    menu: labels => columnPinningLabels(labels).menu,
     pin: labels => columnPinningLabels(labels).pin,
     unpin: labels => columnPinningLabels(labels).unpin,
     pinLeft: labels => columnPinningLabels(labels).pinLeft,

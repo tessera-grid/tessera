@@ -2,6 +2,8 @@
 import { defineLabels } from '../../core/localization'
 
 export interface ColumnPinningLabels {
+  /** Tooltip of the menu for choosing a pinning side */
+  menu: string
   /** Tooltip of the pin column button */
   pin: string
   /** Tooltip of the unpin column button */
@@ -15,6 +17,7 @@ export interface ColumnPinningLabels {
 export const columnPinningLabels = defineLabels<ColumnPinningLabels>()(
   'columnPinning',
   {
+    menu: 'Column pinning',
     pin: 'Pin column',
     unpin: 'Unpin column',
     pinLeft: 'Pin left',

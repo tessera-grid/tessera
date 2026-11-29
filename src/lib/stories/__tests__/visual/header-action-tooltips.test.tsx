@@ -68,7 +68,7 @@ describe('Тултипы инлайн-кнопок с поповером', () =>
     await revealCellButtons(cell)
     await userEvent.hover(pin())
     await expect
-      .poll(tooltipShown(columnPinningLabels(tableLabels).pin))
+      .poll(tooltipShown(columnPinningLabels(tableLabels).menu))
       .toBe(true)
 
     await humanClick(pin())
@@ -76,7 +76,7 @@ describe('Тултипы инлайн-кнопок с поповером', () =>
       .poll(() => document.querySelectorAll('[role="menuitem"]').length)
       .toBeGreaterThan(0)
     await expect
-      .poll(tooltipShown(columnPinningLabels(tableLabels).pin))
+      .poll(tooltipShown(columnPinningLabels(tableLabels).menu))
       .toBe(false)
     await userEvent.keyboard('{Escape}')
   })
