@@ -84,16 +84,21 @@ describe('Раскрытие кнопок ячейки в движках', () =>
     await userEvent.hover(document.body)
 
     // Во время прокрутки ширина — сразу полная.
-    // Меняем положение раз за кадр: одинаковые встречные сдвиги таймера
-    // под нагрузкой WebKit может объединить в один кадр без прокрутки.
+    // Следующий сдвиг — после события предыдущего: WebKit может объединить
+    // встречные записи до доставки scroll и оставить видимую позицию прежней.
+    expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight)
     const initialTop = scroller.scrollTop
     const otherTop = initialTop >= 4 ? initialTop - 4 : initialTop + 4
     let frame: number
     const scroll = () => {
       scroller.scrollTop =
         scroller.scrollTop === initialTop ? otherTop : initialTop
+    }
+    const afterScroll = () => {
+      cancelAnimationFrame(frame)
       frame = requestAnimationFrame(scroll)
     }
+    scroller.addEventListener('scroll', afterScroll)
     frame = requestAnimationFrame(scroll)
     try {
       await expect
@@ -108,6 +113,7 @@ describe('Раскрытие кнопок ячейки в движках', () =>
         outerWidth(second.querySelector('button')!),
       )
     } finally {
+      scroller.removeEventListener('scroll', afterScroll)
       cancelAnimationFrame(frame)
       theme.style.removeProperty('--tsr-comp-motion-duration')
     }
