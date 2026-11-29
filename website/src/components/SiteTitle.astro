@@ -2,3 +2,13 @@
 import Default from '@astrojs/starlight/components/SiteTitle.astro'
 ---
 <div class="tsr-docs-title"><Default /></div>
+
+<style>
+  .tsr-docs-title {
+    width: 8rem;
+    max-width: 100%;
+  }
+  @media (max-width: 49.99rem) {
+    .tsr-docs-title { width: 7rem; }
+  }
+</style>

@@ -1,6 +1,6 @@
 import { Layers, PackageMinus, PackagePlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { DataGrid } from '../../../src/lib/grid/DataGrid'
+import { DataGrid, preloadGridToolbar } from '../../../src/lib/grid/DataGrid'
 import { useCreateTable } from '../../../src/lib/core/useCreateTable'
 import { columnFiltering } from '../../../src/lib/plugins/columnFiltering'
 import { columnSizing } from '../../../src/lib/plugins/columnSizing'
@@ -142,7 +142,19 @@ function inventory(locale: 'en' | 'ru') {
   }
 }
 
-export function InventoryTable({
+export async function prepareInventory(locale: 'en' | 'ru') {
+  const [localization] = await Promise.all([
+    locale === 'ru'
+      ? import('../../../src/lib/stories/__mocks__/localization.ru').then(
+          module => module.RU_LABELS,
+        )
+      : undefined,
+    preloadGridToolbar(),
+  ])
+  return <InventoryTable locale={locale} localization={localization} />
+}
+
+function InventoryTable({
   locale,
   localization,
 }: {
@@ -218,6 +230,7 @@ export function InventoryTable({
     data,
     getRowId: row => row.id,
     enableKeyboardNavigation: true,
+    enableIncrementalRender: false,
     rowHeight: 36,
     enableToolbar: true,
     enableStatusBar: true,

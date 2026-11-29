@@ -1,6 +1,47 @@
 /* Brand roles from brand/README.md. Starlight's white/black scale follows the theme. */
+:root {
+  scrollbar-gutter: stable;
+  --docs-scrollbar-thumb: color-mix(in oklch, var(--docs-ink) 25%, transparent);
+  --docs-scrollbar-thumb-hover: color-mix(
+    in oklch,
+    var(--docs-ink) 40%,
+    transparent
+  );
+}
+
+::-webkit-scrollbar {
+  width: var(--tsr-comp-scrollbar-width, 6px);
+  height: var(--tsr-comp-scrollbar-width, 6px);
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: var(--tsr-comp-radius-pill, 999px);
+  background-color: var(
+    --tsr-comp-scrollbar-thumb,
+    var(--docs-scrollbar-thumb)
+  );
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(
+    --tsr-comp-scrollbar-thumb-hover,
+    var(--docs-scrollbar-thumb-hover)
+  );
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root,
+  .sidebar-pane {
+    scrollbar-width: thin;
+    scrollbar-color: var(--docs-scrollbar-thumb) transparent;
+  }
+}
+
 :root,
 ::backdrop {
+  --docs-header-control-size: 2rem;
+  --docs-header-control-radius: 0.5rem;
   --docs-ink: #fafafa;
   --docs-canvas: #0a0a0a;
   --docs-muted: #a1a1a1;
@@ -31,8 +72,8 @@
   );
   --sl-color-gray-7: color-mix(in srgb, var(--docs-ink) 5%, var(--docs-canvas));
   --sl-color-text: var(--docs-ink);
-  --sl-color-bg-nav: var(--sl-color-gray-7);
-  --sl-color-bg-sidebar: var(--sl-color-gray-7);
+  --sl-color-bg-nav: var(--docs-canvas);
+  --sl-color-bg-sidebar: var(--docs-canvas);
   --sl-color-hairline: var(--sl-color-gray-6);
   --sl-color-accent: var(--docs-blue);
   --sl-color-accent-high: color-mix(
@@ -67,8 +108,28 @@
 :focus-visible {
   outline-color: var(--docs-ink);
 }
+
+.docs-header .sections,
+.project-footer .links {
+  --tsr-sys-fg: var(--docs-ink);
+  --tsr-comp-segments-color: var(--sl-color-gray-2);
+}
+.header,
+.sidebar-pane {
+  border-color: transparent;
+}
+@supports (backdrop-filter: blur(12px)) {
+  :root[data-docs-scrolled] header.header {
+    background-color: color-mix(
+      in srgb,
+      var(--sl-color-bg-nav) 72%,
+      transparent
+    );
+    backdrop-filter: blur(12px);
+  }
+}
 .tsr-docs-title .site-title img {
-  width: 8rem;
+  width: 100%;
   height: auto;
 }
 #starlight__sidebar a.subheading-link {
@@ -77,11 +138,19 @@
 @media (max-width: 49.99rem) {
   :root {
     --sl-nav-height: 6rem;
+    --sl-menu-button-size: var(--docs-header-control-size);
   }
 }
 @media (max-width: 49.99rem) {
   .sl-menu-button {
     top: 0.8rem;
+    border-radius: var(--docs-header-control-radius);
+  }
+}
+
+@media (max-width: 24rem) {
+  :root {
+    --sl-nav-height: 8rem;
   }
 }
 
@@ -92,9 +161,10 @@
 }
 
 .tsr-docs-cards {
+  --tsr-comp-popup-title-font-size: 1rem;
   display: flex;
   flex-direction: column;
-  gap: var(--tsr-comp-popup-padding);
+  gap: calc(2 * var(--tsr-comp-popup-padding));
   font-family: var(--tsr-comp-font-family);
   font-size: var(--tsr-comp-popup-font-size);
   color: var(--tsr-comp-popup-color);
@@ -136,10 +206,16 @@
 }
 
 /* Текущая страница — пилюля выбранного сегмента кита: фон, цвет и тень его токенов (DC18). */
-.tsr-docs-cards [data-sidebar-item][aria-current='page'] {
+docs-header-picker[data-kind] .picker-control button[aria-expanded='true'],
+[data-header-picker-popup] [role='option'][data-selected],
+.tsr-docs-cards [data-sidebar-item][aria-current] {
   background-color: var(--tsr-comp-segments-selected-bg);
   box-shadow: var(--tsr-comp-segments-selected-shadow);
   color: var(--tsr-comp-segments-selected-color);
+}
+
+[data-header-picker-popup] [role='option'][data-selected],
+.tsr-docs-cards [data-sidebar-item][aria-current] {
   font-weight: 600;
 }
 
@@ -157,6 +233,25 @@ details[open] > summary [data-popup-item-mark] {
 }
 
 /* Меню выбора версии и языка — не шире меню кита, длинная подпись переносится (DC19, ADR 0083). */
-[data-header-picker-popup] {
+docs-header-picker [data-header-picker-popup] {
   max-width: min(var(--tsr-comp-popup-max-width), calc(100vw - 16px));
+  background-color: color-mix(
+    in srgb,
+    var(--tsr-comp-popup-bg),
+    var(--tsr-comp-popup-color) 8%
+  );
+}
+
+[data-header-picker-popup='theme'],
+[data-header-picker-popup='language'] {
+  min-width: min(var(--tsr-comp-popup-min-width), calc(100vw - 16px));
+}
+
+.docs-language-code {
+  border: 1px solid var(--tsr-comp-control-border);
+  border-radius: var(--tsr-comp-popup-item-radius);
+  padding-inline: 0.25em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
 }

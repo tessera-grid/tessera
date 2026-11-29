@@ -53,7 +53,7 @@ const revisionOf = (text: string) => {
 }
 
 describe('Docs site', () => {
-  it('DC1: сайт — Starlight в website/ со своим package.json и base /tessera/; корень не зависит от пакетов сайта, сборка и тесты библиотеки сайт не трогают', () => {
+  it('DC1: сайт — Starlight в website/ со своим package.json и base /; корень не зависит от пакетов сайта, сборка и тесты библиотеки сайт не трогают', () => {
     const site = JSON.parse(read('website/package.json'))
     for (const name of SITE_PACKAGES)
       expect(site.devDependencies, name).toHaveProperty(name)
@@ -64,7 +64,7 @@ describe('Docs site', () => {
     }
     const config = read('website/astro.config.mjs')
     expect(config).toContain("from '@astrojs/starlight'")
-    expect(config).toMatch(/BASE = '\/tessera\/'/)
+    expect(config).toContain("BASE = '/'")
     expect(config).toMatch(/base: BASE/)
     expect(read('vite.config.ts')).not.toMatch(/website/)
     for (const file of readdirSync(ROOT).filter(name =>
@@ -73,11 +73,11 @@ describe('Docs site', () => {
       expect(read(file), file).not.toMatch(/website/)
   })
 
-  it('DC2: английская локаль в корне, русская в /ru/; у каждой русской страницы есть английская пара', () => {
+  it('DC2: русская локаль в корне, английская в /en/; у каждой русской страницы есть английская пара', () => {
     const config = read('website/astro.config.mjs')
-    expect(config).toMatch(/defaultLocale: 'root'/)
-    expect(config).toMatch(/root: \{ label: 'English', lang: 'en' \}/)
-    expect(config).toMatch(/ru: \{ label: 'Русский', lang: 'ru' \}/)
+    expect(config).toMatch(/defaultLocale: 'en'/)
+    expect(config).toMatch(/en: \{ label: 'English', lang: 'en' \}/)
+    expect(config).toMatch(/root: \{ label: 'Русский', lang: 'ru' \}/)
     const ids = new Set(pages().map(page => page.id))
     const russian = [...ids].filter(id => id.startsWith('ru/'))
     expect(russian.length).toBeGreaterThan(0)
@@ -208,7 +208,7 @@ describe('Docs site', () => {
     expect(imports).toBeGreaterThan(0)
   })
 
-  it('DC11: Storybook публикуется в /tessera/storybook/ публичной сборкой; каждая ссылка «Open in Storybook» ведёт на существующую в ней историю', () => {
+  it('DC11: Storybook публикуется в /storybook/ публичной сборкой; каждая ссылка «Open in Storybook» ведёт на существующую в ней историю', () => {
     const build = read('scripts/docs-build.mjs')
     expect(build).toContain("'build-storybook:public'")
     expect(build).toContain("join(website, 'dist', 'storybook')")
@@ -235,14 +235,17 @@ describe('Docs site', () => {
     expect(docs).toMatch(/^ {2}workflow_call:/m)
     expect(docs).toContain('run: npm run docs:build\n')
     expect(docs).toContain('path: website/dist')
-    expect(docs).toMatch(/uses: actions\/deploy-pages@v\d+/)
+    expect(docs).toContain(
+      'external_repository: tessera-grid/tessera-grid.github.io',
+    )
+    expect(docs).toContain('publish_branch: gh-pages')
+    expect(job).toContain("vars.DOCS_PAGES_ENABLED == 'true'")
     const sidebar = read('website/src/components/Sidebar.astro')
     expect(sidebar).toContain("import pkg from '../../../package.json'")
     expect(sidebar).toContain('v{pkg.version}')
   })
 
   it('DC14: README.md — английская витрина со ссылками на сайт и Storybook, README.ru.md — она же на русском; руководства в README нет', () => {
-    const SITE = 'https://tessera-grid.github.io/tessera/'
     const english = read('README.md')
     const russian = read('README.ru.md')
     for (const [text, name] of [
@@ -251,14 +254,13 @@ describe('Docs site', () => {
     ]) {
       expect(text, name).toContain('npm install @tessera-grid/tessera')
       expect(text, name).toMatch(/```tsx\n[\s\S]*useCreateTable[\s\S]*```/)
-      expect(text, name).toContain(SITE)
       expect(text, name).toMatch(/storybook|chromatic\.com/i)
       expect(text.split('\n').length, name).toBeLessThan(120)
     }
     expect(english).not.toMatch(/[А-Яа-яЁё]/)
     expect(russian).toMatch(/[А-Яа-яЁё]/)
-    expect(english).toContain('README.ru.md')
-    expect(russian).toContain('README.md')
+    expect(english).toMatch(/## Read the documentation\s+Coming soon!/)
+    expect(russian).toMatch(/## Документация\s+Скоро будет!/)
   })
 
   it('DC15: JSDoc публичных деклараций ., /plugins и /ui и их членов — на английском; тип вне экспорта назван в intentionallyNotExported с причиной', () => {
@@ -356,21 +358,25 @@ describe('Docs site', () => {
       'padding: var(--tsr-comp-popup-padding)',
     ])
       expect(card, token).toContain(token)
-    const current = block(
-      ".tsr-docs-cards [data-sidebar-item][aria-current='page']",
-    )
+    const current = block('.tsr-docs-cards [data-sidebar-item][aria-current]')
     for (const token of [
       'background-color: var(--tsr-comp-segments-selected-bg)',
       'box-shadow: var(--tsr-comp-segments-selected-shadow)',
       'color: var(--tsr-comp-segments-selected-color)',
     ])
       expect(current, token).toContain(token)
-    expect(block('.tsr-docs-cards')).toMatch(/gap: var\(--tsr-comp-[a-z-]+\);/)
+    expect(block('.tsr-docs-cards')).toContain(
+      'gap: calc(2 * var(--tsr-comp-popup-padding))',
+    )
   })
 
   it('DC19: выбор версии — SelectTrigger ghost со значком; меню версии шириной кнопки; меню выбора не шире --tsr-comp-popup-max-width, подпись пункта переносится', () => {
     const picker = read('website/src/components/HeaderPicker.tsx')
-    expect(picker).toContain('<SelectTrigger variant="ghost" icon={<Tag />} />')
+    expect(picker.match(/<SelectTrigger\b/g)).toHaveLength(1)
+    expect(picker).toContain(
+      '<SelectTrigger variant="ghost" icon={<TriggerIcon />} />',
+    )
+    expect(picker).toContain('version: Tag')
     expect(picker).toMatch(/\n\s+wrap\n/)
     expect(picker).toContain('data-header-picker-popup')
     expect(picker).toContain('= useTriggerWidth()')

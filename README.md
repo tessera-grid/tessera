@@ -45,7 +45,7 @@ export const People = ({ columns, people }) => {
 
 ## Read the documentation
 
-Guides, the API reference and examples: [tessera-grid.github.io/tessera](https://tessera-grid.github.io/tessera/). In Russian: [README.ru.md](README.ru.md).
+Coming soon!
 
 ## Try the live demo
 

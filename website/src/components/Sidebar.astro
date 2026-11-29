@@ -11,7 +11,7 @@ import pkg from '../../../package.json'
 const cards = renderToStaticMarkup(
   createElement(SidebarCards, { sidebar: Astro.locals.starlightRoute.sidebar as SidebarEntry[] }),
 )
-const label = Astro.locals.starlightRoute.locale === 'ru' ? 'Версия документации' : 'Documentation version'
+const label = Astro.locals.starlightRoute.lang === 'ru' ? 'Версия документации' : 'Documentation version'
 ---
 <div class="docs-version data-grid-theme">
   <HeaderPicker kind="version" label={label}>
@@ -21,9 +21,15 @@ const label = Astro.locals.starlightRoute.locale === 'ru' ? 'Версия док
 <style>
   .docs-version { margin-block-end: 1rem; }
   .docs-version :global(button) { width: 100%; }
+  .docs-version :global(span:has(> .latest)) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tsr-comp-button-gap);
+  }
   .docs-version :global(.latest) {
-    margin-inline: auto .25rem;
-    border-radius: 999px;
+    flex: none;
+    border-radius: calc(var(--tsr-comp-control-radius) / 2);
     background: var(--sl-color-accent-low);
     color: var(--sl-color-accent-high);
     padding-inline: .5rem;
@@ -36,6 +42,60 @@ const label = Astro.locals.starlightRoute.locale === 'ru' ? 'Версия док
 <div class="md:sl-hidden"><MobileMenuFooter /></div>
 
 <script>
+  document.addEventListener('astro:page-load', () => {
+    const headings = Array.from(document.querySelectorAll<HTMLAnchorElement>('.tsr-docs-cards a[href^="#"]'))
+      .flatMap(link => {
+        const heading = document.getElementById(link.getAttribute('href')!.slice(1))
+        return heading ? [{ link, heading }] : []
+      })
+    if (!headings.length) return
+
+    const header = document.querySelector('header')
+    let current = headings.find(({ link }) => link.hasAttribute('aria-current'))?.link
+    const select = (link: HTMLAnchorElement) => {
+      if (link === current) return
+      current?.removeAttribute('aria-current')
+      current?.removeAttribute('data-selected')
+      link.setAttribute('aria-current', 'location')
+      link.setAttribute('data-selected', 'true')
+      current = link
+    }
+    const fromHash = () => headings.find(({ link }) => link.hash === location.hash)
+    const fromScroll = () => {
+      const top = (header?.getBoundingClientRect().bottom ?? 0) + 32
+      const target = fromHash()
+      const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight
+      let active = headings[0]!
+      for (const item of headings) {
+        const y = item.heading.getBoundingClientRect().top
+        if (y > top) break
+        if (item === target || y > active.heading.getBoundingClientRect().top) active = item
+      }
+      if (atEnd) {
+        if (target && target.heading.getBoundingClientRect().top >= top) active = target
+        else if (scrollY > 0) active = headings[headings.length - 1]!
+      }
+      select(active.link)
+    }
+    const fromURL = () => {
+      const target = fromHash()
+      if (target) select(target.link)
+      else fromScroll()
+    }
+    const controller = new AbortController()
+    const { signal } = controller
+    for (const { link } of headings) {
+      link.addEventListener('click', event => {
+        if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) select(link)
+      }, { signal })
+    }
+    window.addEventListener('hashchange', fromURL, { signal })
+    window.addEventListener('popstate', fromURL, { signal })
+    window.addEventListener('scroll', fromScroll, { passive: true, signal })
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true })
+    fromURL()
+  })
+
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return
     const link = event.target.closest('a[href^="#"]')

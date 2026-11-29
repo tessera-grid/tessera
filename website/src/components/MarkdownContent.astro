@@ -1,0 +1,8 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro'
+import styles from '../../../src/lib/ui/TextLink/TextLink.module.css'
+---
+
+<div class:list={[styles.prose, 'docs-text-links', 'data-grid-theme']}>
+  <Default><slot /></Default>
+</div>

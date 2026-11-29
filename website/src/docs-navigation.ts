@@ -30,11 +30,11 @@ export const onRequest = defineRouteMiddleware(({ locals, url }) => {
         label: locals.t('tableOfContents.onThisPage'),
         collapsed: false,
         badge: undefined,
-        entries: headings.map(({ text, slug, depth }) => ({
+        entries: headings.map(({ text, slug, depth }, index) => ({
           type: 'link',
           label: text,
           href: '#' + slug,
-          isCurrent: false,
+          isCurrent: index === 0,
           badge: undefined,
           attrs: { class: depth === 3 ? 'subheading-link' : '' },
         })),

@@ -7,12 +7,16 @@ import { preview } from 'vite'
 test('DC16: Pagefind opens once, follows a result and accepts another search after navigation', async t => {
   const server = await preview({
     root: fileURLToPath(new URL('../', import.meta.url)),
-    base: '/tessera/',
+    base: '/',
     configFile: false,
     preview: { host: '127.0.0.1', port: 0, open: false },
   })
   t.after(() => server.close())
-  const browser = await chromium.launch({ channel: 'chromium' })
+  const browser = await chromium.launch({
+    channel: 'chromium',
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar,FluentOverlayScrollbar'],
+  })
   t.after(() => browser.close())
   const page = await browser.newPage()
   const errors = []
@@ -22,7 +26,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
       value: { platform: 'Windows' },
     }),
   )
-  await page.goto(new URL('ru/', server.resolvedUrls.local[0]).href)
+  await page.goto(server.resolvedUrls.local[0])
   const trigger = page.locator('.header-search button[data-open-modal]')
   const github = page.getByRole('link', { name: 'GitHub', exact: true }).first()
   for (const width of [320, 390, 800, 1024, 1440]) {
@@ -37,22 +41,23 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
     )
     const segments = await page.locator('.docs-header .sections').boundingBox()
     const story = await page.locator('.storybook-link').boundingBox()
-    assert(Math.abs((segments.x + story.x + story.width) / 2 - width / 2) <= 1)
-    assert.equal(story.x - segments.x - segments.width, 12)
+    const gap = width <= 1152 ? 4 : 12
+    assert.equal(story.x - segments.x - segments.width, gap)
     const controls = page.locator(
       '.tools button[data-open-modal], .tools a[rel=me], .tools .picker-control button',
     )
     let previous
     for (const control of await controls.all()) {
       const rect = await control.boundingBox()
-      if (previous) assert.equal(rect.x - previous.x - previous.width, 12)
+      if (previous) assert.equal(rect.x - previous.x - previous.width, gap)
       previous = rect
     }
-    if (width < 800) {
+    const header = await page.locator('.docs-header').boundingBox()
+    if (width > 384 && width < 800) {
       const menu = await page.locator('.sl-menu-button').boundingBox()
-      assert.equal(menu.x - previous.x - previous.width, 12)
+      assert.equal(menu.x - previous.x - previous.width, gap)
     } else {
-      assert((await trigger.boundingBox()).x - story.x - story.width >= 12)
+      assert.equal(previous.x + previous.width, header.x + header.width)
     }
     const navLabel = page
       .locator('.docs-header .sections a > span')
@@ -71,16 +76,59 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
     assert.equal(await trigger.innerText(), '')
     assert.equal(await trigger.locator('svg').count(), 1)
   }
+  const headerPositions = () =>
+    page
+      .locator('.sections, .storybook-link, .tools')
+      .evaluateAll(elements => elements.map(el => el.getBoundingClientRect().x))
+  const homePositions = await headerPositions()
+  for (const section of ['Get started', 'Home']) {
+    const swapped = page.evaluate(
+      () =>
+        new Promise(resolve => {
+          document.addEventListener(
+            'astro:after-swap',
+            () =>
+              resolve({
+                pickers: document.querySelectorAll('.picker-control > button')
+                  .length,
+                visibleFallbacks: Array.from(
+                  document.querySelectorAll('.picker-fallback'),
+                ).filter(el => getComputedStyle(el).display !== 'none').length,
+                preview: !!document.querySelector(
+                  'inventory-preview [data-tsr-grid]',
+                ),
+              }),
+            { once: true },
+          )
+        }),
+    )
+    await page
+      .locator('.sections')
+      .getByRole('link', { name: section, exact: true })
+      .click()
+    assert.deepEqual(await swapped, {
+      pickers: 3,
+      visibleFallbacks: 0,
+      preview: section === 'Home',
+    })
+    await page.waitForFunction(
+      name =>
+        document.querySelector('.sections [aria-current]')?.textContent ===
+        name,
+      section,
+    )
+    await page.locator('.docs-header [data-kind=language] button').waitFor()
+    assert.deepEqual(await headerPositions(), homePositions)
+  }
   const picker = kind => page.locator(`.docs-header [data-kind="${kind}"]`)
-  const theme = picker('theme').getByRole('button')
+  const theme = picker('theme').getByRole('combobox')
   const language = picker('language').getByRole('combobox')
-  const current = kind => picker(kind).locator('option:checked').innerText()
   const tooltip = page.locator('[data-tooltip-popup]')
   const tips = [
     [trigger, 'Поиск (Ctrl + K)'],
     [github, 'GitHub'],
-    [theme, 'Тема: Авто'],
-    [language, 'Язык: Русский'],
+    [theme, 'Тема'],
+    [language, 'Язык'],
   ]
   for (const [button, text] of tips) {
     await button.hover()
@@ -96,12 +144,22 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
     await tooltip.filter({ hasText: text }).waitFor()
   }
   await theme.click()
+  await page.getByRole('option', { name: 'Светлая', exact: true }).click()
   await page.mouse.move(0, 300)
   await theme.hover()
-  const nextTheme = 'Тема: ' + (await current('theme'))
-  assert.notEqual(nextTheme, tips[2][1])
-  await tooltip.filter({ hasText: nextTheme }).waitFor()
+  await tooltip.filter({ hasText: /^Тема$/ }).waitFor()
   const version = page.locator('.docs-version button[role="combobox"]')
+  for (const control of [theme, language, version]) {
+    const typography = () =>
+      control.evaluate(el => [
+        getComputedStyle(el).fontSize,
+        getComputedStyle(el).fontWeight,
+      ])
+    assert.deepEqual(await typography(), ['13px', '400'])
+    await control.click()
+    assert.deepEqual(await typography(), ['13px', '400'])
+    await page.keyboard.press('Escape')
+  }
   await version.click()
   assert.match(
     await page.getByRole('option', { selected: true }).innerText(),
@@ -113,6 +171,9 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
   const input = dialog.getByRole('textbox')
   const result = dialog.locator('a.pagefind-ui__result-link').first()
   await input.fill('колонки')
+  const modal = await dialog.boundingBox()
+  const contentWidth = await page.locator('body').evaluate(el => el.clientWidth)
+  assert(Math.abs(modal.x + modal.width / 2 - contentWidth / 2) <= 1)
   await result.waitFor()
   const href = await result.evaluate(link => link.href)
   await result.click()
@@ -126,8 +187,8 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
   await page.goto(server.resolvedUrls.local[0])
   for (const [button, text] of [
     [trigger, 'Search (Ctrl + K)'],
-    [theme, 'Theme: Light'],
-    [language, 'Language: English'],
+    [theme, 'Theme'],
+    [language, 'Language'],
   ]) {
     await button.hover()
     await tooltip.filter({ hasText: text }).waitFor()
@@ -139,7 +200,7 @@ test('DC16: Pagefind opens once, follows a result and accepts another search aft
       value: { platform: 'macOS' },
     }),
   )
-  await mac.goto(new URL('ru/', server.resolvedUrls.local[0]).href)
+  await mac.goto(server.resolvedUrls.local[0])
   await mac.getByRole('button', { name: 'Поиск', exact: true }).hover()
   const macTip = mac.locator('[data-tooltip-popup]')
   await macTip.waitFor()

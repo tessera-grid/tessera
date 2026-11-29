@@ -38,7 +38,14 @@ export function SidebarCards({ sidebar }: { sidebar: SidebarEntry[] }) {
               render={
                 <a
                   href={entry.href}
-                  aria-current={entry.isCurrent ? 'page' : undefined}
+                  className={entry.attrs?.class as string | undefined}
+                  aria-current={
+                    entry.isCurrent
+                      ? entry.href.startsWith('#')
+                        ? 'location'
+                        : 'page'
+                      : undefined
+                  }
                 />
               }
               data-sidebar-item=""
@@ -70,10 +77,11 @@ export function SidebarCards({ sidebar }: { sidebar: SidebarEntry[] }) {
         entry.type === 'group' ? (
           <PopupGroup
             key={entry.label}
-            render={<section data-sidebar-card="" />}
+            render={<section />}
             label={entry.label}
+            labelRender={<h2 />}
           >
-            {list(entry.entries)}
+            <div data-sidebar-card="">{list(entry.entries)}</div>
           </PopupGroup>
         ) : (
           <section key={entry.href} data-sidebar-card="">

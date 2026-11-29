@@ -2,23 +2,11 @@ import { access } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { preview } from 'vite'
 
-export function localDocsServer(base) {
+export function localDocsServer() {
   let previewing = false
   return {
     name: 'local-docs-server',
     hooks: {
-      'astro:server:setup'({ server }) {
-        // Astro installs its base-path 404 handler at the front during startup.
-        server.httpServer.once('listening', () => {
-          server.middlewares.stack.unshift({
-            route: '',
-            handle(req, res, next) {
-              if (req.url !== '/' && !req.url?.startsWith('/?')) return next()
-              res.writeHead(302, { Location: base + req.url.slice(1) }).end()
-            },
-          })
-        })
-      },
       'astro:config:setup'({ command }) {
         previewing = command === 'preview'
       },

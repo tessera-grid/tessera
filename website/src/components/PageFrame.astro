@@ -1,0 +1,30 @@
+---
+import PageFrame from '@astrojs/starlight/components/PageFrame.astro'
+import Footer from './Footer.astro'
+---
+
+<PageFrame>
+  <slot name="header" slot="header" />
+  <slot name="sidebar" slot="sidebar" />
+  <slot />
+</PageFrame>
+<Footer />
+
+<style is:global>
+  @media (min-width: 50rem) {
+    .page:has(> .sidebar) {
+      position: relative;
+    }
+    .page > .sidebar {
+      position: absolute;
+      inset-block: var(--sl-nav-height) 0;
+      inset-inline-start: 0;
+      width: var(--sl-sidebar-width);
+    }
+    .page > .sidebar .sidebar-pane {
+      position: sticky;
+      inset-block-end: auto;
+      height: calc(100dvh - var(--sl-nav-height));
+    }
+  }
+</style>

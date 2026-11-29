@@ -3,11 +3,11 @@ import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { HeaderAction } from './HeaderAction'
 
-interface Props { href?: string; label: string }
-const { href, label } = Astro.props
+interface Props { href?: string; label: string; newTab?: boolean }
+const { href, label, newTab } = Astro.props
 const icon = await Astro.slots.render('default')
 ---
-<docs-header-action data-label={label} data-href={href} set:html={renderToString(createElement(HeaderAction, { href, label, icon }))} />
+<docs-header-action class={!href ? 'data-grid-theme' : undefined} data-label={label} data-href={href} data-new-tab={newTab ? '' : undefined} set:html={renderToString(createElement(HeaderAction, { href, label, icon, newTab }))} />
 <script>
   import { createElement } from 'react'
   import { hydrateRoot, type Root } from 'react-dom/client'
@@ -18,7 +18,7 @@ const icon = await Astro.slots.render('default')
     connectedCallback() {
       const icon = this.querySelector('[data-header-icon]')?.innerHTML
       if (!icon || this.root) return
-      this.root = hydrateRoot(this, createElement(HeaderAction, { label: this.dataset.label!, href: this.dataset.href, icon }))
+      this.root = hydrateRoot(this, createElement(HeaderAction, { label: this.dataset.label!, href: this.dataset.href, icon, newTab: this.hasAttribute('data-new-tab') }))
     }
     disconnectedCallback() {
       queueMicrotask(() => {
@@ -30,3 +30,14 @@ const icon = await Astro.slots.render('default')
   }
   customElements.define('docs-header-action', DocsHeaderAction)
 </script>
+<style>
+  docs-header-action {
+    display: inline-flex;
+    --tsr-comp-button-size: var(--docs-header-control-size);
+    --tsr-comp-button-radius-square: var(--docs-header-control-radius);
+  }
+  docs-header-action :global([data-header-icon]) {
+    display: inline-flex;
+    font-size: var(--tsr-comp-button-icon-size);
+  }
+</style>

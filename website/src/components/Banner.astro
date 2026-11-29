@@ -8,15 +8,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { TranslationNotice } from './TranslationNotice'
 import '../../../src/lib/ui/theme/theme.css'
 
-import { englishIdOf, RU_PREFIX, translationStatus } from '../lib/translation'
+import { englishIdOf, translationStatus } from '../lib/translation'
 
-const { entry, id, isFallback } = Astro.locals.starlightRoute
+const { entry, id, isFallback, lang } = Astro.locals.starlightRoute
 let englishHref: string | undefined
-if (!isFallback && id.startsWith(RU_PREFIX)) {
+if (!isFallback && lang === 'ru') {
   const english = await getEntry('docs', englishIdOf(id))
   if (english && translationStatus(english.data.revision, entry.data.revision) === 'outdated') {
-    const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-    englishHref = base + Astro.url.pathname.slice((base + RU_PREFIX).length)
+    englishHref = '/en' + Astro.url.pathname
   }
 }
 ---

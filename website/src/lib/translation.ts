@@ -1,8 +1,5 @@
 // Состояние перевода пары страниц (ADR 0113 §2, DC3) по `revision` во frontmatter.
 
-/** Префикс русской локали в id страниц. */
-export const RU_PREFIX = 'ru/'
-
 /**
  * `current` — перевод свеж, `outdated` — английскую правили по существу после перевода,
  * `ahead` — правили только перевод: проверка падает.
@@ -20,4 +17,5 @@ export const translationStatus = (
       : 'ahead'
 
 /** Id английской пары русской страницы. */
-export const englishIdOf = (ruId: string) => ruId.slice(RU_PREFIX.length)
+export const englishIdOf = (ruId: string) =>
+  ruId && ruId !== 'index' ? 'en/' + ruId : 'en'

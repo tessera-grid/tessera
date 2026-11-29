@@ -1,0 +1,87 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+import HeaderAction from './HeaderAction.astro'
+import textLinks from '../../../src/lib/ui/TextLink/TextLink.module.css'
+import lightLockup from '../../../brand/lockup/lockup-tagline-color-light-bg.svg?url'
+import darkLockup from '../../../brand/lockup/lockup-tagline-color-dark-bg.svg?url'
+
+const { lang, siteTitleHref } = Astro.locals.starlightRoute
+const ru = lang === 'ru'
+const root = siteTitleHref.replace(/\/?$/, '/')
+const repo = 'https://github.com/tessera-grid/tessera'
+const githubLabel = ru ? 'Профиль MasterVitte на GitHub' : 'MasterVitte on GitHub'
+const emailLabel = ru ? 'Написать на mentorvitte@gmail.com' : 'Email mentorvitte@gmail.com'
+---
+
+<footer class="project-footer">
+  <a class="footer-lockup" href={siteTitleHref} target="_blank" rel="noopener" aria-label={ru ? 'Tessera — на главную' : 'Tessera home'}>
+    <img class="dark:sl-hidden" src={lightLockup} width="530" height="96" alt="" />
+    <img class="light:sl-hidden" src={darkLockup} width="530" height="96" alt="" />
+  </a>
+  <nav class:list={['links', 'docs-text-links', 'data-grid-theme', textLinks.prose, textLinks.muted]} aria-label={ru ? 'О проекте Tessera' : 'About Tessera'}>
+    <a href={repo + '/issues'} target="_blank" rel="noopener">{ru ? 'Сообщить об ошибке' : 'Report an issue'}</a>
+    <a href={repo + '/blob/HEAD/LICENSE'} target="_blank" rel="noopener">{ru ? 'Лицензия MIT' : 'MIT License'}</a>
+    <a href={root + 'privacy/'} target="_blank" rel="noopener">{ru ? 'Конфиденциальность' : 'Privacy'}</a>
+  </nav>
+  <span class="copyright">© 2026 MasterVitte</span>
+  <div class="contacts data-grid-theme">
+    <HeaderAction href="https://github.com/MasterVitte" label={githubLabel} newTab><Icon name="github" /></HeaderAction>
+    <HeaderAction href="mailto:mentorvitte@gmail.com" label={emailLabel} newTab><Icon name="email" /></HeaderAction>
+  </div>
+</footer>
+
+<style>
+  .links, .contacts {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .project-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'logo links' 'divider divider' 'credit contacts';
+    align-items: center;
+    gap: 0.75rem 2rem;
+    background-color: color-mix(in srgb, var(--docs-blue) 6%, var(--docs-canvas));
+    padding: 1.25rem var(--sl-nav-pad-x);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .project-footer::before {
+    content: '';
+    grid-area: divider;
+    border-block-start: 1px solid var(--sl-color-hairline);
+  }
+  .links {
+    grid-area: links;
+    justify-content: flex-end;
+  }
+  .copyright {
+    grid-area: credit;
+  }
+  .contacts {
+    grid-area: contacts;
+    justify-self: end;
+    gap: 0.25rem;
+  }
+  .footer-lockup {
+    grid-area: logo;
+    display: inline-flex;
+    width: 28rem;
+    max-width: 100%;
+  }
+  .footer-lockup img {
+    width: 100%;
+    height: auto;
+  }
+  .links a {
+    padding-block: 0.25rem;
+  }
+  @media (max-width: 48rem) {
+    .project-footer {
+      grid-template-areas: 'logo logo' 'links links' 'divider divider' 'credit contacts';
+      column-gap: 0.5rem;
+    }
+  }
+</style>

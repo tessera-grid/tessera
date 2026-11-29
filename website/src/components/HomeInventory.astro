@@ -1,4 +1,11 @@
-<inventory-preview></inventory-preview>
+---
+import { renderToString } from 'react-dom/server'
+import { prepareInventory } from './InventoryTable'
+
+interface Props { locale: 'en' | 'ru' }
+const { locale } = Astro.props
+---
+<inventory-preview data-locale={locale} set:html={renderToString(await prepareInventory(locale))} />
 
 <style>
   inventory-preview { display: block; min-height: 448px; }

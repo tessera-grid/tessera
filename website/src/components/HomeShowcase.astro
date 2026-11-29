@@ -1,13 +1,6 @@
 <div class="home-showcase not-content"><div class="panels"><slot /></div></div>
 
 <style is:global>
-  :root:has(.home-showcase) {
-    --sl-color-bg-nav: var(--docs-canvas);
-    --sl-color-bg-sidebar: var(--docs-canvas);
-  }
-  :root:has(.home-showcase) :is(.header, .sidebar-pane) {
-    border-color: transparent;
-  }
   main:has(.home-showcase) > .content-panel:has(#_top) {
     position: absolute;
     width: 1px;
@@ -61,7 +54,6 @@
   }
   .home-showcase .hero h2 { font-size: clamp(2rem, 1.3rem + 2.5cqi, 3.75rem); }
   .home-showcase .hero > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
-  .home-showcase section a { color: inherit; text-underline-offset: .2em; }
   .home-showcase .hero > div:first-child p a {
     display: inline-block; padding: .55em 1em; border-radius: .5rem;
     background: var(--docs-ink); color: var(--docs-canvas); text-decoration: none; font-weight: 650;
@@ -94,6 +86,6 @@
     .home-showcase .virtual { grid-column: 3; margin-inline: .5rem 0; }
   }
   @container (min-width: 52rem) {
-    .home-showcase .hero { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 2rem; }
+    .home-showcase .hero { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 2rem; }
   }
 </style>

@@ -3,38 +3,31 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
 import { getEntry, render } from 'astro:content'
 
 interface Props { locale: 'en' | 'ru' }
-const entry = await getEntry('docs', Astro.props.locale === 'ru' ? 'ru' : 'index')
+const entry = await getEntry('docs', Astro.props.locale === 'ru' ? 'index' : 'en')
 if (!entry) throw new Error('Missing Home documentation entry')
 const { Content, headings } = await render(entry)
 ---
 <StarlightPage frontmatter={entry.data} headings={headings}><Content /></StarlightPage>
 
 <script>
-  import { createElement } from 'react'
   import { createRoot, type Root } from 'react-dom/client'
-  import { InventoryTable } from './InventoryTable'
 
   class InventoryPreview extends HTMLElement {
     private root?: Root
-    private theme = new MutationObserver(() => this.syncTheme())
-
-    private syncTheme() {
-      this.classList.toggle('dark', document.documentElement.dataset.theme === 'dark')
-    }
 
     async connectedCallback() {
-      this.syncTheme()
-      this.theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-      const root = this.root = createRoot(this)
-      const locale = document.documentElement.lang === 'ru' ? 'ru' : 'en'
-      const localization = locale === 'ru'
-        ? (await import('../../../src/lib/stories/__mocks__/localization.ru')).RU_LABELS
-        : undefined
-      if (this.root === root) root.render(createElement(InventoryTable, { locale, localization }))
+      // Give the static page a paint before mounting the interactive grid.
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      if (!this.isConnected || this.root) return
+      const locale = this.dataset.locale === 'ru' ? 'ru' : 'en'
+      const { prepareInventory } = await import('./InventoryTable')
+      const inventory = await prepareInventory(locale)
+      if (!this.isConnected || this.root) return
+      this.root = createRoot(this)
+      this.root.render(inventory)
     }
 
     disconnectedCallback() {
-      this.theme.disconnect()
       this.root?.unmount()
       this.root = undefined
     }

@@ -4,6 +4,9 @@ name: Docs
 
 on:
   workflow_call:
+    secrets:
+      DOCS_PAGES_DEPLOY_KEY:
+        required: true
   workflow_dispatch:
 
 concurrency:
@@ -29,20 +32,24 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix website
       - run: npm run docs:build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
+          name: documentation
           path: website/dist
+          if-no-files-found: error
 
   deploy:
     name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation
+          path: website/dist
+      - uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4
+        with:
+          deploy_key: ${{ secrets.DOCS_PAGES_DEPLOY_KEY }}
+          external_repository: tessera-grid/tessera-grid.github.io
+          publish_branch: gh-pages
+          publish_dir: website/dist

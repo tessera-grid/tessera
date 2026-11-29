@@ -1,7 +1,8 @@
-// Сайт документации (ADR 0113): Starlight, английский в корне, русский в /ru/,
-// тематические Guides в sidebar.mjs, справочник API из деклараций, Storybook в /tessera/storybook/.
+// Сайт организации: русский в корне, английский в /en/, Storybook в /storybook/.
 
 import starlight from '@astrojs/starlight'
+import sitemap from '@astrojs/sitemap'
+import { satteri } from '@astrojs/markdown-satteri'
 import { defineConfig } from 'astro/config'
 import starlightTypeDoc from 'starlight-typedoc'
 
@@ -9,14 +10,16 @@ import { API_LABEL, sidebar } from './sidebar.mjs'
 import typedoc from './typedoc.config.mjs'
 import { ordersAssets } from './scripts/orders-assets.mjs'
 import { localDocsServer } from './scripts/local-docs-server.mjs'
+import { relativeApiLinks } from './scripts/relative-api-links.mjs'
 
 export const SITE = 'https://tessera-grid.github.io'
-export const BASE = '/tessera/'
+export const BASE = '/'
 
 export default defineConfig({
   site: SITE,
   base: BASE,
   trailingSlash: 'ignore',
+  markdown: { processor: satteri({ hastPlugins: [relativeApiLinks] }) },
   vite: {
     server: {
       strictPort: true,
@@ -25,7 +28,8 @@ export default defineConfig({
     preview: { strictPort: true },
   },
   integrations: [
-    localDocsServer(BASE),
+    sitemap({ i18n: { defaultLocale: 'ru', locales: { ru: 'ru', en: 'en' } } }),
+    localDocsServer(),
     ordersAssets(),
     starlight({
       title: 'Tessera',
@@ -36,10 +40,10 @@ export default defineConfig({
         replacesTitle: true,
       },
       favicon: '/favicon.svg',
-      defaultLocale: 'root',
+      defaultLocale: 'en',
       locales: {
-        root: { label: 'English', lang: 'en' },
-        ru: { label: 'Русский', lang: 'ru' },
+        root: { label: 'Русский', lang: 'ru' },
+        en: { label: 'English', lang: 'en' },
       },
       social: [
         {
@@ -51,6 +55,8 @@ export default defineConfig({
       customCss: ['./src/styles/custom.css'],
       routeMiddleware: './src/docs-navigation.ts',
       components: {
+        MarkdownContent: './src/components/MarkdownContent.astro',
+        PageFrame: './src/components/PageFrame.astro',
         Head: './src/components/Head.astro',
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
