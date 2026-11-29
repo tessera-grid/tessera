@@ -18,12 +18,13 @@ const pin = records[150]!
 type Args = StoryProps & { answer: 'ready' | 'removed' | 'failOnce' }
 const serverPlugins = (answer: Args['answer']) => {
   let first = true
-  return [
+  const plugins = [
     rowPinningModel({
       initialRowPinning: { top: [pin.id], bottom: [] },
       visibility: 'keep',
-      getPinnedRows: async ({ ids }) => {
+      getPinnedRows: async ({ ids, signal }) => {
         await new Promise(resolve => setTimeout(resolve, 80))
+        signal.throwIfAborted()
         if (first && answer === 'failOnce') {
           first = false
           throw new Error('Connection interrupted')
@@ -37,18 +38,25 @@ const serverPlugins = (answer: Args['answer']) => {
       },
     }),
   ]
+  return {
+    plugins,
+    reset: () => {
+      first = true
+    },
+  }
 }
 function ServerGrid({
   answer,
   steps,
   ...args
 }: Args & { steps?: readonly DemoStoryStep[] }) {
-  const plugins = useMemo(() => serverPlugins(answer), [answer])
+  const { plugins, reset } = useMemo(() => serverPlugins(answer), [answer])
   if (steps)
     return (
       <DemoStory
         title={steps[1]!.title}
         steps={steps}
+        reset={reset}
         args={{ ...normalizeArgs(args), extraPlugins: plugins }}
       />
     )
