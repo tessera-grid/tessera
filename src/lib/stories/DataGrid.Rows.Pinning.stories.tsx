@@ -537,6 +537,7 @@ export const PinningReorder: StoryObj<StoryProps> = {
           ...fixture({
             initialRowPinning: { top: [firstId, 'item-id-1'], bottom: [] },
           }),
+          height: '480',
           enableRowDragging: true,
         },
         args,
