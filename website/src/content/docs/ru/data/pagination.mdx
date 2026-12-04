@@ -1,11 +1,29 @@
 ---
 title: Пагинация
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../../components/StoryLink.astro'
 
 Пагинация подходит, когда пользователю нужно переходить между страницами результата. При бесконечной прокрутке следующая порция загружается по мере продвижения вниз. На сервере применяйте фильтры и сортировку ко всему результату до выбора страницы. [Клиентская и серверная обработка](../../features/data/).
+
+## Подключение плагинов
+
+### `pagination`
+
+Подключите плагин для постраничной навигации. При серверной пагинации применяйте фильтры и сортировку до выбора страницы.
+
+[Параметры pagination](../../api/plugins/variables/pagination/)
+
+<span id="paginationmodel"></span>
+
+Для собственных контролов подключите [`paginationModel`](../../api/plugins/variables/paginationmodel/).
+
+### `infiniteScroll`
+
+Передайте `onLoadMore`, чтобы приложение могло запросить следующую порцию строк.
+
+[Параметры infiniteScroll](../../api/plugins/variables/infinitescroll/)
 
 ## Живые примеры в Storybook
 

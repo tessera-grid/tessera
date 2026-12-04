@@ -1,11 +1,77 @@
 ---
 title: Строки
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../../components/StoryLink.astro'
 
 Строка представляет запись, доступную через `row.original`. Задайте [постоянный идентификатор](../../core/data/), чтобы выбор и другие действия могли ссылаться на запись после обновления.
+
+## Подключение плагинов
+
+### `rowGrouping`
+
+Задайте начальную группировку через `initialGrouping` со списком идентификаторов колонок.
+
+[Параметры rowGrouping](../../api/plugins/variables/rowgrouping/)
+
+<span id="rowgroupingmodel"></span>
+
+Для собственных контролов подключите [`rowGroupingModel`](../../api/plugins/variables/rowgroupingmodel/).
+
+### `rowSelection`
+
+Задайте стабильный `getRowId`, чтобы выбор относился к тем же записям при обновлении данных.
+
+[Параметры rowSelection](../../api/plugins/variables/rowselection/)
+
+<span id="rowselectionmodel"></span>
+
+Для собственных контролов подключите [`rowSelectionModel`](../../api/plugins/variables/rowselectionmodel/).
+
+### `rowPinning`
+
+Используйте стабильные идентификаторы строк, чтобы закрепление сохраняло связь с нужной записью.
+
+[Параметры rowPinning](../../api/plugins/variables/rowpinning/)
+
+<span id="rowpinningmodel"></span>
+
+Для собственных контролов подключите [`rowPinningModel`](../../api/plugins/variables/rowpinningmodel/).
+
+### `rowExpanding`
+
+Подключите раскрытие к таблице с дочерними строками, чтобы управлять видимостью веток.
+
+[Параметры rowExpanding](../../api/plugins/variables/rowexpanding/)
+
+<span id="rowexpandingmodel"></span>
+
+Для собственных контролов подключите [`rowExpandingModel`](../../api/plugins/variables/rowexpandingmodel/).
+
+### `treeLines`
+
+Используйте в дереве с раскрывающимися строками, чтобы читатель мог проследить ветку до родителя.
+
+[Параметры treeLines](../../api/plugins/variables/treelines/)
+
+### `rowDragging`
+
+Подключите перенос и обработайте изменение порядка в источнике данных приложения.
+
+[Параметры rowDragging](../../api/plugins/variables/rowdragging/)
+
+### `rowActions`
+
+Добавьте сервисную колонку для действий строки. Для компактного представления подключите также `rowActionMenu`.
+
+[Параметры rowActions](../../api/plugins/variables/rowactions/)
+
+### `rowActionMenu`
+
+Используйте `mode: 'always'`, чтобы всегда собирать действия строки в меню, или настройте порог сворачивания.
+
+[Параметры rowActionMenu](../../api/plugins/variables/rowactionmenu/)
 
 ## Живые примеры в Storybook
 

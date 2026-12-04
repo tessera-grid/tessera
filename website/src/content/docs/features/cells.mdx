@@ -1,11 +1,59 @@
 ---
 title: Cells
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
 
 A cell displays one column’s value for a row. The accessor supplies that value and the column definition controls its presentation. [Define values and formats](../columns/) before adding editing, selection or keyboard navigation.
+
+## Using the plugins
+
+### `cellEditing`
+
+Pass `onCellEdit` to save a new value. Use `canEditCell` to restrict which cells can be edited.
+
+[Options cellEditing](../../api/plugins/variables/cellediting/)
+
+### `cellSelection`
+
+Enable range selection and add `cellEditing` when users also need to write values into cells.
+
+[Options cellSelection](../../api/plugins/variables/cellselection/)
+
+<span id="cellselectionmodel"></span>
+
+For custom controls, use [`cellSelectionModel`](../../api/plugins/variables/cellselectionmodel/).
+
+### `editHistory`
+
+Pair history with editing so users can go back to earlier values.
+
+[Options editHistory](../../api/plugins/variables/edithistory/)
+
+### `contextMenu`
+
+Enable the context menu to expose actions for the current grid target.
+
+[Options contextMenu](../../api/plugins/variables/contextmenu/)
+
+### `cellErrors`
+
+Connect error indicators to validation results so users can identify the cell to correct.
+
+[Options cellErrors](../../api/plugins/variables/cellerrors/)
+
+### `valueChangeFlash`
+
+Add the plugin to a grid with changing data to make updated values visible at a glance.
+
+[Options valueChangeFlash](../../api/plugins/variables/valuechangeflash/)
+
+### `unsavedChanges`
+
+Add to a grid with drafts and a toolbar so users can review, apply or discard pending changes.
+
+[Options unsavedChanges](../../api/plugins/variables/unsavedchanges/)
 
 ## Live examples in Storybook
 

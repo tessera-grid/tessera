@@ -1,6 +1,6 @@
 ---
 title: Client-side and server-side data
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
@@ -8,6 +8,24 @@ import StoryLink from '../../../components/StoryLink.astro'
 When the entire dataset fits in the browser, pass it as `data` and apply sorting and filtering locally. If the browser holds only one page, a local sort can order only those loaded records. To sort across the dataset, let the server apply the sort and filter before it returns the requested range.
 
 [Show request progress and errors](../../data/loading/) · [Choose how to page through results](../../data/pagination/)
+
+## Using the plugins
+
+### `dataExport`
+
+Add export with its built-in UI.
+
+[Options dataExport](../../api/plugins/variables/dataexport/)
+
+<span id="dataexportmodel"></span>
+
+For custom controls, use [`dataExportModel`](../../api/plugins/variables/dataexportmodel/).
+
+### `serverRowModel`
+
+Implement `getRows` for the requested range. Set `blockSize` to control how many rows each request loads.
+
+[Options serverRowModel](../../api/plugins/variables/serverrowmodel/)
 
 ## Live examples in Storybook
 

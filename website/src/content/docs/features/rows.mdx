@@ -1,11 +1,77 @@
 ---
 title: Rows
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
 
 A row represents a record and exposes it through `row.original`. Give each record a [stable identifier](../../core/data/) so selection and other row actions can refer to it across updates.
+
+## Using the plugins
+
+### `rowGrouping`
+
+Set `initialGrouping` to the column IDs to group by when the grid opens.
+
+[Options rowGrouping](../../api/plugins/variables/rowgrouping/)
+
+<span id="rowgroupingmodel"></span>
+
+For custom controls, use [`rowGroupingModel`](../../api/plugins/variables/rowgroupingmodel/).
+
+### `rowSelection`
+
+Provide a stable `getRowId` so selection refers to the same records after a data refresh.
+
+[Options rowSelection](../../api/plugins/variables/rowselection/)
+
+<span id="rowselectionmodel"></span>
+
+For custom controls, use [`rowSelectionModel`](../../api/plugins/variables/rowselectionmodel/).
+
+### `rowPinning`
+
+Use stable row IDs so pinned positions stay associated with the intended records.
+
+[Options rowPinning](../../api/plugins/variables/rowpinning/)
+
+<span id="rowpinningmodel"></span>
+
+For custom controls, use [`rowPinningModel`](../../api/plugins/variables/rowpinningmodel/).
+
+### `rowExpanding`
+
+Enable expansion on a grid with child rows so readers can open or close branches.
+
+[Options rowExpanding](../../api/plugins/variables/rowexpanding/)
+
+<span id="rowexpandingmodel"></span>
+
+For custom controls, use [`rowExpandingModel`](../../api/plugins/variables/rowexpandingmodel/).
+
+### `treeLines`
+
+Use with expandable rows to help readers trace each branch back to its parent.
+
+[Options treeLines](../../api/plugins/variables/treelines/)
+
+### `rowDragging`
+
+Enable dragging and handle the new row order in the application's data source.
+
+[Options rowDragging](../../api/plugins/variables/rowdragging/)
+
+### `rowActions`
+
+Add the service column for row actions. Pair it with `rowActionMenu` for a compact layout.
+
+[Options rowActions](../../api/plugins/variables/rowactions/)
+
+### `rowActionMenu`
+
+Set `mode: 'always'` to always group row actions in a menu, or configure the collapse threshold.
+
+[Options rowActionMenu](../../api/plugins/variables/rowactionmenu/)
 
 ## Live examples in Storybook
 

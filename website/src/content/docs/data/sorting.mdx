@@ -1,6 +1,6 @@
 ---
 title: Sorting
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
@@ -8,6 +8,18 @@ import StoryLink from '../../../components/StoryLink.astro'
 Sorting orders rows by a column’s underlying value. In the [order list](../../features/columns/), the total is a number, so the sort compares dollar amounts even though the cell displays a currency symbol.
 
 Add `columnSorting()` and allow sorting on Total with `enableSorting: true`. To start with the largest order, pass `initialSorting: [{ id: 'total', desc: true }]` to the plugin. The header lets the reader change the order.
+
+## Using the plugins
+
+### `columnSorting`
+
+Allow sorting on the relevant columns with `enableSorting`. Set `initialSorting` to start with a particular order.
+
+[Options columnSorting](../../api/plugins/variables/columnsorting/)
+
+<span id="columnsortingmodel"></span>
+
+For custom controls, use [`columnSortingModel`](../../api/plugins/variables/columnsortingmodel/).
 
 ## Live examples in Storybook
 

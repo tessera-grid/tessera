@@ -1,6 +1,6 @@
 ---
 title: Фильтрация
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../../components/StoryLink.astro'
@@ -8,6 +8,28 @@ import StoryLink from '../../../../components/StoryLink.astro'
 Подключите `columnFiltering()`, чтобы пользователь мог отбирать строки из заголовков колонок. Для текста доступны текстовые условия, для чисел — сравнения. Чтобы отключить фильтр у одной колонки, задайте `enableColumnFilter: false`.
 
 В [реестре заказов](../../features/columns/) отберите клиента `North Pier` и задайте для суммы условие «больше 100». Обоим условиям соответствует заказ `SO-1044`.
+
+## Подключение плагинов
+
+### `columnFiltering`
+
+Тип данных колонки определяет доступные условия. Исключите колонку из фильтрации через `enableColumnFilter: false`.
+
+[Параметры columnFiltering](../../api/plugins/variables/columnfiltering/)
+
+<span id="columnfilteringmodel"></span>
+
+Для собственных контролов подключите [`columnFilteringModel`](../../api/plugins/variables/columnfilteringmodel/).
+
+### `quickSearch`
+
+Добавьте поле поиска в тулбар. Используйте его, когда один запрос должен находить значения в разных колонках.
+
+[Параметры quickSearch](../../api/plugins/variables/quicksearch/)
+
+<span id="quicksearchmodel"></span>
+
+Для собственных контролов подключите [`quickSearchModel`](../../api/plugins/variables/quicksearchmodel/).
 
 ## Живые примеры в Storybook
 

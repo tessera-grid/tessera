@@ -1,6 +1,6 @@
 ---
 title: Table and row sizing
-revision: 1
+revision: 2
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
@@ -11,6 +11,20 @@ Choose a viewport height for the grid and a row height for the density you need.
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Reserve a fixed-height scroll area | Pass `height` to `DataGrid`. Use `maxHeight` for an upper bound.                                                             |
 | Change row density                 | Set `rowHeight` in `useCreateTable`. Set an individual column's width with `size`, or the default with `defaultColumn.size`. |
+
+## Using the plugins
+
+### `textWrap`
+
+Use wrapping for long values and account for multiline content when choosing row height.
+
+[Options textWrap](../../api/plugins/variables/textwrap/)
+
+### `columnSizing`
+
+Set an initial `size` in the column definition and enable user resizing.
+
+[Options columnSizing](../../api/plugins/variables/columnsizing/)
 
 ## Live examples in Storybook
 

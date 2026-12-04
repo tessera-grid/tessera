@@ -1,6 +1,6 @@
 ---
 title: Panels, footer and totals
-revision: 1
+revision: 2
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
@@ -11,6 +11,26 @@ The toolbar holds actions above the grid. The status bar gives feedback below it
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Show actions and status        | The toolbar and status bar appear when they have content. Use `enableToolbar` and `enableStatusBar` to control their visibility.                                                                                                                 |
 | Add a footer below the columns | Set `enableFooter`. The footer stays pinned to the bottom of the scroll area by default. Set `footerPosition: 'inline'` to place it after the last row. For calculated totals, add `columnTotals()` and give the column an aggregation function. |
+
+## Using the plugins
+
+### `columnTotals`
+
+Define the column aggregation function or supply known totals with `totals`.
+
+[Options columnTotals](../../api/plugins/variables/columntotals/)
+
+### `columnAggregation`
+
+Set the starting functions in `initialColumnAggregations`. Supply custom calculations through `functions`.
+
+[Options columnAggregation](../../api/plugins/variables/columnaggregation/)
+
+### `backToTop`
+
+Add to a long list to provide a shortcut back to its first rows.
+
+[Options backToTop](../../api/plugins/variables/backtotop/)
 
 ## Live examples in Storybook
 

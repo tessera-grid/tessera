@@ -1,6 +1,6 @@
 ---
 title: Column visibility, order and pinning
-revision: 1
+revision: 2
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
@@ -8,6 +8,26 @@ import StoryLink from '../../../components/StoryLink.astro'
 Use `columnVisibility()` to let readers hide and restore columns in View settings. Protect an identifying column such as an order number with `enableHiding: false`.
 
 Enable `columnDragging()` and set `enableDragging: true` on columns that can move. Use `columnPinning()` with `enablePinning: true` to keep an identifier visible during horizontal scrolling. Setting `pinSides: 'start'` limits the choice to the leading edge. [See the order column definitions](../../features/columns/).
+
+## Using the plugins
+
+### `columnPinning`
+
+Enable `enablePinning` on eligible columns. Set `pinSides: 'start'` to allow pinning only at the leading edge.
+
+[Options columnPinning](../../api/plugins/variables/columnpinning/)
+
+### `columnDragging`
+
+Set `enableDragging: true` on columns users can reorder.
+
+[Options columnDragging](../../api/plugins/variables/columndragging/)
+
+### `columnVisibility`
+
+Set `enableHiding: false` on columns that must remain visible.
+
+[Options columnVisibility](../../api/plugins/variables/columnvisibility/)
 
 ## Live examples in Storybook
 

@@ -1,6 +1,6 @@
 ---
 title: Filtering
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
@@ -8,6 +8,28 @@ import StoryLink from '../../../components/StoryLink.astro'
 Add `columnFiltering()` to let users narrow a dataset using its column headers. A text column offers text conditions and a numeric column offers comparisons. Set `enableColumnFilter: false` to exclude a column.
 
 In the [order list](../../features/columns/), filter Customer by `North Pier`, then set Total to greater than 100. Only order `SO-1044` matches both conditions.
+
+## Using the plugins
+
+### `columnFiltering`
+
+The column data type determines which conditions are available. Exclude a column with `enableColumnFilter: false`.
+
+[Options columnFiltering](../../api/plugins/variables/columnfiltering/)
+
+<span id="columnfilteringmodel"></span>
+
+For custom controls, use [`columnFilteringModel`](../../api/plugins/variables/columnfilteringmodel/).
+
+### `quickSearch`
+
+Add a search field to the toolbar when a single query should match values across columns.
+
+[Options quickSearch](../../api/plugins/variables/quicksearch/)
+
+<span id="quicksearchmodel"></span>
+
+For custom controls, use [`quickSearchModel`](../../api/plugins/variables/quicksearchmodel/).
 
 ## Live examples in Storybook
 

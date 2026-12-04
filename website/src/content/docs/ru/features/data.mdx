@@ -1,6 +1,6 @@
 ---
 title: Клиентская и серверная обработка
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../../components/StoryLink.astro'
@@ -8,6 +8,24 @@ import StoryLink from '../../../../components/StoryLink.astro'
 Когда весь набор помещается в браузере, передайте его в `data` и выполняйте сортировку и фильтрацию локально. Если загружена одна страница, локальная сортировка упорядочит только её записи. Для сортировки по всему набору сервер должен применить сортировку и фильтры до выдачи запрошенного диапазона.
 
 [Показать ход загрузки и ошибки](../../data/loading/) · [Выбрать способ перелистывания](../../data/pagination/)
+
+## Подключение плагинов
+
+### `dataExport`
+
+Подключите экспорт с готовым интерфейсом.
+
+[Параметры dataExport](../../api/plugins/variables/dataexport/)
+
+<span id="dataexportmodel"></span>
+
+Для собственных контролов подключите [`dataExportModel`](../../api/plugins/variables/dataexportmodel/).
+
+### `serverRowModel`
+
+Реализуйте `getRows` для запрошенного диапазона. Размер запрашиваемого блока задаёт `blockSize`.
+
+[Параметры serverRowModel](../../api/plugins/variables/serverrowmodel/)
 
 ## Живые примеры в Storybook
 

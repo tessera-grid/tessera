@@ -1,11 +1,29 @@
 ---
 title: Pagination
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../components/StoryLink.astro'
 
 Choose pagination when users need to move between numbered portions of a result set. Infinite scroll loads the next portion as the reader approaches the end. With server-side data, apply filters and sorting to the entire result before you select a page. [Client-side and server-side data](../../features/data/).
+
+## Using the plugins
+
+### `pagination`
+
+Add this plugin for page navigation. With server pagination, apply filters and sorting before selecting a page.
+
+[Options pagination](../../api/plugins/variables/pagination/)
+
+<span id="paginationmodel"></span>
+
+For custom controls, use [`paginationModel`](../../api/plugins/variables/paginationmodel/).
+
+### `infiniteScroll`
+
+Pass `onLoadMore` to request the next batch of rows from your application.
+
+[Options infiniteScroll](../../api/plugins/variables/infinitescroll/)
 
 ## Live examples in Storybook
 

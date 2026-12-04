@@ -1,6 +1,6 @@
 ---
 title: Loading, refresh and errors
-revision: 1
+revision: 2
 ---
 
 import { Code } from '@astrojs/starlight/components'
@@ -25,6 +25,14 @@ The inventory service returns a SKU, product name and available quantity. The co
 For the first request, pass `pending={true}` and omit `items`. When the response arrives, supply the array and clear `pending`. Keep that array during the next request so staff can still read the stock levels. If the refresh fails, supply the error and clear `pending`. The retry action calls `reload`. After a successful retry, pass the new stock levels and clear the error.
 
 If the server handles pagination or loads additional rows as the user scrolls, see the [data guide](../../features/data/).
+
+## Using the plugins
+
+### `failureLog`
+
+Add the log to a grid with asynchronous operations so users can review failures.
+
+[Options failureLog](../../api/plugins/variables/failurelog/)
 
 ## Live examples in Storybook
 

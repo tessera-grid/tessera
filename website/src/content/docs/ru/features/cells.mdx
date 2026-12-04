@@ -1,11 +1,59 @@
 ---
 title: Ячейки
-revision: 1
+revision: 3
 ---
 
 import StoryLink from '../../../../components/StoryLink.astro'
 
 Ячейка показывает значение одной колонки для конкретной строки. Аксессор извлекает значение, а определение колонки задаёт представление. Начните со [значений и форматов](../columns/), затем подключайте редактирование, выделение или клавиатурную навигацию.
+
+## Подключение плагинов
+
+### `cellEditing`
+
+Передайте `onCellEdit`, чтобы сохранить новое значение. Через `canEditCell` можно ограничить правку отдельными ячейками.
+
+[Параметры cellEditing](../../api/plugins/variables/cellediting/)
+
+### `cellSelection`
+
+Подключите выделение для работы с диапазонами. Добавьте `cellEditing`, если пользователь должен записывать значения в ячейки.
+
+[Параметры cellSelection](../../api/plugins/variables/cellselection/)
+
+<span id="cellselectionmodel"></span>
+
+Для собственных контролов подключите [`cellSelectionModel`](../../api/plugins/variables/cellselectionmodel/).
+
+### `editHistory`
+
+Подключите историю рядом с плагином редактирования, чтобы пользователь мог вернуться к предыдущим значениям.
+
+[Параметры editHistory](../../api/plugins/variables/edithistory/)
+
+### `contextMenu`
+
+Подключите меню для вызова действий над текущей областью таблицы.
+
+[Параметры contextMenu](../../api/plugins/variables/contextmenu/)
+
+### `cellErrors`
+
+Подключите индикацию ошибок к данным валидации, чтобы пользователь видел, какую ячейку исправить.
+
+[Параметры cellErrors](../../api/plugins/variables/cellerrors/)
+
+### `valueChangeFlash`
+
+Добавьте плагин в таблицу с обновляемыми данными, чтобы изменения значений были заметны при просмотре.
+
+[Параметры valueChangeFlash](../../api/plugins/variables/valuechangeflash/)
+
+### `unsavedChanges`
+
+Подключите к таблице с черновиками и тулбаром, чтобы пользователь мог применить или сбросить накопленные изменения.
+
+[Параметры unsavedChanges](../../api/plugins/variables/unsavedchanges/)
 
 ## Живые примеры в Storybook
 
