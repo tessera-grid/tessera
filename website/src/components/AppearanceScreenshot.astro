@@ -1,0 +1,21 @@
+---
+import light from '../assets/playground-en-light.webp?url'
+import dark from '../assets/playground-en-dark.webp?url'
+
+interface Props { locale: 'en' | 'ru' }
+const { locale } = Astro.props
+const alt = locale === 'ru'
+  ? 'Два диагональных среза показывают одну таблицу в трёх оформлениях: штатном Tessera, в стиле Material и с контурными кнопками.'
+  : 'Two diagonal dividers show the same grid in three styles: default Tessera, Material-style controls, and outlined buttons.'
+---
+<div class="screenshot">
+  {Object.entries({ light, dark }).map(([theme, src]) => (
+    <img class={theme} src={src}
+      width="1620" height="724" loading="lazy" decoding="async" alt={alt} />
+  ))}
+</div>
+<style>
+  img { display: block; width: 100%; height: auto; border-radius: .6rem; }
+  .dark, :global([data-theme='dark']) .light { display: none; }
+  :global([data-theme='dark']) .dark { display: block; }
+</style>

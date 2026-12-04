@@ -23,7 +23,7 @@ const hasCurrent = (entry: SidebarEntry): boolean =>
   entry.type === 'link' ? entry.isCurrent : entry.entries.some(hasCurrent)
 
 /**
- * Сайдбар — серые карточки (ADR 0113, DC18): у карточки заголовок сверху и список пунктов кита.
+ * В каждой группе сайдбара — заголовок и список пунктов кита (ADR 0113, DC18).
  * Вложенная группа сворачивается; `sl-sidebar-restore` — точка, по которой Starlight
  * восстанавливает раскрытие групп между страницами (по порядку `<details>`).
  */

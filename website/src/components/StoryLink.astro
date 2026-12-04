@@ -11,4 +11,4 @@ interface Props {
 const { id, label = 'Open in Storybook' } = Astro.props
 ---
 
-<a data-story-link class={styles.link} href={storyUrl(import.meta.env.BASE_URL, id, import.meta.env.DEV && Astro.url)}>{label} ↗</a>
+<a data-story-link class={styles.link} href={storyUrl(import.meta.env.BASE_URL, id, import.meta.env.DEV && Astro.url)} target={import.meta.env.DEV ? '_blank' : undefined} rel={import.meta.env.DEV ? 'noopener' : undefined}>{label} ↗</a>

@@ -5,7 +5,7 @@ import { prepareInventory } from './InventoryTable'
 interface Props { locale: 'en' | 'ru' }
 const { locale } = Astro.props
 ---
-<inventory-preview data-locale={locale} set:html={renderToString(await prepareInventory(locale))} />
+<inventory-preview data-locale={locale} set:html={renderToString(await prepareInventory(locale, 'initial'))} />
 
 <style>
   inventory-preview { display: block; min-height: 448px; }

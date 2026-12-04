@@ -1,16 +1,22 @@
 ---
 title: Tessera
-revision: 8
+revision: 53
 ---
 
 import HomeInventory from '../../components/HomeInventory.astro'
+import AppearanceScreenshot from '../../components/AppearanceScreenshot.astro'
+import PerformancePoint from '../../components/PerformancePoint.astro'
+import ReleaseTimeline from '../../components/ReleaseTimeline.astro'
+import AllVersionsLink from '../../components/AllVersionsLink.astro'
 import HomeShowcase from '../../components/HomeShowcase.astro'
+import HomeGridDemo from '../../components/HomeGridDemo.astro'
+import textLinks from '../../../../src/lib/ui/TextLink/TextLink.module.css'
 
 <HomeShowcase>
 <section class="hero">
 <div>
 
-## A ready-to-use React data grid
+## A ready-to-use data grid for your product
 
 Search, filter and sort large datasets in a virtualized React grid built on TanStack Table. Plugins add the tools your users need, from column controls and pagination to grouping and cell editing.
 
@@ -25,37 +31,46 @@ Search, filter and sort large datasets in a virtualized React grid built on TanS
 </section>
 <section class="plugins">
 
-## Add the actions you need
+## A plugin library for any task
 
-These three plugins enable sorting, column resizing and row selection. The toolbar and pagination in the live example are also configured through plugins.
+Choose your own mix of plugins and add them to your grid with ease.
 
-<pre>
-  <code>{`plugins: [
-  columnSorting(),
-  columnSizing(),
-  rowSelection(),
-]`}</code>
-</pre>
+<HomeGridDemo locale="en" mode="gallery" />
 
-[Build your first table](./getting-started/quick-start/)
+<p class={`docs-text-links data-grid-theme ${textLinks.muted}`}><a class={textLinks.link} href="./guides/">Explore more features</a></p>
 
 </section>
-<section class="virtual">
+<section class="performance">
 
-## Scroll through large lists
+## Built for speed with large tables
 
-Tessera renders the rows in view and a small buffer around them. The rest of the list takes up scroll space without adding a cell for every value.
+<div class="performance-points">
+<PerformancePoint icon="virtualization" title="No need to worry about how many rows and columns you have">Tessera uses virtualization and optimized rendering to display several thousand cells without a drop in performance.</PerformancePoint>
+<PerformancePoint icon="updates" title="Respond instantly to changes">The grid updates individual components so the interface reflects changes in real time, as often as you need.</PerformancePoint>
+<PerformancePoint icon="server" title="Need to scale?">Move data processing to the server, and the grid interface adapts to your needs.</PerformancePoint>
+</div>
 
-<figure>
-  <figcaption>Visible rows within the list</figcaption>
-  <div class="row-map" aria-hidden="true">
-    <span>048</span>
-    <span>049</span>
-    <span>050</span>
-  </div>
-</figure>
+</section>
+<section class="appearance">
+<div>
 
-[Explore the row model](./features/rows/)
+## Customize the look and feel
 
+Start with Tessera’s design system or use your own color scheme and component collection.
+
+[How to customize the grid’s appearance](./customization/overview/)
+
+</div>
+
+<AppearanceScreenshot locale="en" />
+
+</section>
+<section class="updates">
+
+## Recent updates
+
+<ReleaseTimeline locale="en" />
+
+<AllVersionsLink>All releases</AllVersionsLink>
 </section>
 </HomeShowcase>

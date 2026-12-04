@@ -61,7 +61,10 @@ const label = Astro.locals.starlightRoute.lang === 'ru' ? 'Версия доку
       current = link
     }
     const fromHash = () => headings.find(({ link }) => link.hash === location.hash)
+    const root = document.documentElement
+    const resumeTracking = () => { root.removeAttribute('data-scroll-to-section') }
     const fromScroll = () => {
+      if (root.hasAttribute('data-scroll-to-section')) return
       const top = (header?.getBoundingClientRect().bottom ?? 0) + 32
       const target = fromHash()
       const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight
@@ -80,19 +83,31 @@ const label = Astro.locals.starlightRoute.lang === 'ru' ? 'Версия доку
     const fromURL = () => {
       const target = fromHash()
       if (target) select(target.link)
-      else fromScroll()
+      else {
+        resumeTracking()
+        fromScroll()
+      }
     }
     const controller = new AbortController()
     const { signal } = controller
     for (const { link } of headings) {
       link.addEventListener('click', event => {
-        if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) select(link)
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+        root.setAttribute('data-scroll-to-section', '')
+        select(link)
       }, { signal })
     }
     window.addEventListener('hashchange', fromURL, { signal })
     window.addEventListener('popstate', fromURL, { signal })
     window.addEventListener('scroll', fromScroll, { passive: true, signal })
-    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true })
+    document.addEventListener('scrollend', resumeTracking, { signal })
+    for (const type of ['wheel', 'pointerdown', 'touchmove', 'keydown']) {
+      window.addEventListener(type, resumeTracking, { passive: true, signal })
+    }
+    document.addEventListener('astro:before-swap', () => {
+      resumeTracking()
+      controller.abort()
+    }, { once: true })
     fromURL()
   })
 

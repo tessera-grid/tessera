@@ -1,0 +1,92 @@
+---
+import changelog from '../../../CHANGELOG.md?raw'
+import { version as currentVersion } from '../../../package.json'
+import { sectionOf } from '../../../scripts/releaseTools'
+import textLinks from '../../../src/lib/ui/TextLink/TextLink.module.css'
+
+interface Props { locale: 'ru' | 'en' }
+const { locale } = Astro.props
+const ru = locale === 'ru'
+const headings = [...changelog.matchAll(/^## \[([^\]]+)\] - (\d{4}-\d{2}-\d{2})\s*$/gm)]
+// A release draft can already be in the changelog before package.json is bumped.
+const current = headings.findIndex(([, version]) => version === currentVersion)
+const published = current < 0 ? [] : headings.slice(current, current + 3)
+const releases = published.map(([, version, date]) => ({
+  version, date, summary: summaryOf(version),
+  href: `https://github.com/tessera-grid/tessera/blob/v${version}/CHANGELOG.md`,
+}))
+if (import.meta.env.DEV && !releases.length) {
+  releases.push(
+    { version: '0.3.0', date: '2026-11-29', href: './getting-started/installation/',
+      summary: ru ? 'Стили таблицы подключаются автоматически при импорте DataGrid.' : 'Grid styles now load automatically when you import DataGrid.' },
+    { version: '0.2.0', date: '2026-11-18', href: './features/rows/#rowpinning',
+      summary: ru ? 'Важные строки можно закрепить сверху или снизу таблицы, чтобы они оставались видны при прокрутке.' : 'Pin important rows to the top or bottom of the grid to keep them visible as you scroll.' },
+    { version: '0.1.0', date: '2026-11-04', href: './features/cells/#valuechangeflash',
+      summary: ru ? 'Подсветка ячеек показывает, какие значения выросли или снизились после обновления данных.' : 'Cell highlights show which values rose or fell after a data update.' },
+  )
+}
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
+
+function summaryOf(version: string) {
+  const notes = sectionOf(changelog, version) ?? ''
+  const intro = notes.split(/\r?\n\s*\r?\n/)[0]
+  if (intro && !/^[#*-]/.test(intro)) return intro.replace(/\s+/g, ' ').trim()
+  const bullet = notes.match(/^- (.+)$/m)?.[1] ?? ''
+  return bullet.replace(/\s+\([\da-f]{7}\)$/, '').replace(/\*\*|\x60/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+}
+---
+{releases.length ? (
+  <div class="timeline" role="region" aria-label={ru ? 'Версии Tessera' : 'Tessera versions'} tabindex="0">
+    <ol>{releases.map(({ version, date, summary, href }) => (
+      <li>
+        <time datetime={date}>{dateFormat.format(new Date(date))}</time>
+        <h3 class:list={['docs-text-links', 'data-grid-theme', textLinks.muted]}><a class={textLinks.link} href={href} target={published.length ? '_blank' : undefined} rel={published.length ? 'noopener' : undefined}>v{version}</a></h3>
+        <p>{summary}</p>
+      </li>
+    ))}</ol>
+  </div>
+) : <p>{ru ? 'Здесь появятся заметки о первом выпуске Tessera.' : 'Notes for the first Tessera release will appear here.'}</p>}
+
+<style>
+  .timeline { overflow-x: auto; }
+  ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    min-width: 46rem;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 .5rem;
+    --rail-y: 1.8rem;
+  }
+  ol::before {
+    content: '';
+    position: absolute;
+    inset: var(--rail-y) 0 auto;
+    border-top: 1px dashed var(--sl-color-gray-5);
+  }
+  ol > :global(li) { display: grid; align-content: start; gap: .5rem; min-width: 0; }
+  ol :global(time) {
+    position: relative;
+    padding-bottom: 1rem;
+    font-size: .85rem;
+    line-height: 1.25rem;
+    color: var(--sl-color-gray-2);
+  }
+  ol :global(time)::after {
+    content: '';
+    position: absolute;
+    top: var(--rail-y);
+    left: 0;
+    box-sizing: border-box;
+    width: .75rem;
+    height: .75rem;
+    transform: translateY(-50%);
+    border: 3px solid var(--sl-color-accent);
+    border-radius: 50%;
+    background: var(--docs-canvas);
+  }
+  ol :global(h3) { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+  li > p { color: var(--docs-muted); font-size: var(--sl-text-sm); }
+</style>

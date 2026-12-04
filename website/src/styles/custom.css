@@ -1,5 +1,15 @@
+@font-face {
+  font-family: 'Manrope';
+  src: url('../assets/manrope-variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 /* Brand roles from brand/README.md. Starlight's white/black scale follows the theme. */
 :root {
+  --sl-font: 'Manrope', system-ui, sans-serif;
+  --font-sans: var(--sl-font);
   scrollbar-gutter: stable;
   --docs-scrollbar-thumb: color-mix(in oklch, var(--docs-ink) 25%, transparent);
   --docs-scrollbar-thumb-hover: color-mix(
@@ -7,6 +17,12 @@
     var(--docs-ink) 40%,
     transparent
   );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scroll-to-section] {
+    scroll-behavior: smooth;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -110,6 +126,8 @@
 }
 
 .docs-header .sections,
+.home-showcase :is(.plugins, .updates) > .docs-text-links,
+.home-showcase .timeline .docs-text-links,
 .project-footer .links {
   --tsr-sys-fg: var(--docs-ink);
   --tsr-comp-segments-color: var(--sl-color-gray-2);
@@ -154,7 +172,7 @@
   }
 }
 
-/* Сайдбар (ADR 0113 §1а, DC17–DC18): 256px; разделы — серые карточки кита: заголовок сверху,
+/* Сайдбар (ADR 0113 §1а, DC17–DC18): 256px; разделы без подложки: заголовок сверху,
    под ним список пунктов поповера (`PopupGroup`, `PopupItem`). */
 :root {
   --sl-sidebar-width: 16rem;
@@ -172,8 +190,6 @@
 
 [data-sidebar-card] {
   padding: var(--tsr-comp-popup-padding);
-  border-radius: var(--tsr-comp-control-radius);
-  background-color: var(--tsr-comp-popup-card-bg);
 }
 
 [data-sidebar-list] {

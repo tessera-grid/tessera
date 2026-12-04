@@ -19,13 +19,25 @@ import { rowDragging } from '../../../src/lib/plugins/rowDragging'
 import { rowGrouping } from '../../../src/lib/plugins/rowGrouping'
 import { rowExpanding } from '../../../src/lib/plugins/rowExpanding'
 import { rowActionMenu } from '../../../src/lib/plugins/rowActionMenu'
-import { rowActions } from '../../../src/lib/plugins/rowActions'
+import {
+  rowActions,
+  ROW_ACTIONS_COLUMN_ID,
+} from '../../../src/lib/plugins/rowActions'
 import { editHistory } from '../../../src/lib/plugins/editHistory'
 import type { RowAction } from '../../../src/lib/core/headerActions'
 
 import type { ToolbarComponentProps } from '../../../src/lib/core/createSlots'
 import { useSlice } from '../../../src/lib/core/reactivity'
-import { ToolbarButton } from '../../../src/lib/ui/ToolbarButton'
+import { isSkeletonShown } from '../../../src/lib/core/skeletonOptions'
+import {
+  ToolbarButton,
+  ToolbarSkeleton,
+} from '../../../src/lib/ui/ToolbarButton'
+
+const actionColumnWidth = 40
+const initialSizing = {
+  columnSizing: { [ROW_ACTIONS_COLUMN_ID]: actionColumnWidth },
+}
 
 const products = [
   ['Desk lamp', 'Настольная лампа', 79],
@@ -73,6 +85,11 @@ function inventory(locale: 'en' | 'ru') {
       }
     },
   )
+  return { data, columns: inventoryColumns(locale) }
+}
+
+function inventoryColumns(locale: 'en' | 'ru') {
+  const ru = locale === 'ru'
   const columns = [
     {
       id: 'product',
@@ -123,26 +140,26 @@ function inventory(locale: 'en' | 'ru') {
     enableResizing: true,
     enableGrouping: ['warehouse', 'product', 'color'].includes(column.id),
   }))
-  return {
-    data,
-    columns: [
-      {
-        id: 'inventory',
-        header: ru ? 'Остатки' : 'Inventory',
-        enableDragging: true,
-        columns: movable.slice(0, 3),
-      },
-      {
-        id: 'details',
-        header: ru ? 'Карточка товара' : 'Item details',
-        enableDragging: true,
-        columns: movable.slice(3),
-      },
-    ],
-  }
+  return [
+    {
+      id: 'inventory',
+      header: ru ? 'Остатки' : 'Inventory',
+      enableDragging: true,
+      columns: movable.slice(0, 3),
+    },
+    {
+      id: 'details',
+      header: ru ? 'Карточка товара' : 'Item details',
+      enableDragging: true,
+      columns: movable.slice(3),
+    },
+  ]
 }
 
-export async function prepareInventory(locale: 'en' | 'ru') {
+export async function prepareInventory(
+  locale: 'en' | 'ru',
+  loading: 'initial' | false = false,
+) {
   const [localization] = await Promise.all([
     locale === 'ru'
       ? import('../../../src/lib/stories/__mocks__/localization.ru').then(
@@ -151,15 +168,23 @@ export async function prepareInventory(locale: 'en' | 'ru') {
       : undefined,
     preloadGridToolbar(),
   ])
-  return <InventoryTable locale={locale} localization={localization} />
+  return (
+    <InventoryTable
+      locale={locale}
+      localization={localization}
+      loading={loading}
+    />
+  )
 }
 
 function InventoryTable({
   locale,
   localization,
+  loading,
 }: {
   locale: 'en' | 'ru'
   localization?: typeof RU_LABELS
+  loading: 'initial' | false
 }) {
   const dataset = useMemo(() => inventory(locale), [locale])
   const [data, setData] = useState(dataset.data)
@@ -203,6 +228,7 @@ function InventoryTable({
     function WarehouseGroups({ table }: ToolbarComponentProps) {
       const grouped =
         useSlice(table, 'grouping')?.includes('warehouse') ?? false
+      if (isSkeletonShown(table)) return <ToolbarSkeleton />
       return (
         <ToolbarButton
           label={ru ? 'Группировать по складам' : 'Group by warehouse'}
@@ -226,12 +252,16 @@ function InventoryTable({
     }
   }, [ru])
   const table = useCreateTable({
+    loading,
     columns: dataset.columns,
-    data,
+    state: loading === 'initial' ? initialSizing : undefined,
+    skeletonOptions: { columnControls: true },
+    data: loading === 'initial' ? [] : data,
     getRowId: row => row.id,
     enableKeyboardNavigation: true,
     enableIncrementalRender: false,
-    rowHeight: 36,
+    rowHeight: 40,
+    headerHeight: 40,
     enableToolbar: true,
     enableStatusBar: true,
     enableFooter: false,
@@ -273,7 +303,7 @@ function InventoryTable({
       }),
       editHistory(),
       stockActions,
-      rowActions({ collapsedWidth: 40 }),
+      rowActions({ collapsedWidth: actionColumnWidth }),
       rowActionMenu({ mode: 'always' }),
       headerActionMenu({ mode: 'always' }),
       quickSearch(),
@@ -282,7 +312,7 @@ function InventoryTable({
       columnVisibility(),
       columnSorting(),
       columnSizing(),
-      rowSelection(),
+      rowSelection({ selectedCount: true }),
       pagination({ initialPageSize: 25 }),
     ],
     locale: locale === 'ru' ? 'ru-RU' : 'en-US',

@@ -11,6 +11,7 @@ import typedoc from './typedoc.config.mjs'
 import { ordersAssets } from './scripts/orders-assets.mjs'
 import { localDocsServer } from './scripts/local-docs-server.mjs'
 import { relativeApiLinks } from './scripts/relative-api-links.mjs'
+import { externalLinks } from './scripts/external-links.mjs'
 
 export const SITE = 'https://tessera-grid.github.io'
 export const BASE = '/'
@@ -19,11 +20,11 @@ export default defineConfig({
   site: SITE,
   base: BASE,
   trailingSlash: 'ignore',
-  markdown: { processor: satteri({ hastPlugins: [relativeApiLinks] }) },
+  markdown: { processor: satteri({ hastPlugins: [relativeApiLinks, externalLinks(SITE)] }) },
   vite: {
     server: {
       strictPort: true,
-      fs: { allow: ['.', '../brand/lockup', '../src/lib'] },
+      fs: { allow: ['.', '../brand/lockup', '../brand/mark', '../src/lib'] },
     },
     preview: { strictPort: true },
   },
@@ -61,6 +62,7 @@ export default defineConfig({
         PageFrame: './src/components/PageFrame.astro',
         Head: './src/components/Head.astro',
         Header: './src/components/Header.astro',
+        SocialIcons: './src/components/SocialIcons.astro',
         Sidebar: './src/components/Sidebar.astro',
         SiteTitle: './src/components/SiteTitle.astro',
         Banner: './src/components/Banner.astro',

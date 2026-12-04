@@ -339,7 +339,7 @@ describe('Docs site', () => {
     )
   })
 
-  it('DC18: сайдбар — список серых карточек: заголовок PopupGroup и пункты PopupItem кита на токенах; текущая страница — пилюля выбранного сегмента; между карточками промежуток', () => {
+  it('DC18: группы сайдбара без подложки, текущая страница выделена', () => {
     const sidebar = read('website/src/components/Sidebar.astro')
     expect(sidebar).toContain('class="data-grid-theme tsr-docs-sidebar"')
     expect(sidebar).toContain('renderToStaticMarkup')
@@ -360,12 +360,8 @@ describe('Docs site', () => {
       return css.slice(start, css.indexOf('}', start))
     }
     const card = block('[data-sidebar-card]')
-    for (const token of [
-      'background-color: var(--tsr-comp-popup-card-bg)',
-      'border-radius: var(--tsr-comp-control-radius)',
-      'padding: var(--tsr-comp-popup-padding)',
-    ])
-      expect(card, token).toContain(token)
+    expect(card).not.toContain('background')
+    expect(card).toContain('padding: var(--tsr-comp-popup-padding)')
     const current = block('.tsr-docs-cards [data-sidebar-item][aria-current]')
     for (const token of [
       'background-color: var(--tsr-comp-segments-selected-bg)',

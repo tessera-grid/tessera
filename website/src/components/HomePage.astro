@@ -11,13 +11,13 @@ const { Content, headings } = await render(entry)
 
 <script>
   import { createRoot, type Root } from 'react-dom/client'
+  import { waitForHomeNavigation } from '../lib/home-preview'
 
   class InventoryPreview extends HTMLElement {
     private root?: Root
 
     async connectedCallback() {
-      // Give the static page a paint before mounting the interactive grid.
-      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      await waitForHomeNavigation()
       if (!this.isConnected || this.root) return
       const locale = this.dataset.locale === 'ru' ? 'ru' : 'en'
       const { prepareInventory } = await import('./InventoryTable')

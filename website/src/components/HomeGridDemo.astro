@@ -1,0 +1,33 @@
+---
+import { renderToString } from 'react-dom/server'
+import { prepareDemo } from './HomeGridDemo'
+
+interface Props { locale: 'en' | 'ru'; mode?: 'editor' | 'gallery' }
+const { locale, mode = 'editor' } = Astro.props
+---
+<home-grid-demo data-locale={locale} data-mode={mode} set:html={renderToString(await prepareDemo(locale, mode))} />
+
+<script>
+  import { createRoot, type Root } from 'react-dom/client'
+  import { waitForHomeNavigation } from '../lib/home-preview'
+
+  class HomeGridDemo extends HTMLElement {
+    private root?: Root
+
+    async connectedCallback() {
+      await waitForHomeNavigation()
+      if (!this.isConnected || this.root) return
+      const { prepareDemo } = await import('./HomeGridDemo.tsx')
+      const demo = await prepareDemo(this.dataset.locale === 'ru' ? 'ru' : 'en', this.dataset.mode === 'gallery' ? 'gallery' : 'editor')
+      if (!this.isConnected || this.root) return
+      this.root = createRoot(this)
+      this.root.render(demo)
+    }
+
+    disconnectedCallback() {
+      this.root?.unmount()
+      this.root = undefined
+    }
+  }
+  customElements.define('home-grid-demo', HomeGridDemo)
+</script>

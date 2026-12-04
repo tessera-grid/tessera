@@ -1,18 +1,24 @@
 ---
 title: Tessera
-revision: 8
+revision: 53
 ---
 
 import HomeInventory from '../../../components/HomeInventory.astro'
+import AppearanceScreenshot from '../../../components/AppearanceScreenshot.astro'
+import PerformancePoint from '../../../components/PerformancePoint.astro'
+import ReleaseTimeline from '../../../components/ReleaseTimeline.astro'
+import AllVersionsLink from '../../../components/AllVersionsLink.astro'
 import HomeShowcase from '../../../components/HomeShowcase.astro'
+import HomeGridDemo from '../../../components/HomeGridDemo.astro'
+import textLinks from '../../../../../src/lib/ui/TextLink/TextLink.module.css'
 
 <HomeShowcase>
 <section class="hero">
 <div>
 
-## Готовая таблица для React
+## Готовая React-таблица под ваш продукт
 
-Ищите, фильтруйте и сортируйте большие наборы данных в виртуализированной React-таблице на базе TanStack Table. Подключайте нужные инструменты через плагины: от настройки колонок и пагинации до группировки строк и редактирования ячеек.
+Ищите, фильтруйте и сортируйте большие наборы данных с Tessera на базе TanStack Table. Подключайте нужные инструменты через плагины: от настройки колонок и пагинации до группировки строк и редактирования ячеек.
 
 [Документация](./guides/)
 
@@ -25,37 +31,46 @@ import HomeShowcase from '../../../components/HomeShowcase.astro'
 </section>
 <section class="plugins">
 
-## Подключайте нужные действия
+## Библиотека плагинов для любой задачи
 
-Эти три плагина включают сортировку, изменение ширины колонок и выбор строк. Тулбар и пагинация в примере выше тоже подключаются через плагины.
+Выберите свой набор и легко подключите его к таблице.
 
-<pre>
-  <code>{`plugins: [
-  columnSorting(),
-  columnSizing(),
-  rowSelection(),
-]`}</code>
-</pre>
+<HomeGridDemo locale="ru" mode="gallery" />
 
-[Собрать первую таблицу](./getting-started/quick-start/)
+<p class={`docs-text-links data-grid-theme ${textLinks.muted}`}><a class={textLinks.link} href="./guides/">Исследуйте больше возможностей</a></p>
 
 </section>
-<section class="virtual">
+<section class="performance">
 
-## Прокручивайте большие списки
+## Создано для быстрой работы с большими таблицами
 
-Tessera рисует строки в видимой области и несколько соседних про запас. Остальные занимают место в прокрутке, поэтому даже для длинного списка в DOM попадает лишь часть ячеек.
+<div class="performance-points">
+<PerformancePoint icon="virtualization" title="Не беспокойтесь о количестве колонок и строк">Tessera виртуализирует и оптимизирует отрисовку нескольких тысяч ячеек без падения производительности.</PerformancePoint>
+<PerformancePoint icon="updates" title="Мгновенно реагируйте на изменения">Таблица гранулировано обновляет компоненты и визуально меняет интерфейс в реальном времени так часто, как вам это нужно.</PerformancePoint>
+<PerformancePoint icon="server" title="Нужна масштабируемость?">Перенесите обработку данных на сервер, а интерфейс таблицы подстроится под вас.</PerformancePoint>
+</div>
 
-<figure>
-  <figcaption>Видимые строки внутри списка</figcaption>
-  <div class="row-map" aria-hidden="true">
-    <span>048</span>
-    <span>049</span>
-    <span>050</span>
-  </div>
-</figure>
+</section>
+<section class="appearance">
+<div>
 
-[Как устроены строки](./features/rows/)
+## Управляйте внешним видом
 
+Возьмите готовую дизайн-систему Tessera или используйте собственную цветовую схему и коллекцию компонентов
+
+[Настроить оформление](./customization/overview/)
+
+</div>
+
+<AppearanceScreenshot locale="ru" />
+
+</section>
+<section class="updates">
+
+## Недавние обновления
+
+<ReleaseTimeline locale="ru" />
+
+<AllVersionsLink>Все релизы</AllVersionsLink>
 </section>
 </HomeShowcase>
