@@ -1,5 +1,4 @@
 import { Meta, StoryObj } from '@storybook/react'
-import type { TesseraFeatureEntry } from '../core/features'
 import type { StoryProps } from './DataGridStory.types'
 import { dataGridMeta } from './dataGridMeta'
 import { expect } from 'storybook/test'
@@ -21,32 +20,17 @@ import {
   stepAction,
 } from './demos/DemoStory'
 
-const gridTheme = (canvas: HTMLElement) =>
-  canvas.querySelector<HTMLElement>('[data-tsr-grid]')!
-
-/** Две выбранные строки — один раз, как только появились строки. */
-const selectionDemo: TesseraFeatureEntry = {
-  id: 'increasedContrastDemo',
-  setup: table => {
-    const t = table as {
-      getCoreRowModel: () => { rows: unknown[] }
-      setRowSelection?: (value: Record<string, boolean>) => void
-    }
-    let frame = 0
-    const apply = () => {
-      if (t.getCoreRowModel().rows.length === 0) {
-        frame = requestAnimationFrame(apply)
-        return
-      }
-      t.setRowSelection?.({ 'item-id-1': true, 'item-id-2': true })
-    }
-    apply()
-    return () => cancelAnimationFrame(frame)
-  },
-}
+import {
+  args,
+  contrastToBg,
+  forcedColors,
+  gridTheme,
+  rowStateColor,
+  selectedRow,
+} from './__mocks__/increasedContrast'
 
 /**
- * Повышенный контраст (ADR 0088): вид в режиме и по истории на клиентский сценарий S1–S2.
+ * Повышенный контраст (ADR 0088): песочница и сценарий включения режима.
  * Переключите `contrast` в `Playground`: `auto` следует системе (DevTools Rendering →
  * «prefers-contrast: more»), `standard` — обычный вид.
  */
@@ -58,30 +42,10 @@ const meta = {
     vrSkipReason:
       'Contrast snapshots are paused until the Chromatic quota is restored.',
   },
-  title: 'Tessera/Customization/Increased contrast',
+  title: 'Tessera/DataGrid/Accessibility/Increased contrast',
 } satisfies Meta<StoryProps>
 
 export default meta
-
-const args: Partial<StoryProps> = {
-  contrast: 'more',
-  dataNesting: 'nested',
-  enableRowExpanding: true,
-  enableTreeLines: true,
-  initialExpanded: true,
-  enableRowSelection: true,
-  enableColumnPinning: true,
-  enableColumnSorting: true,
-  enableKeyboardNavigation: true,
-  enableHeaderActionMenu: true,
-  enableColumnVisibility: true,
-  extraPlugins: [selectionDemo],
-  columnCount: 8,
-  dataCount: 40,
-  containerHeight: '560',
-  height: '460',
-  maxHeight: '460',
-}
 
 export const IncreasedContrastPlayground: StoryObj<StoryProps> = {
   name: 'Playground',
@@ -130,9 +94,6 @@ export const IncreasedContrastPlayground: StoryObj<StoryProps> = {
   },
 }
 
-const selectedRow = (root: HTMLElement) =>
-  root.querySelector<HTMLElement>('.data-grid__body-row[data-selected="true"]')
-
 const HOVERED_ROW = '.data-grid__body-row[data-row-id="item-id-3"]'
 
 /** Цвет линии дерева (ADR 0102: линии — рамки элементов в ячейке отступа). */
@@ -140,44 +101,6 @@ const treeLineColor = (root: HTMLElement) =>
   getComputedStyle(
     root.querySelector<HTMLElement>('[data-tree-depth] [aria-hidden] > span')!,
   ).borderLeftColor
-
-/** Первый непрозрачный фон от узла вверх. */
-const backgroundOf = (el: HTMLElement | null): string => {
-  for (; el; el = el.parentElement) {
-    const bg = getComputedStyle(el).backgroundColor
-    if (bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg
-  }
-  return 'white'
-}
-
-const luminance = ([r, g, b]: Uint8ClampedArray) => {
-  const linear = (c: number) =>
-    c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4
-  return 0.2126 * linear(r!) + 0.7152 * linear(g!) + 0.0722 * linear(b!)
-}
-
-/** Контраст цвета (любой записи, с прозрачностью) к фону грида. */
-const contrastToBg = (root: HTMLElement, color: string) => {
-  const ctx = document.createElement('canvas').getContext('2d')!
-  const pixel = (...colors: string[]) => {
-    for (const fill of colors) {
-      ctx.fillStyle = fill
-      ctx.fillRect(0, 0, 1, 1)
-    }
-    return ctx.getImageData(0, 0, 1, 1).data
-  }
-  const bg = backgroundOf(gridTheme(root))
-  const [a, b] = [luminance(pixel(bg, color)), luminance(pixel(bg))]
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-}
-
-/** Заливка состояния строки — слой `--tsr-row-state` (ADR 0126). */
-const rowStateColor = (row: HTMLElement) =>
-  getComputedStyle(row).getPropertyValue('--tsr-row-state')
-
-/** Рамка палитры приложения в рецепте S2. */
-const RECIPE_BORDER = 'rgb(29, 78, 216)'
-const forcedColors = () => matchMedia('(forced-colors: active)').matches
 
 // --- S1 ------------------------------------------------------------------------------
 
@@ -345,100 +268,6 @@ export const IncreasedContrastEnable: StoryObj<StoryProps> = {
         ).toBe('solid'),
       )
       await settle()
-    })
-  },
-}
-
-// --- S2 ------------------------------------------------------------------------------
-
-/**
- * Правило приложения: свои рычаги и своя рамка палитры поверх надстройки — перебивает
- * её без `!important`.
- */
-const RECIPE = `
-.contrast-recipe .data-grid-theme[data-tsr-contrast='more'] {
-  --tsr-sys-tint-hover: 10%;
-  --tsr-sys-tint-selected: 14%;
-  --border: #1d4ed8;
-}
-`
-
-/** Правило приложения на время шага: уход с шага его снимает. */
-const recipe = (root: HTMLElement) => {
-  root.classList.add('contrast-recipe')
-  return () => root.classList.remove('contrast-recipe')
-}
-
-const RECIPE_STEPS: readonly DemoStoryStep[] = [
-  {
-    title: { ru: 'Надстройка из коробки', en: 'The built-in setup' },
-    hint: {
-      ru: 'Повышенный контраст включён: рамка грида — цвет палитры приложения, тона наведения и выбора — из надстройки.',
-      en: "Increased contrast is on: the grid border uses the app's palette color, and the hover and selection tones come from the built-in setup.",
-    },
-  },
-  {
-    title: { ru: 'Правило приложения', en: 'An app rule' },
-    hint: {
-      ru: 'Приложение задаёт свою рамку палитры и свои доли тона наведения и выбора: рамка грида синяя, заливка выбранных строк плотнее. Правило перебивает надстройку без !important.',
-      en: 'The app sets its own palette border and its own mix ratios for the hover and selection tones: the grid border is blue, and selected rows have a denser fill. The rule overrides the built-in setup without !important.',
-    },
-    enter: recipe,
-  },
-]
-
-/** S2: приложение задаёт свои рычаги и рамку палитры поверх надстройки. */
-export const IncreasedContrastRecipe: StoryObj<StoryProps> = {
-  name: 'Own levers and palette',
-  parameters: {
-    scenario: '0088/S2',
-    ...guideControls(),
-  },
-  render: storyArgs => (
-    <>
-      <style>{RECIPE}</style>
-      <DemoStory
-        title={{ ru: 'Свои рычаги и палитра', en: 'Custom levers and palette' }}
-        steps={RECIPE_STEPS}
-        args={guideArgs(args, storyArgs)}
-      />
-    </>
-  ),
-  play: async ({ canvasElement: canvas, globals, step }) => {
-    if (globals.catalog !== true) return
-    let fill = 0
-    await step(RECIPE_STEPS[0].title.ru, async () => {
-      await until(() => expect(selectedRow(canvas)).not.toBeNull())
-      await settle()
-      expect(getComputedStyle(gridTheme(canvas)).borderTopColor).not.toBe(
-        RECIPE_BORDER,
-      )
-      fill = contrastToBg(canvas, rowStateColor(selectedRow(canvas)!))
-    })
-    await step(RECIPE_STEPS[1].title.ru, async () => {
-      await guideNext(canvas)
-      if (forcedColors()) {
-        await until(() =>
-          expect(
-            getComputedStyle(gridTheme(canvas))
-              .getPropertyValue('--border')
-              .trim(),
-          ).toBe('#1d4ed8'),
-        )
-        expect(getComputedStyle(gridTheme(canvas)).borderTopColor).not.toBe(
-          RECIPE_BORDER,
-        )
-        return
-      }
-      await until(() =>
-        expect(getComputedStyle(gridTheme(canvas)).borderTopColor).toBe(
-          RECIPE_BORDER,
-        ),
-      )
-      await settle()
-      expect(
-        contrastToBg(canvas, rowStateColor(selectedRow(canvas)!)),
-      ).toBeGreaterThan(fill)
     })
   },
 }

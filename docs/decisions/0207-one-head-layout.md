@@ -170,7 +170,7 @@ CSS grid со спанами групп (`gridTemplateColumns`, `gridRow`/`gridC
 
 Внедрено 2026-11-11 одним этапом. Тесты: визуальный `head-window` (NV1–NV7, NV9–NV10, NV12),
 модульный `oneHeadLayout` (NV8), перф NV11 — в `scroll`, истории «Columns/Header groups — Wide
-groups» (S1) и «Theming — Column dividers» (S2) с близнецами высокой контрастности.
+groups» (S1) и «Customization/Theming — Column dividers» (S2) с близнецами высокой контрастности.
 
 TQ1. На ревизии до внедрения (`058c6091`) падают NV1, NV2, NV4, NV6, NV9, NV10 и NV11 (замер не
 укладывается в время теста: таблица с группами рисует все колонки). NV3, NV5, NV7 и NV12 раскладка

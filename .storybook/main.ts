@@ -45,7 +45,6 @@ const config: StorybookConfig = {
             'Plugin API',
           ],
           'Customization',
-          'Theming',
           'UI',
         ],
       ],

@@ -12,7 +12,7 @@ import * as coreColumnTotalsStories from './DataGrid.Core.ColumnTotals.stories'
 import * as columnsSummaryStories from './DataGrid.Columns.Summary.stories'
 import * as coreFooterStories from './DataGrid.Core.Footer.stories'
 import * as customizationLocalizationStories from './Customization.Localization.stories'
-import * as coreIncreasedContrastStories from './Customization.IncreasedContrast.stories'
+import * as coreIncreasedContrastStories from './DataGrid.Accessibility.IncreasedContrast.stories'
 import * as themingStories from './Theming.stories'
 import * as uiPopupAssembledStories from './UI.PopupAssembled.stories'
 import * as coreSizingStories from './DataGrid.Core.Sizing.stories'
@@ -2915,7 +2915,7 @@ export const HighContrastIncreasedContrastEnableStep1 = {
     coreIncreasedContrastStories.IncreasedContrastEnable,
     1,
   ),
-  name: 'Customization/Increased contrast — Enable increased contrast, step 1',
+  name: 'DataGrid/Accessibility/Increased contrast — Enable increased contrast, step 1',
   tags: ['!test'],
 }
 
@@ -2925,7 +2925,7 @@ export const HighContrastIncreasedContrastEnableStep2 = {
     coreIncreasedContrastStories.IncreasedContrastEnable,
     2,
   ),
-  name: 'Customization/Increased contrast — Enable increased contrast, step 2',
+  name: 'DataGrid/Accessibility/Increased contrast — Enable increased contrast, step 2',
   tags: ['!test'],
 }
 
@@ -2935,7 +2935,7 @@ export const HighContrastIncreasedContrastEnableStep3 = {
     coreIncreasedContrastStories.IncreasedContrastEnable,
     3,
   ),
-  name: 'Customization/Increased contrast — Enable increased contrast, step 3',
+  name: 'DataGrid/Accessibility/Increased contrast — Enable increased contrast, step 3',
   tags: ['!test'],
 }
 
@@ -2945,63 +2945,43 @@ export const HighContrastIncreasedContrastEnableStep4 = {
     coreIncreasedContrastStories.IncreasedContrastEnable,
     4,
   ),
-  name: 'Customization/Increased contrast — Enable increased contrast, step 4',
-  tags: ['!test'],
-}
-
-export const HighContrastIncreasedContrastRecipeStep1 = {
-  ...twinStep(
-    coreIncreasedContrastStories,
-    coreIncreasedContrastStories.IncreasedContrastRecipe,
-    1,
-  ),
-  name: 'Customization/Increased contrast — Own levers and palette, step 1',
-  tags: ['!test'],
-}
-
-export const HighContrastIncreasedContrastRecipeStep2 = {
-  ...twinStep(
-    coreIncreasedContrastStories,
-    coreIncreasedContrastStories.IncreasedContrastRecipe,
-    2,
-  ),
-  name: 'Customization/Increased contrast — Own levers and palette, step 2',
+  name: 'DataGrid/Accessibility/Increased contrast — Enable increased contrast, step 4',
   tags: ['!test'],
 }
 
 export const HighContrastThemingGridButtonSizeStep1 = {
   ...twinStep(themingStories, themingStories.ThemingGridButtonSize, 1),
-  name: 'Theming — Grid button size, step 1',
+  name: 'Customization/Theming — Grid button size, step 1',
   tags: ['!test'],
 }
 
 export const HighContrastThemingGridButtonSizeStep2 = {
   ...twinStep(themingStories, themingStories.ThemingGridButtonSize, 2),
-  name: 'Theming — Grid button size, step 2',
+  name: 'Customization/Theming — Grid button size, step 2',
   tags: ['!test'],
 }
 
 export const HighContrastThemeSourcesStep1 = {
   ...twinStep(themingStories, themingStories.ThemeSources, 1),
-  name: 'Theming — Theme sources, step 1',
+  name: 'Customization/Theming — Theme sources, step 1',
   tags: ['!test'],
 }
 
 export const HighContrastThemeSourcesStep2 = {
   ...twinStep(themingStories, themingStories.ThemeSources, 2),
-  name: 'Theming — Theme sources, step 2',
+  name: 'Customization/Theming — Theme sources, step 2',
   tags: ['!test'],
 }
 
 export const HighContrastThemeSourcesStep3 = {
   ...twinStep(themingStories, themingStories.ThemeSources, 3),
-  name: 'Theming — Theme sources, step 3',
+  name: 'Customization/Theming — Theme sources, step 3',
   tags: ['!test'],
 }
 
 export const HighContrastThemeSourcesStep4 = {
   ...twinStep(themingStories, themingStories.ThemeSources, 4),
-  name: 'Theming — Theme sources, step 4',
+  name: 'Customization/Theming — Theme sources, step 4',
   tags: ['!test'],
 }
 
@@ -9236,45 +9216,45 @@ export const HighContrastPopupAssembledStep20 = {
   tags: ['!test'],
 }
 
-export const HighContrastThemingDefaultPaletteStep1 = {
-  ...twinStep(themingStories, themingStories.ThemingDefaultPalette, 1),
-  name: 'Theming — Default palette, step 1',
+export const HighContrastThemingUseAppPaletteStep1 = {
+  ...twinStep(themingStories, themingStories.ThemingUseAppPalette, 1),
+  name: 'Customization/Theming — Use your app palette, step 1',
   tags: ['!test'],
 }
 
-export const HighContrastThemingDefaultPaletteStep2 = {
-  ...twinStep(themingStories, themingStories.ThemingDefaultPalette, 2),
-  name: 'Theming — Default palette, step 2',
+export const HighContrastThemingUseAppPaletteStep2 = {
+  ...twinStep(themingStories, themingStories.ThemingUseAppPalette, 2),
+  name: 'Customization/Theming — Use your app palette, step 2',
   tags: ['!test'],
 }
 
-export const HighContrastThemingShadcnPaletteStep1 = {
-  ...twinStep(themingStories, themingStories.ThemingShadcnPalette, 1),
-  name: 'Theming — App palette, step 1',
+export const HighContrastThemingUseAppPaletteStep3 = {
+  ...twinStep(themingStories, themingStories.ThemingUseAppPalette, 3),
+  name: 'Customization/Theming — Use your app palette, step 3',
   tags: ['!test'],
 }
 
-export const HighContrastThemingShadcnPaletteStep2 = {
-  ...twinStep(themingStories, themingStories.ThemingShadcnPalette, 2),
-  name: 'Theming — App palette, step 2',
+export const HighContrastThemingUseAppPaletteStep4 = {
+  ...twinStep(themingStories, themingStories.ThemingUseAppPalette, 4),
+  name: 'Customization/Theming — Use your app palette, step 4',
   tags: ['!test'],
 }
 
-export const HighContrastThemingShadcnPaletteStep3 = {
-  ...twinStep(themingStories, themingStories.ThemingShadcnPalette, 3),
-  name: 'Theming — App palette, step 3',
+export const HighContrastThemingUseAppPaletteStep5 = {
+  ...twinStep(themingStories, themingStories.ThemingUseAppPalette, 5),
+  name: 'Customization/Theming — Use your app palette, step 5',
   tags: ['!test'],
 }
 
 export const HighContrastThemingUnsavedRoleStep1 = {
   ...twinStep(themingStories, themingStories.ThemingUnsavedRole, 1),
-  name: 'Theming — Unsaved role, step 1',
+  name: 'Customization/Theming — Unsaved role, step 1',
   tags: ['!test'],
 }
 
 export const HighContrastThemingUnsavedRoleStep2 = {
   ...twinStep(themingStories, themingStories.ThemingUnsavedRole, 2),
-  name: 'Theming — Unsaved role, step 2',
+  name: 'Customization/Theming — Unsaved role, step 2',
   tags: ['!test'],
 }
 
@@ -9728,13 +9708,13 @@ export const HighContrastHeaderGroupsWideGroupsStep3 = {
 
 export const HighContrastThemingColumnDividersStep1 = {
   ...twinStep(themingStories, themingStories.ThemingColumnDividers, 1),
-  name: 'Theming — Column dividers, step 1',
+  name: 'Customization/Theming — Column dividers, step 1',
   tags: ['!test'],
 }
 
 export const HighContrastThemingColumnDividersStep2 = {
   ...twinStep(themingStories, themingStories.ThemingColumnDividers, 2),
-  name: 'Theming — Column dividers, step 2',
+  name: 'Customization/Theming — Column dividers, step 2',
   tags: ['!test'],
 }
 

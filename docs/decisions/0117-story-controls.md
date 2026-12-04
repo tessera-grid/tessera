@@ -425,7 +425,7 @@ Storybook пустого значения не принимает, и верну
   `TesseraFeatureEntry`, которая в `setup` или `reconcile` один раз, как появились
   строки, ставит срезы (выбор, подсветка, сессия правки) или идёт путём жеста
   (`row.setExpandedByUser`). Так сделаны `increasedContrastDemo` в
-  `Customization.IncreasedContrast.stories.tsx` и `submittedCellsSeed` в
+  `__mocks__/increasedContrast.ts` и `submittedCellsSeed` в
   `__tests__/performance/perf-cases.ts`. История открывается сразу в своём виде — в
   интерфейсе, в Chromatic и в тестах одинаково. `play` у `Playground`, если есть, только
   проверяет (дымовой тест требования) и начинается с `if (globals.catalog !== true)

@@ -55,7 +55,7 @@ drag-офсеты, ширина скроллбара) — они вычисля�
 переноса дефолтов в CSS); публично экспортированы `DATA_GRID_THEME_CLASS` и тип
 `ColorMode`.
 
-Витрина — история `Tessera/Theming` (`Theming.stories.tsx`) с color-контролами на
+Витрина — история `Tessera/Customization/Theming` (`Theming.stories.tsx`) с color-контролами на
 КАЖДЫЙ токен, сгруппированными по поверхностям переопределения (shadcn-мост →
 semantic → component; см. ADR 0019); значения собираются в инлайн-`style`.
 

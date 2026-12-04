@@ -24,7 +24,8 @@ import * as coreSkeleton from '../DataGrid.DataLoading.Skeleton.stories'
 import * as coreLongText from '../DataGrid.Core.LongText.stories'
 import * as coreTouch from '../DataGrid.Core.Touch.stories'
 import * as coreLoadError from '../DataGrid.DataLoading.LoadError.stories'
-import * as coreIncreasedContrast from '../Customization.IncreasedContrast.stories'
+import * as coreIncreasedContrast from '../DataGrid.Accessibility.IncreasedContrast.stories'
+import * as contrastRecipe from '../IncreasedContrastRecipe.dev.stories'
 import * as dataInfiniteScroll from '../DataGrid.DataLoading.InfiniteScroll.stories'
 import * as coreSizing from '../DataGrid.Core.Sizing.stories'
 import * as exportStories from '../DataGrid.Export.stories'
@@ -62,6 +63,7 @@ export const composed = {
   ...composeStories(coreTouch),
   ...composeStories(coreLoadError),
   ...composeStories(coreIncreasedContrast),
+  ...composeStories(contrastRecipe),
   ...composeStories(dataInfiniteScroll),
   ...composeStories(coreSizing),
   ...composeStories(exportStories),

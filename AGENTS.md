@@ -465,7 +465,7 @@ Chromium через Playwright, а **не** в jsdom, потому что вир
       поверх центральных, перетаскивание при соседях вне окна, клавиатура, токен линий между
       колонками, линия у каждого заголовка вложенной шапки, axe), модульный `oneHeadLayout` (NV8 — нет раскладки grid и
       `data-layout`), перф NV11 — в `scroll`, истории «Columns/Header groups — Wide groups» (S1) и
-      «Theming — Column dividers» (S2) ([ADR 0207](docs/decisions/0207-one-head-layout.md)).
+      «Customization/Theming — Column dividers» (S2) ([ADR 0207](docs/decisions/0207-one-head-layout.md)).
     - _Тонкая ячейка тела:_ `work-counters` (TN1 — ячейка ядра без слотов одним компонентом
       `BodyCell`), модульный `BodyCell.dom` (TN2–TN3 — слоты с записями, прежний DOM обёрток),
       TN4 — отчёт `perf:compare` в ADR ([ADR 0208](docs/decisions/0208-thin-body-cell.md)).
@@ -663,7 +663,7 @@ false`), `work-counters` (CO10), `play` историй «Columns/Dragging —
     - _Источник и смена темы:_ `theme-source` (TM1–TM10, TM12–TM13 — смена темы пропом и
       `.dark` у предка в одном кадре, плавное наведение, `colorMode` `auto`/`dark`/`light`,
       порталы и `color-scheme` по фактической теме, предупреждение о смеси палитр, axe,
-      гайд «Theming/Theme sources» — `play`; TM13 — меню перекрашивается в одном кадре и при поздней перерисовке темы порталов), перф TM11 — `performance/theme-source`
+      гайд «Customization/Theming/Theme sources» — `play`; TM13 — меню перекрашивается в одном кадре и при поздней перерисовке темы порталов), перф TM11 — `performance/theme-source`
       ([ADR 0090](docs/decisions/0090-theme-source-and-switching.md)).
     - _Локализация словарём:_ модульный `localization` (LC1–LC4 — строка или функция,
       подстановки `{имя}`, формы слова по `Intl.PluralRules` и `_zero`, числа и списки по

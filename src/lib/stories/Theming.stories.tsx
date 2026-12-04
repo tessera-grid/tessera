@@ -939,7 +939,7 @@ const colorArgTypes = (
   )
 
 const meta = {
-  title: 'Tessera/Theming',
+  title: 'Tessera/Customization/Theming',
   component: ThemingDemo,
   args: {
     loading: 'off',
@@ -1148,7 +1148,7 @@ const PaletteBoard = memo(() => (
 PaletteBoard.displayName = 'PaletteBoard'
 
 export const Palette: StoryObj<ThemingArgs> = {
-  name: 'Palette (swatches)',
+  name: 'Color tokens',
   render: () => <PaletteBoard />,
   // Контролы токенов относятся к Playground; для статичного борда прячем панель.
   parameters: { controls: { disable: true } },
@@ -1332,9 +1332,7 @@ const setRoles = (root: HTMLElement, roles: Record<string, string>) => {
   }
 }
 /** Приложение без своих цветов: роли палитры приложения не заданы. */
-const WITHOUT_PALETTE = Object.fromEntries(
-  APP_ROLES.map(role => [role, 'initial']),
-) as CSSProperties
+const WITHOUT_PALETTE_CSS = `.theming-without-app-palette { ${APP_ROLES.map(role => `${role}: initial`).join('; ')} }`
 const rawToken = (canvas: HTMLElement, token: string) =>
   getComputedStyle(wrapperOf(canvas)!).getPropertyValue(token).trim()
 
@@ -1348,13 +1346,17 @@ const PALETTE_GRID = {
   maxHeight: '360',
 } satisfies Partial<StoryProps>
 
-const DEFAULT_PALETTE: readonly DemoStoryStep[] = [
+const quickSearchField = (root: ParentNode) =>
+  root.querySelector<HTMLInputElement>('input[data-testid="quick-search"]')
+
+const APP_PALETTE_STEPS: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Приложение без палитры', en: 'An app without a palette' },
     hint: {
       ru: 'Приложение не задаёт свои цвета. Таблица берёт встроенную палитру: нейтральные поверхности и линии, акцент выбора и загрузки.',
       en: 'The app does not set its own colors. The table uses its built-in palette: neutral surfaces and lines, and an accent for selection and loading.',
     },
+    props: () => ({ gridClassName: 'theming-without-app-palette' }),
   },
   {
     title: { ru: 'Тёмная тема', en: 'Dark theme' },
@@ -1364,55 +1366,22 @@ const DEFAULT_PALETTE: readonly DemoStoryStep[] = [
     },
     props: () => ({ colorMode: 'dark' }),
   },
-]
-
-/** ADR 0191, S1: приложение без shadcn получает готовую палитру. */
-export const ThemingDefaultPalette: StoryObj<ThemingArgs> = {
-  name: 'Default palette',
-  args: { locale: 'en' },
-  parameters: { scenario: '0191/S1', ...guideControls() },
-  render: storyArgs => (
-    <div style={WITHOUT_PALETTE}>
-      <DemoStory
-        title={{ ru: 'Палитра по умолчанию', en: 'Default palette' }}
-        steps={DEFAULT_PALETTE}
-        args={guideArgs(
-          PALETTE_GRID,
-          storyArgs as Pick<StoryProps, 'colorMode' | 'locale'>,
-        )}
-      />
-    </div>
-  ),
-  play: async ({ canvasElement: canvas, globals, step }) => {
-    if (globals.catalog !== true) return
-    await step(DEFAULT_PALETTE[0]!.title.ru, async () => {
-      await until(() => expect(wrapperOf(canvas)).not.toBeNull())
-      const shade = globals.theme === 'dark' ? 'oklch(70.7%' : 'oklch(54.6%'
-      await until(() =>
-        expect(rawToken(canvas, '--tsr-sys-info')).toContain(shade),
-      )
-      await settle()
-    })
-    await step(DEFAULT_PALETTE[1]!.title.ru, async () => {
-      await guideNext(canvas)
-      await until(() => expect(schemeOf(canvas)).toBe('dark'))
-      await until(() =>
-        expect(rawToken(canvas, '--tsr-sys-info')).toContain('oklch(70.7%'),
-      )
-      await settle()
-    })
-  },
-}
-
-const quickSearchField = (root: ParentNode) =>
-  root.querySelector<HTMLInputElement>('input[data-testid="quick-search"]')
-
-const SHADCN_PALETTE: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Палитра приложения', en: 'The app palette' },
     hint: {
       ru: 'Приложение использует стандартную тему shadcn. Таблица берёт из неё текст, поверхности, линии и цвет ошибки и выглядит частью приложения.',
       en: 'The app uses the standard shadcn theme. The table takes the text, surfaces, lines, and error color from it and looks like part of the app.',
+    },
+    props: ({ args }) => ({
+      gridClassName: undefined,
+      colorMode: args.colorMode,
+    }),
+    enter: root => {
+      const checkbox = root.querySelector<HTMLElement>(
+        '.data-grid__body-row [role="checkbox"][aria-checked="false"], .data-grid__body-row input[type="checkbox"]:not(:checked)',
+      )
+      if (!root.querySelector('.data-grid__body-row[data-selected="true"]'))
+        checkbox?.click()
     },
   },
   {
@@ -1444,39 +1413,74 @@ const SHADCN_PALETTE: readonly DemoStoryStep[] = [
   },
 ]
 
-/** ADR 0191, S2: таблица берёт цвета приложения, контраст и кольцо фокуса держатся. */
-export const ThemingShadcnPalette: StoryObj<ThemingArgs> = {
-  name: 'App palette',
+export const ThemingUseAppPalette: StoryObj<ThemingArgs> = {
+  name: 'Use your app palette',
   args: { locale: 'en' },
-  parameters: { scenario: '0191/S2', ...guideControls() },
+  parameters: { scenario: '0191/S1', ...guideControls() },
   render: storyArgs => (
-    <DemoStory
-      title={{ ru: 'Палитра приложения', en: 'The app palette' }}
-      steps={SHADCN_PALETTE}
-      args={guideArgs(
-        { ...PALETTE_GRID, enableQuickSearch: true },
-        storyArgs as Pick<StoryProps, 'colorMode' | 'locale'>,
-      )}
-    />
+    <>
+      <style>{WITHOUT_PALETTE_CSS}</style>
+      <DemoStory
+        title={{
+          ru: 'Используйте палитру приложения',
+          en: 'Use your app palette',
+        }}
+        steps={APP_PALETTE_STEPS}
+        args={guideArgs(
+          { ...PALETTE_GRID, enableQuickSearch: true },
+          storyArgs as Pick<StoryProps, 'colorMode' | 'locale'>,
+        )}
+      />
+    </>
   ),
   play: async ({ canvasElement: canvas, globals, step }) => {
     if (globals.catalog !== true) return
-    await step(SHADCN_PALETTE[0]!.title.ru, async () => {
+    let firstGrid: HTMLElement | null = null
+    await step(APP_PALETTE_STEPS[0]!.title.ru, async () => {
       await until(() => expect(wrapperOf(canvas)).not.toBeNull())
+      firstGrid = wrapperOf(canvas)
+      const shade = globals.theme === 'dark' ? 'oklch(70.7%' : 'oklch(54.6%'
+      await until(() =>
+        expect(rawToken(canvas, '--tsr-sys-info')).toContain(shade),
+      )
       await settle()
     })
-    await step(SHADCN_PALETTE[1]!.title.ru, async () => {
+    await step(APP_PALETTE_STEPS[1]!.title.ru, async () => {
+      await guideNext(canvas)
+      await until(() => expect(schemeOf(canvas)).toBe('dark'))
+      await until(() =>
+        expect(rawToken(canvas, '--tsr-sys-info')).toContain('oklch(70.7%'),
+      )
+      await settle()
+    })
+    await step(APP_PALETTE_STEPS[2]!.title.ru, async () => {
+      await guideNext(canvas)
+      await until(() =>
+        expect(
+          canvas.querySelector('.data-grid__body-row[data-selected="true"]'),
+        ).not.toBeNull(),
+      )
+      await until(() => expect(rawToken(canvas, '--background')).not.toBe(''))
+      await until(() =>
+        expect(rawToken(canvas, '--tsr-sys-bg')).toBe(
+          rawToken(canvas, '--background'),
+        ),
+      )
+      await settle()
+    })
+    await step(APP_PALETTE_STEPS[3]!.title.ru, async () => {
       await guideNext(canvas)
       await until(() =>
         expect(rawToken(canvas, '--tsr-sys-accent')).toBe(APP_PRIMARY),
       )
       await settle()
     })
-    await step(SHADCN_PALETTE[2]!.title.ru, async () => {
+    await step(APP_PALETTE_STEPS[4]!.title.ru, async () => {
       await guideNext(canvas)
       await until(() =>
         expect(document.activeElement).toBe(quickSearchField(canvas)),
       )
+      expect(wrapperOf(canvas)).toBe(firstGrid)
       expect(rawToken(canvas, '--tsr-sys-ring')).not.toContain(APP_RING)
       await settle()
     })
