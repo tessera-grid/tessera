@@ -64,6 +64,9 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'browser',
+          // A full run also starts the touch and Storybook browsers. Keep layout and
+          // keyboard tests out of their startup/compilation work, as in Linux CI.
+          sequence: { groupOrder: 2 },
           include: ['src/**/*.{test,spec}.{ts,tsx}'],
           // Исключаем модульные тесты — у них проект `unit` — и перф-тесты: те меряются
           // на PROD-сборке отдельным vitest.perf.config.ts (dev-сборка завышает работу
@@ -107,6 +110,7 @@ export default defineConfig({
         test: {
           // Экран с касаниями в Chromium (ADR 0086): без наведения, грубый указатель.
           name: 'touch',
+          sequence: { groupOrder: 1 },
           include: [TOUCH_SUITE],
           setupFiles: ['./vitest.setup.ts'],
           fileParallelism: false,
@@ -135,6 +139,7 @@ export default defineConfig({
           ],
           test: {
             name: theme === 'light' ? 'storybook' : 'storybook-dark',
+            sequence: { groupOrder: 3 },
             setupFiles: ['./.storybook/vitest.setup.ts'],
             fileParallelism: false,
             browser: {

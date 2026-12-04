@@ -226,8 +226,8 @@ describe('Касания (ADR 0086)', () => {
       expect(head.querySelector(selector), selector).toBeNull()
     }
 
-    const kebab = head.querySelector<HTMLElement>('[data-action-menu]')!
-    await touch.realTap(center(kebab))
+    const kebab = () => head.querySelector<HTMLElement>('[data-action-menu]')!
+    await touch.realTap(await settledCenter(kebab))
     await expect.poll(menu, { timeout: 5000 }).toBeTruthy()
     const sort = [
       ...menu()!.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
