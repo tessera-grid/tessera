@@ -105,7 +105,7 @@ import { columnShiftVars } from './columnSizes'
 import { DataGridTable } from './DataGridTable'
 import { rowsGetterOf } from './rowsGetter'
 import { StatusBar } from './StatusBar/StatusBar'
-import { getTableHeight } from './getTableHeight'
+import { getTableHeight, initialSkeletonBodyHeight } from './getTableHeight'
 import { useScrollbarWidthVar } from './useScrollbarWidthVar'
 import { useFlexColumns } from './useFlexColumns'
 import { usePendingWave, useSkeletonWave } from './useSkeletonWave'
@@ -712,6 +712,17 @@ const DataGridView = <D extends LabelDictionary = LabelDictionary>({
                             leafColumns={leafColumns}
                             virtualRows={virtualRows}
                             rowHeight={heights.row}
+                            skeletonBodyHeight={
+                              showSkeleton
+                                ? initialSkeletonBodyHeight(
+                                    { height, maxHeight },
+                                    headHeight,
+                                    options.enableFooter ? heights.row : 0,
+                                    enableToolbar,
+                                    hasStatusBar,
+                                  )
+                                : undefined
+                            }
                             visibleRows={rowVirtualizer.range}
                             virtualColumns={virtualColumns}
                             columnStarts={columnStarts}

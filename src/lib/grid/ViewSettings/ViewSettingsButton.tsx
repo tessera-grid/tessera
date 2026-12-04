@@ -7,7 +7,7 @@ import type { ToolbarComponentProps } from '../../core/createSlots'
 import { useLazyPopover } from '../../core/lazyOpening'
 import { useLocalization } from '../../core/localization'
 import { useTableState } from '../../core/reactivity'
-import { isWaitingForColumns } from '../../core/skeletonOptions'
+import { showColumnControlSkeleton } from '../../core/skeletonOptions'
 import { dataColumnsOf } from '../../core/stubs'
 import {
   shownViewSettingsSections,
@@ -50,7 +50,7 @@ export const ViewSettingsButton = ({ table }: ToolbarComponentProps) => {
     },
   )
 
-  if (isWaitingForColumns(table)) {
+  if (showColumnControlSkeleton(table)) {
     return <ToolbarSkeleton data-testid="view-settings-skeleton" />
   }
 

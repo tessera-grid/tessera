@@ -14,6 +14,54 @@ const COLD_IMPORT_TIMEOUT = 60_000
 
 describe('Серверный рендер', () => {
   it(
+    'SL5: заданные строки и ячейки скелета видны до измерения таблицы',
+    async () => {
+      const { DataGrid, useCreateTable } = await import('../../index')
+      function LoadingTable({
+        height,
+        panels = false,
+        rowsCount = 'auto',
+      }: {
+        height: number | string
+        panels?: boolean
+        rowsCount?: 'auto' | number
+      }) {
+        const table = useCreateTable({
+          columns: [{ id: 'name', accessorKey: 'name', header: 'Название' }],
+          data: [{ id: 'row-1', name: 'Данные после загрузки' }],
+          loading: 'initial',
+          rowHeight: 50,
+          headerHeight: 50,
+          enableToolbar: panels,
+          enableStatusBar: panels,
+          enableFooter: panels,
+          skeletonOptions: { rowsCount },
+        })
+        return <DataGrid table={table} height={height} />
+      }
+      const html = renderToString(<LoadingTable height={240} rowsCount={3} />)
+      expect(html.match(/data-grid__body-row--skeleton/g)).toHaveLength(3)
+      expect(html.match(/data-grid__body-cell--skeleton/g)).toHaveLength(3)
+      expect(html).toContain('Название')
+      expect(html).not.toContain('Данные после загрузки')
+      for (const [height, panels, expected] of [
+        [240, false, 4],
+        ['440px', false, 8],
+        [240, true, 1],
+        [100, true, 0],
+      ] as const) {
+        const markup = renderToString(
+          <LoadingTable height={height} panels={panels} />,
+        )
+        expect(
+          markup.match(/data-grid__body-row--skeleton/g) ?? [],
+        ).toHaveLength(expected)
+      }
+    },
+    COLD_IMPORT_TIMEOUT,
+  )
+
+  it(
     'EV6: входы `.`, `/plugins` и `/ui` импортируются в среде без window, document и navigator',
     async () => {
       // Глобалы есть, но пусты — как в node и воркерах: `typeof` в защищённом коде видит

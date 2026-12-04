@@ -68,6 +68,7 @@ const NAME_FILTER = [
 ]
 
 interface HostProps {
+  columnControls?: boolean
   loading?: 'initial' | false
   columns?: unknown[]
   data?: Row[]
@@ -114,6 +115,7 @@ const Host = ({
     getRowId: (row: Row) => row.id,
     plugins: plugins as never,
     loading,
+    skeletonOptions: { columnControls: options.columnControls },
     dataMode: {
       filtering: options.server ? 'server' : 'client',
       search: options.server ? 'server' : 'client',
@@ -259,6 +261,19 @@ describe('Тулбар до прихода данных (ADR 0122)', () => {
     await expect.poll(searchInput).not.toBeNull()
     expect(searchInput()!.getAttribute('aria-disabled')).toBe('true')
     expect(byTestId('quick-search-skeleton')).toBeNull()
+  })
+
+  test('TF2, TF3: при известной схеме можно показать скелеты контролов до готовности таблицы', async () => {
+    const screen = await render(<Host columnControls />)
+    await expect.poll(() => byTestId('quick-search-skeleton')).not.toBeNull()
+    expect(byTestId('view-settings-skeleton')).not.toBeNull()
+    expect(document.querySelector('.data-grid__head')?.textContent).toContain(
+      'City',
+    )
+    await screen.rerender(<Host columnControls loading={false} data={ROWS} />)
+    await expect.poll(() => byTestId('quick-search-skeleton')).toBeNull()
+    expect(byTestId('view-settings-skeleton')).toBeNull()
+    expect(settingsButton()).not.toBeNull()
   })
 
   test('TF3: «Настройки вида» при неизвестных колонках — скелет иконки в центре места кнопки тулбара; колонки известны — кнопка доступна, раздел «Колонки» по описанию колонок', async () => {

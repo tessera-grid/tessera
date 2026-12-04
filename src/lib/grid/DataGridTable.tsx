@@ -45,6 +45,7 @@ interface DataGridTableProps {
   virtualRows: VirtualItem[]
   /** Высота строки, px: строки групп и их липкие копии (ADR 0218, §8). */
   rowHeight: number
+  skeletonBodyHeight?: number
   /** Видимые строки окна (ADR 0203). */
   visibleRows: { startIndex: number; endIndex: number } | null
   virtualColumns: VirtualItem[]
@@ -76,6 +77,7 @@ export const DataGridTable = ({
   leafColumns,
   virtualRows,
   rowHeight,
+  skeletonBodyHeight,
   visibleRows,
   virtualColumns,
   columnStarts,
@@ -246,6 +248,8 @@ export const DataGridTable = ({
         {skeleton ? (
           <SkeletonBody
             table={table}
+            initialBodyHeight={skeletonBodyHeight}
+            initialRowHeight={rowHeight}
             leafColumns={leafColumns}
             virtualColumns={virtualColumns}
           />

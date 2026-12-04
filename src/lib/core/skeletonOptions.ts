@@ -9,6 +9,8 @@ export interface SkeletonOptions {
   rowsCount?: number | 'auto'
   /** Skeleton columns when the grid has no columns of its own (`columns: []`). */
   columnsCount?: number
+  /** Show loading placeholders for search and view settings even when columns are known. */
+  columnControls?: boolean
 }
 
 export const SKELETON_COLUMNS_COUNT = 8
@@ -18,6 +20,7 @@ export const SKELETON_ROWS_COUNT = 12
 export const DEFAULT_SKELETON_OPTIONS: Required<SkeletonOptions> = {
   rowsCount: 'auto',
   columnsCount: SKELETON_COLUMNS_COUNT,
+  columnControls: false,
 }
 
 export const resolveSkeletonOptions = (
@@ -25,12 +28,16 @@ export const resolveSkeletonOptions = (
 ): Required<SkeletonOptions> => ({
   rowsCount: options?.rowsCount ?? DEFAULT_SKELETON_OPTIONS.rowsCount,
   columnsCount: options?.columnsCount ?? DEFAULT_SKELETON_OPTIONS.columnsCount,
+  columnControls:
+    options?.columnControls ?? DEFAULT_SKELETON_OPTIONS.columnControls,
 })
 
 export interface SkeletonRowCountParams {
   rowsCount: number | 'auto'
   /** Высота тела, доступная строкам (без шапки и футера), px. */
   bodyHeight: number
+  /** У грида задан предел в пикселях: даже нулевая доступная область известна. */
+  bounded?: boolean
   rowHeight: number
   /** Размер страницы, если подключена пагинация. */
   pageSize?: number
@@ -40,6 +47,7 @@ export interface SkeletonRowCountParams {
 export const getSkeletonRowCount = ({
   rowsCount,
   bodyHeight,
+  bounded = false,
   rowHeight,
   pageSize,
 }: SkeletonRowCountParams): number => {
@@ -49,10 +57,10 @@ export const getSkeletonRowCount = ({
   const paged = pageSize !== undefined && pageSize > 0
   // Высота меньше строки — область растёт по содержимому, считать не из чего: строк —
   // страница, без пагинации — запасное число.
-  if (rowHeight <= 0 || bodyHeight < rowHeight) {
+  if (rowHeight <= 0 || (!bounded && bodyHeight < rowHeight)) {
     return paged ? pageSize : SKELETON_ROWS_COUNT
   }
-  const fit = Math.ceil(bodyHeight / rowHeight)
+  const fit = Math.max(0, Math.ceil(bodyHeight / rowHeight))
   return paged ? Math.min(fit, pageSize) : fit
 }
 
@@ -148,7 +156,14 @@ export const isSkeletonShown = (table: unknown): boolean => {
  * Первая загрузка, а колонок ещё нет — приложение получает их с сервера (`columns: []`):
  * контролам тулбара над колонками опереться не на что (ADR 0122, TF2–TF3).
  */
-export const isWaitingForColumns = (table: unknown): boolean =>
-  isSkeletonShown(table) &&
-  (table as { getAllLeafColumns: () => unknown[] }).getAllLeafColumns()
-    .length === 0
+export const showColumnControlSkeleton = (table: unknown): boolean => {
+  const t = table as {
+    options: { skeletonOptions?: SkeletonOptions }
+    getAllLeafColumns: () => unknown[]
+  }
+  return (
+    isSkeletonShown(table) &&
+    (t.options.skeletonOptions?.columnControls === true ||
+      t.getAllLeafColumns().length === 0)
+  )
+}

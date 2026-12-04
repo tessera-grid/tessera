@@ -21,6 +21,7 @@ import {
   getSkeletonTreeRows,
   isSkeletonParentRow,
   resolveSkeletonOptions,
+  SKELETON_ROWS_COUNT,
 } from '../core/skeletonOptions'
 import { ESTIMATE_SIZE } from '../core/virtualization/measureRows'
 import { isIndentColumn } from './cellExpandingStyles'
@@ -413,6 +414,8 @@ export const SkeletonRows = memo(
 SkeletonRows.displayName = 'SkeletonRows'
 
 interface SkeletonBodyProps {
+  initialBodyHeight?: number
+  initialRowHeight: number
   table: Table<any, any>
   leafColumns: Column<any, any, unknown>[]
   virtualColumns: VirtualItem[]
@@ -425,7 +428,13 @@ const readRowHeight = (node: HTMLElement) =>
   ) || ESTIMATE_SIZE
 
 export const SkeletonBody = memo(
-  ({ table, leafColumns, virtualColumns }: SkeletonBodyProps) => {
+  ({
+    table,
+    leafColumns,
+    virtualColumns,
+    initialBodyHeight,
+    initialRowHeight,
+  }: SkeletonBodyProps) => {
     const rootRef = useRef<HTMLDivElement>(null)
     const { options } = table
     const { rowsCount, columnsCount } = resolveSkeletonOptions(
@@ -468,14 +477,15 @@ export const SkeletonBody = memo(
 
     // Строки разной высоты — скелет высотой оценки (ADR 0218, §8).
     const estimate = estimatedRowHeightOf(table)
-    const rowCount = space
-      ? getSkeletonRowCount({
-          rowsCount,
-          bodyHeight: space.body,
-          rowHeight: estimate ?? space.row,
-          pageSize,
-        })
-      : 0
+    const rowHeight = estimate ?? space?.row ?? initialRowHeight
+    const rowCount = getSkeletonRowCount({
+      rowsCount,
+      bodyHeight:
+        space?.body ?? initialBodyHeight ?? rowHeight * SKELETON_ROWS_COUNT,
+      bounded: initialBodyHeight !== undefined,
+      rowHeight,
+      pageSize,
+    })
 
     const hasColumns = leafColumns.length > 0
     const treeRows =

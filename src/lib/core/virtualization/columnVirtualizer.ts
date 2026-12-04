@@ -7,6 +7,7 @@ import {
 
 import type { Column, Table } from '../../types'
 import { getDisplayColumns } from '../displayColumns'
+import { SKELETON_COLUMNS_COUNT } from '../skeletonOptions'
 import { useTableState } from '../reactivity'
 import { useColumnRangeExtractor } from './columnRangeExtractor'
 import { useIsomorphicLayoutEffect } from '../../util/useIsomorphicLayoutEffect'
@@ -72,7 +73,19 @@ export const useColumnVirtualizer = ({
   const [windowFlush] = useState(() =>
     createWindowFlush(() => isIncremental(latestTable.current)),
   )
+  // До первого замера скелету первой загрузки нужно начальное окно
+  // колонок: его разделяют шапка и тело. В браузере ширину уточняет виртуализатор.
+  const [initialRect] = useState(() => ({
+    width:
+      table.options.loading === 'initial'
+        ? displayColumns
+            .slice(0, SKELETON_COLUMNS_COUNT)
+            .reduce((width, column) => width + column.getSize(), 0)
+        : 0,
+    height: 0,
+  }))
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
+    initialRect,
     count: displayColumns.length,
     estimateSize: getEstimateSize,
     getItemKey,

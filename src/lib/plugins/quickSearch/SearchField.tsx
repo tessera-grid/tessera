@@ -18,7 +18,7 @@ import {
   searchColumnLabel,
   searchColumnsOf,
 } from '../../shared/filtering/searchColumns'
-import { isWaitingForColumns } from '../../core/skeletonOptions'
+import { showColumnControlSkeleton } from '../../core/skeletonOptions'
 import { ToolbarSkeleton } from '../../ui/ToolbarButton'
 import { Field, SearchField as KitSearchField } from '../../ui/Field/Field'
 import { useDebouncedCallback } from '../../util/useDebouncedCallback'
@@ -83,7 +83,7 @@ export const SearchField = ({ table }: ToolbarComponentProps) => {
     inputRef.current?.focus()
   }
 
-  if (isWaitingForColumns(table)) {
+  if (showColumnControlSkeleton(table)) {
     return <ToolbarSkeleton kind="field" data-testid="quick-search-skeleton" />
   }
 
