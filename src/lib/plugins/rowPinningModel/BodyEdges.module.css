@@ -19,13 +19,15 @@
 
 .top {
   top: var(--tsr-comp-head-height);
-  border-radius: 0 0 var(--tsr-comp-sticky-radius) var(--tsr-comp-sticky-radius);
+  border-bottom-left-radius: var(--tsr-comp-sticky-radius);
+  border-bottom-right-radius: var(--tsr-comp-sticky-radius);
   box-shadow: 0 1px 0 var(--tsr-comp-pinned-row-divider);
 }
 
 .bottom {
   bottom: 0;
-  border-radius: var(--tsr-comp-sticky-radius) var(--tsr-comp-sticky-radius) 0 0;
+  border-top-left-radius: var(--tsr-comp-sticky-radius);
+  border-top-right-radius: var(--tsr-comp-sticky-radius);
   box-shadow: 0 -1px 0 var(--tsr-comp-pinned-row-divider);
 }
 

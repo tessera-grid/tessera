@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
-import { expect, within } from 'storybook/test'
-import { dragRowOnto, OVERLAY, DRAG_FILL } from './rowDragging.dnd'
+import { expect, userEvent, within } from 'storybook/test'
+import { dragRowOnto, OVERLAY, DRAG_FILL, HANDLE } from './rowDragging.dnd'
 import { checkStep, setSearch } from './__mocks__/pinningGuide'
 import ruLabels from './__mocks__/localization.ru.json'
 import { rowPinning, rowPinningModel } from '../plugins'
@@ -92,6 +92,19 @@ const RestoreSteps: readonly DemoStoryStep[] = [
         ).toHaveTextContent('Leo')
         expect(root.querySelector('.data-grid__body')).toHaveTextContent('Anna')
       })
+      const scroller = root.querySelector<HTMLElement>('.data-grid__container')!
+      const edgeTop = (side: string) =>
+        root
+          .querySelector(`[data-body-edge="${side}"] [data-row-id]`)!
+          .getBoundingClientRect().top
+      const top = edgeTop('top')
+      const bottom = edgeTop('bottom')
+      scroller.scrollTop = 420
+      await checkStep(() => {
+        expect(scroller.scrollTop).toBeGreaterThan(300)
+        expect(Math.abs(edgeTop('top') - top)).toBeLessThanOrEqual(1)
+        expect(Math.abs(edgeTop('bottom') - bottom)).toBeLessThanOrEqual(1)
+      })
     }),
   },
 ]
@@ -127,21 +140,6 @@ export const PinningRestore: StoryObj<StoryProps> = {
     await step(RestoreSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
       await stepDone(canvasElement)
-      const scroller = canvasElement.querySelector<HTMLElement>(
-        '.data-grid__container',
-      )!
-      const edgeTop = (side: string) =>
-        canvasElement
-          .querySelector(`[data-body-edge="${side}"] [data-row-id]`)!
-          .getBoundingClientRect().top
-      const top = edgeTop('top')
-      const bottom = edgeTop('bottom')
-      scroller.scrollTop = 420
-      await checkStep(() => {
-        expect(scroller.scrollTop).toBeGreaterThan(300)
-        expect(Math.abs(edgeTop('top') - top)).toBeLessThanOrEqual(1)
-        expect(Math.abs(edgeTop('bottom') - bottom)).toBeLessThanOrEqual(1)
-      })
     })
   },
 }
@@ -425,17 +423,22 @@ const LimitSteps: readonly DemoStoryStep[] = [
       en: 'The only slot is taken. The pin action on the second row is disabled.',
     },
     enter: stepAction(async canvasElement => {
-      const pinButton = await findPinItem(
-        canvasElement,
-        new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
-        firstId,
+      const pinTop = new RegExp(
+        'pin to top|' + ruLabels['rowPinning.pinTop'],
+        'i',
       )
+      const available = await findPinItem(canvasElement, pinTop, 'item-id-1')
+      expect(available.matches(':disabled, [aria-disabled="true"]')).toBe(false)
+      await userEvent.keyboard('{Escape}')
+      await checkStep(() =>
+        expect(
+          within(canvasElement.ownerDocument.body).queryByRole('menu'),
+        ).toBeNull(),
+      )
+      const pinButton = await findPinItem(canvasElement, pinTop, firstId)
+      expect(pinButton.matches(':disabled, [aria-disabled="true"]')).toBe(false)
       pinButton.click()
-      const button = await findPinItem(
-        canvasElement,
-        new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
-        'item-id-1',
-      )
+      const button = await findPinItem(canvasElement, pinTop, 'item-id-1')
       expect(button.matches(':disabled, [aria-disabled="true"]')).toBe(true)
     }),
   },
@@ -453,13 +456,9 @@ export const PinningLimit: StoryObj<StoryProps> = {
   play: async ({ canvasElement, globals, step }) => {
     if (globals.catalog !== true) return
     await step(LimitSteps[0]!.title.ru, async () => {
-      expect(
-        await findPinItem(
-          canvasElement,
-          new RegExp('pin to top|' + ruLabels['rowPinning.pinTop'], 'i'),
-          'item-id-1',
-        ),
-      ).not.toBeDisabled()
+      await checkStep(() =>
+        expect(rowOf(canvasElement, 'item-id-1')).toBeInTheDocument(),
+      )
     })
     await step(LimitSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)
@@ -650,6 +649,18 @@ const ReorderSteps: readonly DemoStoryStep[] = [
       en: 'Drag Maya by the row handle onto Ben. Both rows stay pinned to the top.',
     },
     enter: stepAction(async canvasElement => {
+      // Fresh steps can mount before the lazy drag boundary and its handles.
+      await checkStep(() => {
+        expect(rowOf(canvasElement)?.querySelector(HANDLE)).toBeInTheDocument()
+        expect(rowOf(canvasElement, 'item-id-0')).toBeInTheDocument()
+        expect(rowOf(canvasElement, 'item-id-1')).toBeInTheDocument()
+      })
+      await dragRowOnto(rowOf(canvasElement), rowOf(canvasElement, 'item-id-0'))
+      await checkStep(() =>
+        expect(
+          canvasElement.querySelector('[data-body-edge=top]'),
+        ).toHaveTextContent(/Maya.*Ben/),
+      )
       await dragRowOnto(
         rowOf(canvasElement),
         rowOf(canvasElement, 'item-id-1'),
@@ -732,10 +743,6 @@ export const PinningReorder: StoryObj<StoryProps> = {
           canvasElement.querySelector('[data-body-edge=top]'),
         ).toHaveTextContent(/Maya.*Ben/)
       })
-      await dragRowOnto(rowOf(canvasElement), rowOf(canvasElement, 'item-id-0'))
-      expect(
-        canvasElement.querySelector('[data-body-edge=top]'),
-      ).toHaveTextContent(/Maya.*Ben/)
     })
     await step(ReorderSteps[1]!.title.ru, async () => {
       await guideNext(canvasElement)

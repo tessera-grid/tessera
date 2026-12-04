@@ -3,6 +3,7 @@ import type { RowAction, DisabledResult } from '../../core/headerActions'
 import { announcerLabels } from '../../core/announcer'
 import { changePin } from './changePin'
 import { cancelMenuAction } from '../../core/headerActions/actionStatus'
+import { pinLimitReached } from '../rowPinningModel/capacity'
 import { ENGLISH_LABELS } from '../../core/localization'
 import { useIcons } from '../../ui/icons'
 import type { Row } from '../../types'
@@ -73,14 +74,10 @@ const pinAction = (side: 'top' | 'bottom'): RowAction => {
       // Unpinning returns the row to the list: no limit or app rule applies.
       if (pinned === side) return false
       const t = table as unknown as PinTable
-      const state = t.atoms.rowPinning.get()
       const labels = rowPinningLabels(announcerLabels(table) ?? ENGLISH_LABELS)
       if (row.subRows.length || row.getIsGrouped?.() || row.getCanExpand?.())
         return { kind: 'forbidden', reason: labels.hasChildren }
-      if (
-        !pinned &&
-        state.top.length + state.bottom.length >= t.options.maxPinnedRows
-      ) {
+      if (!pinned && pinLimitReached(t, row.id)) {
         return {
           kind: 'forbidden',
           reason: limitReason(t, labels),

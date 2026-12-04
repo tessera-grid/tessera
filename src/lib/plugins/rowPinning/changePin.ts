@@ -2,6 +2,7 @@ import { readPluginHooks } from '../../core/definePlugin'
 import { flashOutcome } from '../../core/flashes/flashFeature'
 import type { Row, Table } from '../../types'
 import type { PinPosition, PinTable } from '../rowPinningModel'
+import { reservePin, releasePin } from '../rowPinningModel/capacity'
 import type { RowPinningOptions } from './index'
 
 const pending = new WeakMap<object, Map<string, () => void>>()
@@ -26,6 +27,7 @@ export const changePin = (
   const controller = new AbortController()
   const replace = () => {
     controller.abort()
+    finish()
     cancelAction?.()
   }
   operations.set(row.id, replace)
@@ -33,7 +35,10 @@ export const changePin = (
     !controller.signal.aborted && operations.get(row.id) === replace
   const finish = () => {
     signal?.removeEventListener('abort', stop)
-    if (operations.get(row.id) === replace) operations.delete(row.id)
+    if (operations.get(row.id) === replace) {
+      releasePin(t, row.id)
+      operations.delete(row.id)
+    }
   }
   const destination = position ? t.atoms.rowPinning.get()[position] : []
   const lastIndex =
@@ -64,8 +69,9 @@ export const changePin = (
     finish()
   }
   signal?.addEventListener('abort', stop, { once: true })
-  table.pinRow(row.id, position, index)
   try {
+    if (previous && !position) reservePin(t, row.id)
+    table.pinRow(row.id, position, index)
     const result = readPluginHooks<RowPinningOptions>(
       table,
       'rowPinning',

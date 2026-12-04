@@ -11674,6 +11674,12 @@ export const HighContrastPinningReorderStep2 = {
   tags: ['!test'],
 }
 
+export const HighContrastPinningReorderStep3 = {
+  ...twinStep(rowsPinningStories, rowsPinningStories.PinningReorder, 3),
+  name: 'Rows/Pinning — Reorder, step 3',
+  tags: ['!test'],
+}
+
 export const HighContrastPinningFilterHideStep1 = {
   ...twinStep(rowsPinningStories, rowsPinningStories.PinningFilterHide, 1),
   name: 'Rows/Pinning — Filter Hide, step 1',

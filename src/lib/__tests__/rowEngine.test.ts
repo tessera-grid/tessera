@@ -196,7 +196,11 @@ describe('Движок строк (ADR 0200)', () => {
       data,
       initialState: { pagination: { pageIndex: 0, pageSize: 20 } },
     })
-    const center = () => table.getRowSource().rows().map((row: Item) => row.id)
+    const center = () =>
+      table
+        .getRowSource()
+        .rows()
+        .map((row: Item) => row.id)
     const top = () => pinnedEdges(table).top.map(row => row.id)
     table.pinRow('1', 'top')
     expect(table.getPageCount()).toBe(2)
@@ -217,9 +221,12 @@ describe('Движок строк (ADR 0200)', () => {
 
   it('RPN6: keep shows pins on top of a full page; data views count rows in data order', () => {
     for (const visibility of ['hide', 'keep'] as const) {
-      const table = build([rowPinningModel({ visibility }), paginationModel()], {
-        initialState: { pagination: { pageIndex: 0, pageSize: 3 } },
-      })
+      const table = build(
+        [rowPinningModel({ visibility }), paginationModel()],
+        {
+          initialState: { pagination: { pageIndex: 0, pageSize: 3 } },
+        },
+      )
       table.pinRow('a', 'bottom')
       expect(ids({ rows: table.getRowSource().rows() })).toEqual(
         visibility === 'keep' ? ['b', 'c', 'd'] : ['b', 'c'],

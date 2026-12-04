@@ -17,6 +17,8 @@ import {
 
 export { hiddenPins } from './pinnedStage'
 import { BodyEdges } from './BodyEdges'
+import { pinLimitReached } from './capacity'
+import { createDataPage } from '../../core/rowEngine/engine'
 import { withWrappers } from '../../core/pluginWrappers'
 
 import type { ComponentType, ReactNode } from 'react'
@@ -140,6 +142,7 @@ const tesseraRowPinningFeature: TableFeature = {
     }
     const beforePage = pageTable.getPrePaginatedRowModel
     const project = createPinnedStage(t)
+    const dataPage = createDataPage(t)
     const paged = () => !!t.options.pagedRows
     const keep = () => t.options.rowPinVisibility === 'keep'
     // 'keep' takes pins out before the page is cut, so they stay outside the page size.
@@ -150,7 +153,7 @@ const tesseraRowPinningFeature: TableFeature = {
     }
     assignTableAPIs('tesseraRowPinningFeature', table, {
       table_projectDataRows: {
-        fn: (base: RowSource) => dataRowsBeforePinning(t, base),
+        fn: (base: RowSource) => dataRowsBeforePinning(t, base, dataPage),
       },
       table_projectNavigationRows: {
         fn: (source: RowSource<Row<any, any>>) =>
@@ -219,11 +222,7 @@ const tesseraRowPinningFeature: TableFeature = {
               row?.getCanExpand?.()
             )
               return
-            if (
-              !previous &&
-              state.top.length + state.bottom.length >= t.options.maxPinnedRows
-            )
-              return
+            if (!previous && pinLimitReached(t, id)) return
           }
           const next = { ...state }
           if (previous)

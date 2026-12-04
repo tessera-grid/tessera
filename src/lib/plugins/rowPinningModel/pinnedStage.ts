@@ -1,5 +1,4 @@
 import type { RowSource } from '../../core/rowSource'
-import { engineOf } from '../../core/rowEngine/engine'
 import type { Row } from '../../types'
 import { childrenOf, setChildren } from '../../core/rowEngine/displayChildren'
 import { rowsOf } from '../../core/rowEngine/rows'
@@ -161,15 +160,20 @@ export const hiddenPins = (
     }
   const sorted = rowsOf<ModelRow>(table, 'sorted')
   const filtered = hidden.filter(id => !sorted.byId(id)).length
-  return { filtered, otherPages: hidden.length - filtered, total: hidden.length }
+  return {
+    filtered,
+    otherPages: hidden.length - filtered,
+    total: hidden.length,
+  }
 }
 
 export const dataRowsBeforePinning = <TRow>(
   table: PinTable,
   base: RowSource<TRow>,
+  dataPage: () => unknown,
 ): RowSource<TRow> => {
   if (table.options.getRowSource) return base
-  const model = engineOf(table).dataPage() as { rows: TRow[] }
+  const model = dataPage() as { rows: TRow[] }
   return {
     ...base,
     count: () => model.rows.length,

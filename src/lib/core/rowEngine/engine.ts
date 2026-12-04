@@ -94,8 +94,8 @@ export interface RowEngine {
   input: (id: StageId) => unknown
   /** Выход последней стадии — строки тела. */
   last: () => unknown
-  /** Page in data order, before moving rows to the edges. */
-  dataPage: () => unknown
+  /** Input to pagination in data order, before projecting the body center. */
+  beforePage: () => unknown
   /** Конвейер досчитан: записи смен моделей отпускают прежние модели и строки (EN26). */
   settle: () => void
 }
@@ -105,7 +105,6 @@ const engines = new WeakMap<object, RowEngine>()
 const createEngine = (table: object): RowEngine => {
   const t = table as EngineTable
   const runs = new Map<StageId, StageRun>()
-  let dataPage: StageRun | undefined
   const slotAt = (at: number) => t.options.features?.[STAGES[at]!.slot]
   const stageAt = (at: number) => stageOfSlot(slotAt(at))
   /** Выход места конвейера: своя стадия — движком, чужой слот — моделью TanStack. */
@@ -114,10 +113,7 @@ const createEngine = (table: object): RowEngine => {
       ? engine.output(STAGES[at]!.id)
       : (t[STAGES[at]!.output] as () => unknown)()
   const indexOf = (id: StageId) => STAGES.findIndex(step => step.id === id)
-  const beforePage = () => {
-    const input = previousOutput(indexOf('page'))
-    return t.projectBodyCenter ? t.projectBodyCenter(input) : input
-  }
+  const pageIndex = indexOf('page')
   const previousOutput = (end: number) => {
     for (let at = end - 1; at >= 0; at--) {
       if (slotAt(at)) return outputAt(at)
@@ -125,9 +121,13 @@ const createEngine = (table: object): RowEngine => {
     return t.getCoreRowModel()
   }
   const engine: RowEngine = {
-    input: id => (id === 'page' ? beforePage() : previousOutput(indexOf(id))),
+    beforePage: () => previousOutput(pageIndex),
+    input: id => {
+      const input = previousOutput(indexOf(id))
+      return id === 'page' ? (t.projectBodyCenter?.(input) ?? input) : input
+    },
     output: id => {
-      if (id === 'pinned') return beforePage()
+      if (id === 'pinned') return engine.input('page')
       const at = indexOf(id)
       const stage = stageAt(at)
       // Хранилище блоков (ADR 0138): порядок, отбор и группы — с сервера, стадии не идут.
@@ -142,18 +142,9 @@ const createEngine = (table: object): RowEngine => {
       return run(() => engine.input(id))
     },
     last: () => {
-      if (!slotAt(indexOf('page'))) return beforePage()
-      const page = outputAt(indexOf('page'))
-      return t.projectBodyPage ? t.projectBodyPage(page) : page
-    },
-    dataPage: () => {
-      const at = indexOf('page')
-      const input = previousOutput(at)
-      if (input === beforePage()) return slotAt(at) ? outputAt(at) : input
-      const stage = stageAt(at)
-      if (!stage || t.options[STAGES[at]!.manual]) return input
-      dataPage ??= stage.create(table)
-      return dataPage(() => input)
+      if (!slotAt(pageIndex)) return engine.input('page')
+      const page = outputAt(pageIndex)
+      return t.projectBodyPage?.(page) ?? page
     },
     settle: () => {
       // Подсказку виртуализатору спрашивают только у итогового списка: прочие отпускаются.
@@ -182,6 +173,26 @@ export const engineOf = (table: object): RowEngine => {
     engines.set(key, engine)
   }
   return engine
+}
+
+/** Separate page in data order for consumers that project pinned rows out of the body. */
+export const createDataPage = (table: object) => {
+  const t = table as EngineTable
+  const page = STAGES.find(step => step.id === 'page')!
+  let run: StageRun | undefined
+  return () => {
+    const engine = engineOf(table)
+    const input = engine.beforePage()
+    const slot = t.options.features?.[page.slot]
+    if (!slot) return input
+    const stage = stageOfSlot(slot)
+    if (input === engine.input('page')) {
+      return stage ? engine.output('page') : (t[page.output] as () => unknown)()
+    }
+    if (!stage || t.options[page.manual]) return input
+    run ??= stage.create(table)
+    return run(() => input)
+  }
 }
 
 /** Вид выхода стадии: деревья — фильтр, группировка, сортировка; списки — раскрытие и страница. */

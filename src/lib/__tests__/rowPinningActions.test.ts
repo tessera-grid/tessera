@@ -150,7 +150,10 @@ describe('закрепление строк: пункты меню (ADR 0241, §
   it('RPN39: unpin ignores canPinRow, the limit and children; moving to the other edge obeys canPinRow, not the limit', () => {
     let allowed: boolean | string = false
     const { table, action } = build(
-      [rowPinningModel({ maxPinnedRows: 1 }), rowPinning({ canPinRow: () => allowed })],
+      [
+        rowPinningModel({ maxPinnedRows: 1 }),
+        rowPinning({ canPinRow: () => allowed }),
+      ],
       { initialState: { rowPinning: { top: ['a'], bottom: [] } } },
     )
     const ctx = { table, row: rowOf(table, 'a') }
@@ -174,16 +177,16 @@ describe('закрепление строк: пункты меню (ADR 0241, §
 })
 
 describe('закрепление строк: ожидание onRowPin (ADR 0241, §5)', () => {
-  const waiting = () => {
+  const waiting = (top = ['a', 'b'], maxPinnedRows = 5) => {
     const calls: {
       rowId: string
       signal: AbortSignal
       resolve: () => void
       reject: (error: Error) => void
     }[] = []
-    const { table } = build(
+    const { table, action } = build(
       [
-        rowPinningModel(),
+        rowPinningModel({ maxPinnedRows }),
         rowPinning({
           onRowPin: ({ rowId, signal }) =>
             new Promise<void>((resolve, reject) =>
@@ -191,9 +194,9 @@ describe('закрепление строк: ожидание onRowPin (ADR 0241
             ),
         }),
       ],
-      { initialState: { rowPinning: { top: ['a', 'b'], bottom: [] } } },
+      { initialState: { rowPinning: { top, bottom: [] } } },
     )
-    return { table, calls }
+    return { table, action, calls }
   }
 
   it('RPN40: stopping the wait returns the row to its edge and place at once, keeps other pins and silences the late answer', async () => {
@@ -228,6 +231,36 @@ describe('закрепление строк: ожидание onRowPin (ADR 0241
     calls[1]!.resolve()
     await saved
     expect(flashOutcome).not.toHaveBeenCalled()
+  })
+
+  it('RPN43: pending unpin reserves its place until confirmation, including stop and refusal', async () => {
+    const { table, action, calls } = waiting(['a'], 1)
+    const begin = (signal?: AbortSignal) =>
+      changePin(table, rowOf(table, 'a'), false, undefined, signal)
+    const stop = new AbortController()
+    const stopped = begin(stop.signal)
+    expect(pins(table).top).toEqual([])
+    table.pinRow('b', 'bottom')
+    stop.abort()
+    expect(pins(table)).toEqual({ top: ['a'], bottom: [] })
+
+    const refused = begin()
+    calls[0]!.resolve()
+    await stopped
+    const disabled = (id: string) =>
+      action('pinTop').disabled({ table, row: rowOf(table, id) })
+    expect(disabled('b')).toMatchObject({ kind: 'forbidden' })
+    expect(disabled('a')).toBe(false)
+    calls[1]!.reject(new Error('refused'))
+    await expect(refused).rejects.toThrow('refused')
+    expect(pins(table)).toEqual({ top: ['a'], bottom: [] })
+
+    const confirmed = begin()
+    calls[2]!.resolve()
+    await confirmed
+    expect(disabled('b')).toBe(false)
+    table.pinRow('b', 'bottom')
+    expect(pins(table)).toEqual({ top: [], bottom: ['b'] })
   })
 
   it('RPN41: a new action on the row replaces the waiting one, whose late answer neither rolls back nor flashes', async () => {
