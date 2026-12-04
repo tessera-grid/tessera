@@ -156,8 +156,19 @@ describe('Сочетание у действия и сводка (ADR 0232)', ()
         document.querySelector('[data-testid="view-settings-popover"]'),
       )
       .toBeNull()
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(dialog()!.querySelector('input'))
+    const trigger = settings.getBoundingClientRect()
+    const sheet = dialog()!.getBoundingClientRect()
+    expect(
+      Math.min(
+        Math.abs(sheet.top - trigger.bottom),
+        Math.abs(trigger.top - sheet.bottom),
+      ),
+    ).toBeLessThan(10)
     await closeSheet()
-    expect(document.activeElement).not.toBe(document.body)
+    expect(document.activeElement).toBe(settings)
     await screen.unmount()
 
     await mount('apple')

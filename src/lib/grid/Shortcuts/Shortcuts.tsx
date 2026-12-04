@@ -23,9 +23,9 @@ import styles from './Shortcuts.module.css'
 
 export const OPEN_SHORTCUTS_EVENT = 'tessera:open-shortcuts'
 
-export const openShortcuts = (table: unknown) => {
+export const openShortcuts = (table: unknown, anchor: HTMLElement) => {
   document.dispatchEvent(
-    new CustomEvent(OPEN_SHORTCUTS_EVENT, { detail: { table } }),
+    new CustomEvent(OPEN_SHORTCUTS_EVENT, { detail: { table, anchor } }),
   )
 }
 
@@ -51,15 +51,8 @@ export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
   const { search: SearchIcon } = useIcons()
 
   useEffect(() => {
-    const show = () => {
-      const active = document.activeElement as HTMLElement | null
-      returnFocus.current = active?.closest(
-        '[data-testid="view-settings-popover"]',
-      )
-        ? document.querySelector<HTMLElement>(
-            '[data-testid="view-settings-button"]',
-          )
-        : active
+    const show = (anchor: HTMLElement) => {
+      returnFocus.current = anchor
       setOpen(true)
     }
     const root = getRootElement()
@@ -72,11 +65,14 @@ export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
       )
         return
       event.preventDefault()
-      show()
+      if (event.target instanceof HTMLElement) show(event.target)
     }
     const onOpen = (event: Event) => {
-      if ((event as CustomEvent<{ table: unknown }>).detail?.table === table)
-        show()
+      const { detail } = event as CustomEvent<{
+        table: unknown
+        anchor: HTMLElement
+      }>
+      if (detail?.table === table) show(detail.anchor)
     }
     root?.addEventListener('keydown', onKeyDown)
     document.addEventListener(OPEN_SHORTCUTS_EVENT, onOpen)
@@ -115,12 +111,9 @@ export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
         <PopupSurface
           positioner={
             <Popover.Positioner
-              anchor={{
-                getBoundingClientRect: () =>
-                  getRootElement()?.getBoundingClientRect() ?? new DOMRect(),
-              }}
+              anchor={returnFocus}
               side="bottom"
-              align="center"
+              align="end"
             />
           }
           popup={

@@ -270,6 +270,7 @@ export const ViewSettingsPopover = ({
   const labels = useLocalization()
   const { info: ShortcutIcon } = useIcons()
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const openingShortcuts = useRef(false)
   // Переход между уровнями — сдвигом, как разделы меню (ADR 0079; ADR 0215, §3).
   const levels = usePopupLevels()
   const { levelRef } = levels
@@ -410,8 +411,10 @@ export const ViewSettingsPopover = ({
           value={String(shortcutDefinitions(table).length)}
           data-view-settings-section="shortcuts"
           onClick={() => {
+            if (!triggerRef.current) return
+            openingShortcuts.current = true
+            openShortcuts(table, triggerRef.current)
             onOpenChange(false)
-            openShortcuts(table)
           }}
         />
       </div>
@@ -422,7 +425,10 @@ export const ViewSettingsPopover = ({
     <Popover.Root
       open={open}
       onOpenChange={(next, details) => {
-        if (next) setSectionId(undefined)
+        if (next) {
+          openingShortcuts.current = false
+          setSectionId(undefined)
+        }
         onOpenChange(next, details)
       }}
     >
@@ -441,7 +447,9 @@ export const ViewSettingsPopover = ({
           popup={
             <Popover.Popup
               aria-label={labels.viewSettings}
-              finalFocus={triggerRef}
+              finalFocus={() =>
+                openingShortcuts.current ? false : triggerRef.current
+              }
               data-testid="view-settings-popover"
             />
           }
