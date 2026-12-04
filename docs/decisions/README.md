@@ -248,6 +248,7 @@ _Контекст → Решение → Последствия_. Файлы н�
 | [0239](0239-skip-unrelated-body-navigation-cells.md) | Быстрая проверка активной позиции ячейки тела (NBJ1–NBJ2) | Принято |
 | [0240](0240-cache-numeric-search-formatting.md) | Кэш числового форматирования холодного поиска (QTN1–QTN4) | Принято |
 | [0241](0241-row-pinning.md) | Закрепление строк сверху и снизу: плагины rowPinningModel и rowPinning, режим показа при фильтре и странице, `getPinnedRows` серверной модели (RPN1–RPN36) | Принято |
+| [0243](0243-design-system-components.md) | Компоненты дизайн-системы экземпляра таблицы и представления плагинов | Принято |
 
 См. также мотивацию проекта в
 [`docs/architecture/README.md` → Зачем существует Tessera](../architecture/README.md#why-tessera-exists).
