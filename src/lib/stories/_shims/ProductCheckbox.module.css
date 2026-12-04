@@ -1,0 +1,36 @@
+.control {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid currentColor;
+  border-radius: 7px;
+  color: #00685e;
+  background: #e1f6ef;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.control[data-adapter='header'] {
+  border-radius: 50%;
+  color: #58278a;
+  background: #f3eaff;
+}
+.control:checked::after {
+  content: '✓';
+  font: bold 17px/1 system-ui;
+}
+.control:indeterminate::after {
+  content: '−';
+  font: bold 17px/1 system-ui;
+}
+.control:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.control:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

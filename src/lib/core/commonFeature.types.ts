@@ -55,6 +55,7 @@ import type { FooterPosition } from './footer'
 import type { StubEntry } from './stubs'
 import type { FoldedWrappers } from './pluginWrappers'
 import type { FoldedBody } from './bodyContributions'
+import type { PluginViews } from './pluginViews'
 import type { RenderVersionAtom } from './renderVersion'
 import type { NarrowContext, NarrowMap } from './effectiveState'
 import type { RefreshOptions } from './loadingDisplay'
@@ -252,6 +253,7 @@ export interface CommonOptions extends CoreOptions {
   logLevel?: LogLevel
   /** Атом номера перерисовки ячеек: растёт при новой функции-аргументе плагина (ADR 0039, ADR 0171). */
   pluginRenderVersion?: RenderVersionAtom
+  pluginViews?: PluginViews
   /** Обёртки и декораторы тела и шапки от плагинов (ADR 0168, §2). */
   pluginWrappers?: FoldedWrappers
   /** Вклад плагинов в тело грида и клавиши навигации (ADR 0170, §3). */

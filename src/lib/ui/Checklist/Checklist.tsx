@@ -6,7 +6,8 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 
 import { useVirtualizer } from '../../../vendor/tanstack-virtual/react-virtual'
-import { Checkbox } from '../Checkbox/Checkbox'
+import { useUiComponent } from '../components'
+import { Checkbox as DefaultCheckbox } from '../Checkbox/Checkbox'
 import { LoadErrorBlock } from '../LoadMoreError/LoadMoreError'
 import { PopupItem } from '../Popup/PopupItem'
 import { useScrollFade } from '../Popup/useScrollFade'
@@ -50,6 +51,7 @@ export const Checklist = <V,>({
   counts,
   testId,
 }: ChecklistProps<V>) => {
+  const Checkbox = useUiComponent('Checkbox', DefaultCheckbox)
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useScrollFade(scrollRef)
   const listRef = useRef<HTMLDivElement>(null)

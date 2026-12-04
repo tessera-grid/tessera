@@ -89,7 +89,8 @@ import {
   rowDragSessionOf,
 } from '../core/dragSession'
 import type { RenderSlots } from '../core/createSlots'
-import { useTableState } from '../core/reactivity'
+import { UiComponentsProvider } from '../ui/components'
+import { shallowEqual, useTableState } from '../core/reactivity'
 import { cancelColumnResize } from '../core/cancelInteraction'
 import { countPanelSlots, resolvePanelVisible } from '../core/panels'
 import { viewSettingsShown } from '../core/viewSettings'
@@ -807,4 +808,20 @@ const DataGridDeferred = <D extends LabelDictionary = LabelDictionary>(
     </>
   )
 }
-export const DataGrid = memo(DataGridDeferred) as typeof DataGridView
+const MemoGridContent = memo(DataGridDeferred) as typeof DataGridView
+
+function GridWithComponents<D extends LabelDictionary>({
+  components,
+  ...props
+}: DataGridProps<D>) {
+  return (
+    <UiComponentsProvider components={components}>
+      <MemoGridContent {...props} />
+    </UiComponentsProvider>
+  )
+}
+export const DataGrid = memo(GridWithComponents, (previous, next) => {
+  const { components: a, ...previousProps } = previous
+  const { components: b, ...nextProps } = next
+  return shallowEqual(a, b) && shallowEqual(previousProps, nextProps)
+}) as typeof DataGridView

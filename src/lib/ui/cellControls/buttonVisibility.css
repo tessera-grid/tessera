@@ -330,7 +330,8 @@
  * только значок и тень — тем же темпом, что кнопки ячейки (ADR 0017, MO2, MO5).
  * Кнопка всё время в потоке и фокусируема: клавиатура по-прежнему её находит.
  */
-:is(.data-grid__body-row, [data-row-ghost]) .row__button--hidden:has(> button) {
+:is(.data-grid__body-row, [data-row-ghost])
+  .row__button--hidden:has(> button.data-grid__icon-button) {
   opacity: 1;
 }
 

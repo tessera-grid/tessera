@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/static-components -- ADR 0243: резолвер возвращает тип компонента из карты, объявленной приложением. */
 /**
  * «Выбрать все» в шапке колонки выбора: строки охвата `selectAll` (ADR 0179); где строк нет у
  * грида — срез «всё, кроме» (§3–§4). Реактивность на срезе `rowSelection` (`useSlice`);
@@ -18,7 +19,10 @@ import {
   tableAllSelection,
 } from '../../core/rowSelectionAll'
 import type { ServerActionStatus } from '../../core/serverActions'
-import { Checkbox } from '../../ui/Checkbox/Checkbox'
+import { commonOptionsOf } from '../../core/commonFeature'
+import { usePluginView } from '../../core/pluginViews'
+import { useUiComponent } from '../../ui/components'
+import { Checkbox as DefaultCheckbox } from '../../ui/Checkbox/Checkbox'
 import {
   scopeRowsOf,
   scopeStateOf,
@@ -37,6 +41,12 @@ export const HeadSelectionComponent = ({
   table,
   hooks,
 }: PluginHeaderProps<Partial<RowSelectionHooks>>) => {
+  const globalCheckbox = useUiComponent('Checkbox', DefaultCheckbox)
+  const localCheckbox = usePluginView<typeof globalCheckbox>(
+    commonOptionsOf(table).pluginViews,
+    'rowSelection/HeaderCheckbox',
+  )
+  const Checkbox = localCheckbox ?? globalCheckbox
   const labels = useLocalization()
   const selectAllLabel = rowSelectionLabels(labels).selectAll
   const selectAllShortcut = keyboardShortcut(table, labels, 'Mod+A')

@@ -8,6 +8,7 @@
  *    columnPinning (пиннинг сервисных колонок) и columnSizing (авто-слайс), остальное
  *    прокидывается из state/handlers потребителя.
  */
+import { createPluginViews, updatePluginViews } from './pluginViews'
 import { useMemo, useState } from 'react'
 
 import { makeStateUpdater, useTable } from '@tanstack/react-table'
@@ -234,8 +235,10 @@ export const useCreateTable = <
   // ЗНАЧЕНИЯ аргументов, функции из аргументов — стабильные обёртки на версию последнего
   // коммита. Хранилища набора и аргументов пишет эффект коммита (ADR 0171, §3): новая
   // ссылка на предикат поднимает атом версии отрисовки — ячейки перерисуются до кадра.
+  const [pluginViews] = useState(() => createPluginViews(entries))
   const [argsStore] = useState(() => createPluginArgsStore(entries))
   useIsomorphicLayoutEffect(() => {
+    updatePluginViews(pluginViews, entries)
     rememberPluginSet(setStore, requested)
     rememberPluginArgs(argsStore, entries)
   })
@@ -451,6 +454,7 @@ export const useCreateTable = <
     viewSettingsSections: folded.viewSettingsSections,
     pluginDiagnostics: folded.pluginDiagnostics,
     pluginRenderVersion: argsStore.renderVersion,
+    pluginViews,
     pluginWrappers: folded.wrappers,
     pluginBody: folded.body,
     actionMenu: folded.actionMenu,

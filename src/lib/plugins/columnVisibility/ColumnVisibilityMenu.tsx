@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/static-components -- ADR 0243: резолвер возвращает тип компонента из карты, объявленной приложением. */
 /**
  * Содержимое меню колонок (ADR 0035, CV3–CV11; ADR 0133): поиск, корень «Все колонки»,
  * дерево колонок с трёхсостоянными галочками групп и линиями дерева, подвал «Выбрано N
@@ -31,7 +32,8 @@ import { Field, SearchField } from '../../ui/Field/Field'
 import { PopupItem } from '../../ui/Popup/PopupItem'
 import { PopupPanel } from '../../ui/Popup/PopupPanel'
 import { useScrollFade } from '../../ui/Popup/useScrollFade'
-import { Checkbox } from '../../ui/Checkbox/Checkbox'
+import { useUiComponent } from '../../ui/components'
+import { Checkbox as DefaultCheckbox } from '../../ui/Checkbox/Checkbox'
 import { Tooltip } from '../../ui/Tooltip'
 import {
   type ColumnTreeNode,
@@ -100,6 +102,7 @@ const CheckRow = ({
   end?: ReactNode
   onToggle?: (columnIds: string[], visible: boolean) => void
 }) => {
+  const Checkbox = useUiComponent('Checkbox', DefaultCheckbox)
   const state = getCheckState(node)
   const disabled = !node.leaves.some(leaf => leaf.getCanHide())
 

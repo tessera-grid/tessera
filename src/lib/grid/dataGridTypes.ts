@@ -6,6 +6,7 @@ import type {
   LabelDictionary,
 } from '../core/localization'
 import type { ColorMode, ContrastMode } from '../ui/theme'
+import type { UiComponents } from '../ui/components'
 import type { TableIcons } from '../ui/icons'
 import type { PluginDiagnostic } from '../core/pluginDiagnostics'
 
@@ -33,6 +34,8 @@ export interface DataGridProps<D extends LabelDictionary = LabelDictionary> {
   contrast?: ContrastMode
   /** Overrides the table's icons. */
   icons?: Partial<TableIcons>
+  /** Component adapters scoped to this grid and its portals. */
+  components?: UiComponents
   /**
    * Table labels: a template string with `{name}` or a function; word forms use
    * `<key>_<form>` keys (ADR 0132).

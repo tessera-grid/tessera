@@ -36,7 +36,10 @@ export interface PopupItemProps extends HTMLAttributes<HTMLElement> {
   end?: ReactNode
   /** Подпись переносится, значки и метка — по первой строке. */
   wrap?: boolean
+  wrapContent?: (content: ReactNode) => ReactNode
 }
+
+const unchanged = (content: ReactNode) => content
 
 export const PopupItem = forwardRef<HTMLElement, PopupItemProps>(
   (
@@ -49,6 +52,7 @@ export const PopupItem = forwardRef<HTMLElement, PopupItemProps>(
       caption,
       end,
       wrap,
+      wrapContent = unchanged,
       className,
       children,
       ...rest
@@ -66,7 +70,7 @@ export const PopupItem = forwardRef<HTMLElement, PopupItemProps>(
           wrap ? styles.wrap : styles.item,
           className,
         ),
-        children: (
+        children: wrapContent(
           <>
             {icon !== undefined &&
               (iconHint ? (
@@ -107,7 +111,7 @@ export const PopupItem = forwardRef<HTMLElement, PopupItemProps>(
               </span>
             )}
             {end}
-          </>
+          </>,
         ),
       },
     }),

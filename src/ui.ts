@@ -1,4 +1,9 @@
 export {
+  useUiComponent,
+  type UiComponents,
+  type UiRoleProps,
+} from './lib/ui/components'
+export {
   CellButton,
   type CellButtonProps,
 } from './lib/ui/CellButton/CellButton'

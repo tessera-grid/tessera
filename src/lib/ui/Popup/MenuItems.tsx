@@ -1,6 +1,7 @@
 // MenuItems: пункты меню действий по готовой модели — кебаб, мини-меню и контекстное
 // меню. Пункт показывает ожидание, причину блокировки (галочка «уже сделано», замок
 // «запрещено») и отказ — значком у правого края, текст в тултипе (ADR 0078).
+import { useUiComponent, type UiRoleProps } from '../components'
 import { useId } from 'react'
 
 import { Menu } from '@base-ui/react/menu'
@@ -23,6 +24,10 @@ const statusOf = (item: MenuItemModel): PopupItemStatus | undefined =>
             ? 'checked'
             : undefined
 
+const defaultContent = ({ children }: UiRoleProps['MenuItemContent']) => (
+  <>{children}</>
+)
+
 const MenuItem = ({
   item,
   withIcons,
@@ -30,10 +35,29 @@ const MenuItem = ({
   item: MenuItemModel
   withIcons: boolean
 }) => {
+  const Content = useUiComponent('MenuItemContent', defaultContent)
   const descriptionId = useId()
   const captionId = useId()
   const { tooltip, description } = item
 
+  const slots = {
+    icon: withIcons ? (item.icon ?? null) : undefined,
+    label: item.label,
+    hint: item.shortcut?.text ?? item.hint,
+    caption:
+      item.caption === undefined ? undefined : (
+        <span id={captionId}>{item.caption}</span>
+      ),
+    end: (
+      <PopupItemMark
+        status={statusOf(item)}
+        data-action-failed={item.failed || undefined}
+        data-check-failed={item.checkFailed || undefined}
+        data-action-done={item.done || undefined}
+        data-action-blocked={item.locked || undefined}
+      />
+    ),
+  }
   const node = (
     <PopupItem
       wrap
@@ -64,22 +88,11 @@ const MenuItem = ({
       data-action-id={item.actionId}
       data-item-id={item.itemId}
       data-tone={item.tone}
-      icon={withIcons ? (item.icon ?? null) : undefined}
-      label={item.label}
-      hint={item.shortcut?.text ?? item.hint}
-      caption={
-        item.caption === undefined ? undefined : (
-          <span id={captionId}>{item.caption}</span>
-        )
-      }
-      end={
-        <PopupItemMark
-          status={statusOf(item)}
-          data-action-failed={item.failed || undefined}
-          data-check-failed={item.checkFailed || undefined}
-          data-action-done={item.done || undefined}
-          data-action-blocked={item.locked || undefined}
-        />
+      {...slots}
+      wrapContent={
+        Content === defaultContent
+          ? undefined
+          : children => <Content {...slots}>{children}</Content>
       }
     />
   )

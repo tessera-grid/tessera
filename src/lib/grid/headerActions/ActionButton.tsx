@@ -9,6 +9,7 @@ import clsx from 'clsx'
 import { useLocalization } from '../../core/localization'
 import { keyboardShortcut, shortcutTitle } from '../../core/keyboardShortcut'
 import { logWarn } from '../../util/logger'
+import { useUiComponent } from '../../ui/components'
 import { IconButton } from '../../ui/IconButton'
 import { HiddenButtonContext } from '../../ui/IconButton/iconReveal'
 import {
@@ -38,6 +39,7 @@ export const ActionButton = ({
   context,
   variant = 'cell',
 }: ActionButtonProps) => {
+  const Button = useUiComponent('IconButton', IconButton)
   const labels = useLocalization()
   const entry = useActionStatus(
     context.table,
@@ -63,7 +65,8 @@ export const ActionButton = ({
   )
 
   const button = (
-    <IconButton
+    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип кнопки берётся из карты экземпляра.
+    <Button
       className={action.className?.(context)}
       active={active}
       draft={draft}
@@ -89,7 +92,7 @@ export const ActionButton = ({
       data-action-id={action.id}
     >
       {action.icon(context)}
-    </IconButton>
+    </Button>
   )
 
   const wrapperClassName =

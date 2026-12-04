@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/static-components -- ADR 0243: резолвер возвращает тип компонента из карты, объявленной приложением. */
 /**
  * Чекбокс выбора строки. Подписка — на свой вид: выбор другой строки его не
  * перерисовывает (ADR 0099, PF5). Бизнес-колбэки — из пропса `hooks` (инъекция
@@ -8,7 +9,8 @@ import { reportAction, sourceOf } from '../../core/debugActions'
 import type { PluginCellProps } from '../../core/definePlugin'
 import { useLocalization } from '../../core/localization'
 import { useTableState } from '../../core/reactivity'
-import { Checkbox } from '../../ui/Checkbox/Checkbox'
+import { useUiComponent } from '../../ui/components'
+import { Checkbox as DefaultCheckbox } from '../../ui/Checkbox/Checkbox'
 import { rowCheckboxOf, toggleRowSelection } from './keyboardActions'
 import {
   groupKeysOfRow,
@@ -24,6 +26,7 @@ export const RowSelectionComponent = ({
   table,
   hooks,
 }: PluginCellProps<Partial<RowSelectionHooks>>) => {
+  const Checkbox = useUiComponent('Checkbox', DefaultCheckbox)
   const labels = useLocalization()
   const group = isServerGroupRow(row) || isClientGroupRow(row)
 

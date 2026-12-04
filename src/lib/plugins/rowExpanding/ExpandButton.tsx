@@ -1,7 +1,11 @@
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
-import { IconButton, type DerivedButtonProps } from '../../ui/IconButton'
+import { useUiComponent } from '../../ui/components'
+import {
+  IconButton as BuiltinIconButton,
+  type DerivedButtonProps,
+} from '../../ui/IconButton'
 import { useIcons } from '../../ui/icons'
 
 import styles from './ExpandButton.module.css'
@@ -16,6 +20,7 @@ export const ExpandButton = ({
   disabled = false,
   ...button
 }: ExpandButtonProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const { expand, expanded: expandedIcon } = useIcons()
   // Свой значок раскрытой строки заменяет шеврон и не поворачивается (ADR 0062, AI14).
   const swapped = expanded && expandedIcon !== expand
@@ -28,6 +33,7 @@ export const ExpandButton = ({
 
   return (
     <div>
+      {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: выбираем существующий тип из карты приложения. */}
       <IconButton
         className="row-expand-button"
         disabled={disabled}

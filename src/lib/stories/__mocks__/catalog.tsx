@@ -282,7 +282,7 @@ export const CatalogEnvironment = ({
   catalog,
   palette,
   children,
-}: PropsWithChildren<{ catalog: boolean; palette: Palette }>) => {
+}: PropsWithChildren<{ catalog: boolean; palette: Palette | 'mui' }>) => {
   useIsomorphicLayoutEffect(() => {
     const html = document.documentElement
     if (catalog) html.classList.add('tsr-catalog')

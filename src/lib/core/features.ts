@@ -157,6 +157,8 @@ export interface TesseraFeatureEntry<
 > extends TablePlugin<TFeatures> {
   /** Аргументы фабрики `definePlugin` (ADR 0039): из них ядро пересобирает настройку. */
   args?: unknown
+  /** Render-only overrides; excluded from model and setup signatures. */
+  views?: Readonly<Record<string, unknown>>
   /** Ключ аргументов по значению; смена ключа пересобирает `configure`. */
   argsKey?: string
   /**

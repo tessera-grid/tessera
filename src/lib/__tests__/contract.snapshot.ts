@@ -92,6 +92,7 @@ export const CORE_OPTIONS: Record<string, string> = {
   pluginNarrows: '0171',
   pluginSavedSlice: '0054',
   pluginRenderVersion: '0039',
+  pluginViews: '0243',
   pluginWrappers: '0168',
   refreshOptions: '0094',
   rowCount: '0169',
@@ -145,6 +146,7 @@ export const PLUGIN_ENTRY_FIELDS: Record<string, string> = {
 export const INTERNAL_ENTRY_FIELDS: Record<string, string> = {
   args: '0039',
   argsKey: '0039',
+  views: '0243',
   body: '0170',
   configure: '0039',
   includedBy: '0120',

@@ -11,6 +11,7 @@ import { Popover } from '@base-ui/react/popover'
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
+import { useUiComponent } from '../../ui/components'
 import { IconButton } from '../../ui/IconButton'
 import { HiddenButtonContext } from '../../ui/IconButton/iconReveal'
 import { useIcons } from '../../ui/icons'
@@ -47,6 +48,7 @@ export const ActionMenu = ({
   onOpenChange,
   kebab,
 }: ActionMenuProps) => {
+  const MenuButton = useUiComponent('IconButton', IconButton)
   const { menu: MenuIcon } = useIcons()
   const labels = useLocalization()
   const [visible, onOpenChangeComplete] = useClosingVisible(open)
@@ -101,7 +103,8 @@ export const ActionMenu = ({
   const trigger = (
     <Menu.Trigger
       render={
-        <IconButton
+        // eslint-disable-next-line react-hooks/static-components -- ADR 0243: роль выбирает существующий тип из карты приложения.
+        <MenuButton
           ref={triggerRef}
           className={styles.trigger}
           label={kebab.title}
@@ -110,6 +113,7 @@ export const ActionMenu = ({
           pending={opening.pending}
           failed={opening.failed}
           data-action-menu={variant}
+          data-action-running={kebab.running || undefined}
           onPointerEnter={kebab.intent}
           onFocus={kebab.intent}
           onPointerLeave={kebab.leave}
@@ -117,7 +121,7 @@ export const ActionMenu = ({
           active={kebabActive(actions, activeCount)}
         >
           <MenuIcon width={16} height={16} />
-        </IconButton>
+        </MenuButton>
       }
     />
   )

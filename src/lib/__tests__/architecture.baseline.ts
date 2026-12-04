@@ -15,6 +15,8 @@ export const CORE_PLUGIN_ONLY: Record<string, string> = {}
  * извне его читают только плагины и `shared/`.
  */
 export const CORE_PLUGIN_API: Record<string, string> = {
+  'lib/core/pluginViews.ts':
+    'ADR 0243: гранулярное чтение представления плагином из хранилища таблицы',
   'lib/core/autosize.ts':
     'измеряемые колонки: набор ставит автоподбор плагина columnSizing, окно колонок ядра держит их отрисованными (ADR 0217, §1)',
   'lib/core/rowEngine/displayChildren.ts':

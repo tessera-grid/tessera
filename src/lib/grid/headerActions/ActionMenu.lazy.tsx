@@ -13,6 +13,7 @@ import clsx from 'clsx'
 import { useLocalization } from '../../core/localization'
 import { useLazyPopover } from '../../core/lazyOpening'
 import { preloadable, usePreloaded } from '../../util/preloadable'
+import { useUiComponent } from '../../ui/components'
 import { IconButton } from '../../ui/IconButton'
 import { HiddenButtonContext } from '../../ui/IconButton/iconReveal'
 import { useIcons } from '../../ui/icons'
@@ -81,23 +82,26 @@ const KebabPlaceholder = ({
   loading: PanelButtonState
   kebab: KebabState
 }) => {
+  const MenuButton = useUiComponent('IconButton', IconButton)
   const { menu: MenuIcon } = useIcons()
 
   const trigger = (
-    <IconButton
+    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: роль выбирает существующий тип из карты приложения.
+    <MenuButton
       className={styles.trigger}
       label={kebab.title}
       aria-label={kebab.ariaLabel}
       aria-haspopup="menu"
       aria-expanded={open}
       data-action-menu={variant}
+      data-action-running={kebab.running || undefined}
       onClick={onOpen}
       onPointerLeave={kebab.leave}
       active={active}
       {...panelButtonProps(loading)}
     >
       <MenuIcon width={16} height={16} />
-    </IconButton>
+    </MenuButton>
   )
 
   const shown = open || loading.pending || activeCount > 0 || kebab.running

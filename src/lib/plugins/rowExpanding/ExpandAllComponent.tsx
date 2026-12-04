@@ -13,7 +13,8 @@ import { useLocalization } from '../../core/localization'
 import { serverRowModelReason } from '../../core/pluginDiagnostics'
 import { useSlice } from '../../core/reactivity'
 import { usePredicateResult } from '../../core/renderVersion'
-import { IconButton } from '../../ui/IconButton'
+import { useUiComponent } from '../../ui/components'
+import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
 import { useIcons } from '../../ui/icons'
 import styles from './ExpandButton.module.css'
 import type { Row } from '../../types'
@@ -34,6 +35,7 @@ const hasCollapsedRows = (table: ExpandAllTable) =>
 export const ExpandAllComponent = ({
   table,
 }: PluginHeaderProps<Partial<RowExpandingHooks>>) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   useSlice(table, 'expanded')
   const value = savedSliceOf(table, 'expanded')
   const labels = useLocalization()
@@ -78,6 +80,7 @@ export const ExpandAllComponent = ({
   }
 
   return (
+    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: выбираем существующий тип из карты приложения.
     <IconButton
       className="row-expand-all-button"
       label={label}

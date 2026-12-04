@@ -27,6 +27,8 @@ import { RowSelectionComponent } from './RowSelectionComponent'
 import type { RowSelectionHooks, SelectAllScope } from './types'
 import { rowSelectionLabels } from './labels'
 
+import type { UiComponents } from '../../ui/components'
+
 export interface RowSelectionOptions extends Omit<
   RowSelectionModelOptions,
   'enabled'
@@ -35,6 +37,8 @@ export interface RowSelectionOptions extends Omit<
   enabled?: boolean
   /** Selected row counter in the status bar (ADR 0038); off by default. */
   selectedCount?: boolean
+  /** Overrides only the select-all control in this plugin. */
+  components?: { HeaderCheckbox?: UiComponents['Checkbox'] }
   /** What the header checkbox selects (ADR 0179); `'filtered'` by default. */
   selectAll?: SelectAllScope
   /**
@@ -46,7 +50,7 @@ export interface RowSelectionOptions extends Omit<
 }
 
 // TOptions (RowSelectionOptions) задаётся ОДИН раз дженериком; `o` в полях выводится.
-export const rowSelection = definePlugin<RowSelectionOptions>()({
+const buildRowSelection = definePlugin<RowSelectionOptions>()({
   id: 'rowSelection',
   labels: [rowSelectionLabels],
   actions: {
@@ -118,6 +122,16 @@ export const rowSelection = definePlugin<RowSelectionOptions>()({
     controlSized: true,
   },
 })
+
+/** Select rows with an optional presentation for the header control. */
+export function rowSelection({
+  components,
+  ...options
+}: RowSelectionOptions = {}) {
+  const entry = buildRowSelection(options)
+  if (components) entry.views = components
+  return entry
+}
 
 /* eslint-disable @typescript-eslint/no-unused-vars -- generics карт обязаны
    повторять сигнатуры v9, иначе declaration merging не склеится */

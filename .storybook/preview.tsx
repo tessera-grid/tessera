@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { MaterialStoryTheme } from '../src/lib/stories/demos/MaterialStoryTheme'
 
 import type { Preview } from '@storybook/react'
 import clsx from 'clsx'
@@ -13,7 +14,6 @@ import {
   BASE_MODES,
   CatalogEnvironment,
   type Contrast,
-  type Palette,
   PlayArgs,
 } from '../src/lib/stories/__mocks__/catalog'
 import { pinClock } from '../src/lib/stories/__mocks__/clock'
@@ -55,6 +55,7 @@ const preview: Preview = {
         icon: 'paintbrush',
         items: [
           { value: 'stories', title: 'App palette (shadcn)' },
+          { value: 'mui', title: 'App palette (MUI)' },
           { value: 'tessera', title: 'Fallback palette' },
         ],
         dynamicTitle: true,
@@ -148,8 +149,12 @@ const preview: Preview = {
         (context.globals.theme === 'system' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches)
       const theme: ThemeName = dark ? 'dark' : 'light'
-      const palette: Palette =
-        context.globals.palette === 'tessera' ? 'tessera' : 'stories'
+      const palette =
+        context.globals.palette === 'mui'
+          ? 'mui'
+          : context.globals.palette === 'tessera'
+            ? 'tessera'
+            : 'stories'
       const contrast: Contrast =
         context.globals.contrast === 'more' ? 'more' : 'standard'
       const catalog = context.globals.catalog === true
@@ -165,6 +170,13 @@ const preview: Preview = {
       const locale = context.globals.locale === 'ru' ? 'ru' : 'en'
       if ('locale' in context.args) context.args.locale = locale
 
+      const content = catalog ? (
+        <PlayArgs storyId={context.id}>
+          {updates => <Story args={{ ...context.args, ...updates }} />}
+        </PlayArgs>
+      ) : (
+        <Story />
+      )
       return (
         // Класс `dark` активирует токены .dark из global.css для всего канваса —
         // и для демо-хрома, и для вложенных shadcn-компонентов.
@@ -186,12 +198,10 @@ const preview: Preview = {
         >
           <CatalogEnvironment catalog={catalog} palette={palette}>
             <StoryLocaleProvider value={locale}>
-              {catalog ? (
-                <PlayArgs storyId={context.id}>
-                  {updates => <Story args={{ ...context.args, ...updates }} />}
-                </PlayArgs>
+              {palette === 'mui' ? (
+                <MaterialStoryTheme mode={theme}>{content}</MaterialStoryTheme>
               ) : (
-                <Story />
+                content
               )}
             </StoryLocaleProvider>
           </CatalogEnvironment>
