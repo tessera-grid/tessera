@@ -6,6 +6,10 @@ import { ThemePortal } from '../../ui/theme/portalContainer'
  */
 import { useUiComponent } from '../../ui/components'
 import {
+  isNestedPopupEvent,
+  NestedPopupsProvider,
+} from '../../ui/Popup/nestedPopup'
+import {
   type ReactNode,
   useEffect,
   useId,
@@ -274,6 +278,7 @@ export const ViewSettingsPopover = ({
   const { info: ShortcutIcon } = useIcons()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const openingShortcuts = useRef(false)
+  const [nestedPopups] = useState(() => new Set<HTMLElement>())
   // Переход между уровнями — сдвигом, как разделы меню (ADR 0079; ADR 0215, §3).
   const levels = usePopupLevels()
   const { levelRef } = levels
@@ -429,11 +434,22 @@ export const ViewSettingsPopover = ({
     <Popover.Root
       open={open}
       onOpenChange={(next, details) => {
+        if (
+          !next &&
+          isNestedPopupEvent(nestedPopups, details.event, details.reason)
+        ) {
+          details.cancel()
+          details.allowPropagation()
+          return
+        }
         if (next) {
           openingShortcuts.current = false
           setSectionId(undefined)
         }
         onOpenChange(next, details)
+        // После фокуса в стороннем портале Base UI может пропустить finalFocus.
+        if (!next && details.reason === 'escape-key')
+          triggerRef.current?.focus({ preventScroll: true })
       }}
     >
       <ToolbarButton
@@ -459,9 +475,11 @@ export const ViewSettingsPopover = ({
           }
           className={styles.popup}
         >
-          <PopupLevels levels={levels} levelKey={shown?.id ?? 'sections'}>
-            {level}
-          </PopupLevels>
+          <NestedPopupsProvider value={nestedPopups}>
+            <PopupLevels levels={levels} levelKey={shown?.id ?? 'sections'}>
+              {level}
+            </PopupLevels>
+          </NestedPopupsProvider>
         </PopupSurface>
       </ThemePortal>
     </Popover.Root>

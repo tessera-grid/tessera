@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { useCreateTable, DataGrid } from '../../index'
 import { pagination, usePaginationController } from '../../plugins'
 import { CustomToolbarTable } from './demos/CustomToolbarTable'
+import { NestedSelectTable } from './demos/NestedSelectTable'
 
 /**
  * Whole widgets of the product: own controls built from the table's public state and
@@ -62,6 +63,35 @@ export const WidgetsCustomToolbar: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Sort Z–A' }))
     await waitFor(() =>
       expect(names()).toEqual(['Grace Hopper', 'Annie Easley', 'Ada Lovelace']),
+    )
+  },
+}
+
+export const WidgetsNestedSelect: Story = {
+  name: 'Select in a popover',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0243/S6',
+    controls: { disable: true },
+  },
+  render: () => <NestedSelectTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const body = within(canvasElement.ownerDocument.body)
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByTestId('view-settings-button'))
+    await userEvent.click(
+      await body.findByRole('button', { name: /Row density/ }),
+    )
+    const select = await body.findByRole('combobox', { name: 'Row height' })
+    await waitFor(() => expect(select).toHaveFocus())
+    await userEvent.keyboard('{ArrowDown}')
+    await body.findByRole('listbox')
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(select).toHaveFocus())
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() =>
+      expect(canvas.getByTestId('view-settings-button')).toHaveFocus(),
     )
   },
 }

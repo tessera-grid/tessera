@@ -78,6 +78,15 @@ Use `useQuickSearchController(table)` or `usePaginationController(table)` from `
     label="Custom toolbar"
   />
 
+### A select with its own popup
+
+In a custom view settings section, call `useNestedPopupRef()` from `@tessera-grid/tessera/ui`. Attach the ref to the portaled list surface. For MUI Select, pass it as `MenuProps={{ slotProps: { paper: { ref } } }}`. The select handles its options and the first Escape, returning focus to its trigger. The next Escape closes view settings and returns focus to the toolbar button.
+
+<StoryLink
+  id="tessera-customization-widgets--widgets-nested-select"
+  label="Select in a popover"
+/>
+
 ## Icons and labels
 
 Icons (`icons`) and labels (`localization`) change independently of the levels above.

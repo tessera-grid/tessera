@@ -73,6 +73,7 @@ const UI_EXPORTS = [
   'UiRoleProps',
   'UiSkeletonGeometry',
   'useGridPortalContainer',
+  'useNestedPopupRef',
   'useUiComponent',
 ]
 

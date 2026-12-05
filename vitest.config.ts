@@ -45,6 +45,8 @@ export default defineConfig({
       '@base-ui/react/popover',
       '@base-ui/react/combobox',
       '@base-ui/react/checkbox',
+      '@mui/material/Select',
+      '@mui/material/MenuItem',
       // Кит поповеров и контролов (ADR 0183) рисует элементы примитивов через `useRender`.
       '@base-ui/react/use-render',
       '@tanstack/react-table',

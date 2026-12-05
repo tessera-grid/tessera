@@ -250,6 +250,7 @@ _Контекст → Решение → Последствия_. Файлы н�
 | [0241](0241-row-pinning.md) | Закрепление строк сверху и снизу: плагины rowPinningModel и rowPinning, режим показа при фильтре и странице, `getPinnedRows` серверной модели (RPN1–RPN36) | Принято |
 | [0243](0243-design-system-components.md) | Компоненты дизайн-системы экземпляра таблицы и представления плагинов | Принято |
 | [0244](0244-feature-controllers.md) | Публичные контроллеры поиска и пагинации | Принято |
+| [0245](0245-nested-product-layers.md) | Список продуктового Select внутри панели Tessera | Принято |
 
 См. также мотивацию проекта в
 [`docs/architecture/README.md` → Зачем существует Tessera](../architecture/README.md#why-tessera-exists).

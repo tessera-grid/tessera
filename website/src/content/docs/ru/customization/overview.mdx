@@ -68,6 +68,15 @@ import StoryLink from '../../../../components/StoryLink.astro'
     label="Продуктовый тулбар"
   />
 
+### Select со своим выпадающим списком
+
+В продуктовом разделе «Настроек вида» вызовите `useNestedPopupRef()` из `@tessera-grid/tessera/ui`. Передайте ref поверхности списка в портале. У MUI Select для этого есть `MenuProps={{ slotProps: { paper: { ref } } }}`. Select обрабатывает выбор и первый Escape, возвращая фокус полю. Следующий Escape закрывает «Настройки вида» и возвращает фокус кнопке тулбара.
+
+<StoryLink
+  id="tessera-customization-widgets--widgets-nested-select"
+  label="Select внутри поповера"
+/>
+
 ## Иконки и подписи
 
 Набор иконок (`icons`) и подписи (`localization`) можно менять независимо от уровня кастомизации.
