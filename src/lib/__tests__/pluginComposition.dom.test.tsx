@@ -121,6 +121,30 @@ describe('композиция плагинов', () => {
     expect(leafIds()).toEqual(['name', COLUMN_SELECTION_ID, 'rank'])
   })
 
+  it('IV15: rowSelection сохраняет колонки без явного id и значения их ячеек', () => {
+    mount({
+      columns: [
+        { accessorKey: 'name', header: 'Name' },
+        { accessorKey: 'rank', header: 'Rank' },
+        {
+          header: 'Summary',
+          accessorFn: (row: (typeof data)[number]) => row.name + row.rank,
+        },
+      ],
+      plugins: [rowSelection()],
+    })
+
+    expect(leafIds()).toEqual([COLUMN_SELECTION_ID, 'name', 'rank', 'Summary'])
+    const row = captured.getRowModel().rows[0]
+    act(() => row.toggleSelected(true))
+    expect(row.getIsSelected()).toBe(true)
+    expect(['name', 'rank', 'Summary'].map(id => row.getValue(id))).toEqual([
+      'A',
+      1,
+      'A1',
+    ])
+  })
+
   it('IV8: сервисная колонка есть только у присутствующего включённого плагина', () => {
     const ids = (entries: Parameters<typeof foldEntries>[0]) =>
       foldEntries(entries).serviceColumns.map(column => column.id)

@@ -80,7 +80,9 @@ export const getColumnsSignature = (columns: readonly unknown[]): string =>
 const dedupeById = <TColumn>(columns: TColumn[]): TColumn[] => {
   const map = new Map<unknown, TColumn>()
   for (const col of columns) {
-    map.set((col as { id?: unknown }).id, col)
+    // Без явного id сохраняем само описание: идентификатор вычислит TanStack.
+    const id = (col as { id?: unknown }).id
+    map.set(id ?? col, col)
   }
   return Array.from(map.values())
 }
