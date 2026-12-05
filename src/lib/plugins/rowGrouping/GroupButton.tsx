@@ -1,10 +1,11 @@
+import { useUiComponent } from '../../ui/components'
 import { memo } from 'react'
 
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
 import {
-  IconButton,
+  IconButton as BuiltinIconButton,
   type DerivedButtonProps,
   type RevealProps,
 } from '../../ui/IconButton'
@@ -25,6 +26,7 @@ export const GroupButton = memo(
     disabled = false,
     ...button
   }: GroupButtonProps) => {
+    const IconButton = useUiComponent('IconButton', BuiltinIconButton)
     const { group: GroupIcon, grouped: GroupedIcon } = useIcons()
 
     const labels = useLocalization()
@@ -41,6 +43,7 @@ export const GroupButton = memo(
         )}
         data-button-active={grouped}
       >
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <IconButton
           className="column-group__button"
           active={grouped}

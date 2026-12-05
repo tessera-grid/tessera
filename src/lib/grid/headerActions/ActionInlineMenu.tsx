@@ -1,13 +1,14 @@
 // ActionInlineMenu: инлайн-действие как мини-меню (поповер) — сама иконка-кнопка
 // служит триггером, раскрывая menuItems тем же телом, что и кебаб. Применяется при
 // неоднозначном инлайн-клике (закрепление при обеих сторонах, inlineAsMenu).
+import { useUiComponent } from '../../ui/components'
 import { useEffect } from 'react'
 
 import { Menu } from '@base-ui/react/menu'
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
-import { IconButton } from '../../ui/IconButton'
+import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
 import { HiddenButtonContext } from '../../ui/IconButton/iconReveal'
 import { type SlotAction, toneOf } from '../../core/headerActions'
 import { ActionMenuPopup } from './ActionMenuPopup'
@@ -39,6 +40,7 @@ export const ActionInlineMenu = ({
   open,
   onOpenChange,
 }: ActionInlineMenuProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const labels = useLocalization()
   const [visible, onOpenChangeComplete] = useClosingVisible(open)
   useStateWhileOpen(context.table, visible)
@@ -83,6 +85,7 @@ export const ActionInlineMenu = ({
   const button = (
     <Menu.Trigger
       render={
+        // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
         <IconButton
           className={action.className?.(context)}
           active={active}

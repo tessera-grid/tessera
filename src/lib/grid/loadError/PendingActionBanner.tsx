@@ -4,6 +4,7 @@
  * кнопка «Отменить» под шапкой, на месте плашки отказа. Плашка одна: отменяет все такие
  * действия и догрузку строк.
  */
+import { useUiComponent } from '../../ui/components'
 import { type RefObject, useEffect, useState } from 'react'
 
 import clsx from 'clsx'
@@ -22,7 +23,7 @@ import {
   serverActionPendingTitle,
 } from '../../core/serverActions'
 import { Alert } from '../../ui/Alert'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { Question } from '../../ui/Question'
 import { parseDuration } from '../../util/cssTime'
 
@@ -90,6 +91,7 @@ export const PendingActionBanner = ({
   blocked,
   onCancelled,
 }: PendingActionBannerProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const { kind, attempt, name, confirm } = useTableState(
     table as never,
@@ -145,6 +147,7 @@ export const PendingActionBanner = ({
       className={clsx('data-grid__pending-action', styles.banner)}
       title={title}
       action={
+        // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
         <Button
           onClick={event => {
             if (cancelServerPending(table, event) > 0) onCancelled()

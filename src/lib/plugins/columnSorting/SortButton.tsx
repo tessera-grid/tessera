@@ -1,3 +1,4 @@
+import { useUiComponent } from '../../ui/components'
 import { memo, useMemo } from 'react'
 
 import { SortDirection } from '@tanstack/react-table'
@@ -5,7 +6,7 @@ import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
 import {
-  IconButton,
+  IconButton as BuiltinIconButton,
   type DerivedButtonProps,
   type RevealProps,
 } from '../../ui/IconButton'
@@ -34,6 +35,7 @@ export const SortButton = memo(
     disabled = false,
     ...button
   }: SortButtonProps) => {
+    const IconButton = useUiComponent('IconButton', BuiltinIconButton)
     const {
       sort: SortIcon,
       sortAsc: SortAscIcon,
@@ -72,6 +74,7 @@ export const SortButton = memo(
         )}
         data-button-active={!!operation}
       >
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <IconButton
           className="column-sort__button"
           active={!!operation}

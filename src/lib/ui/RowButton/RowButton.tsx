@@ -1,9 +1,10 @@
+import { useUiComponent } from '../components'
 import { ReactNode, memo } from 'react'
 
 import clsx from 'clsx'
 
 import {
-  IconButton,
+  IconButton as BuiltinIconButton,
   type ActiveProps,
   type DerivedButtonProps,
   type RevealProps,
@@ -26,18 +27,27 @@ export const RowButton = memo(
     active,
     revealOnHover = true,
     ...button
-  }: RowButtonProps) => (
-    <div
-      className={clsx('row__button', revealOnHover && 'row__button--hidden')}
-      data-button-active={active || undefined}
-    >
-      <HiddenButtonContext.Provider value={revealOnHover && !active}>
-        <IconButton variant="overlay" label={label} active={active} {...button}>
-          {icon}
-        </IconButton>
-      </HiddenButtonContext.Provider>
-    </div>
-  ),
+  }: RowButtonProps) => {
+    const IconButton = useUiComponent('IconButton', BuiltinIconButton)
+    return (
+      <div
+        className={clsx('row__button', revealOnHover && 'row__button--hidden')}
+        data-button-active={active || undefined}
+      >
+        <HiddenButtonContext.Provider value={revealOnHover && !active}>
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
+          <IconButton
+            variant="overlay"
+            label={label}
+            active={active}
+            {...button}
+          >
+            {icon}
+          </IconButton>
+        </HiddenButtonContext.Provider>
+      </div>
+    )
+  },
 )
 
 RowButton.displayName = 'RowButton'

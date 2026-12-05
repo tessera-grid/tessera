@@ -3,6 +3,7 @@
  * конце таблицы, серверная модель — на месте отказавшего блока. Блок — по центру видимой
  * ширины области прокрутки.
  */
+import { useUiComponent } from '../components'
 import {
   type CSSProperties,
   type KeyboardEventHandler,
@@ -13,7 +14,7 @@ import {
   useState,
 } from 'react'
 
-import { Button } from '../Button'
+import { Button as BuiltinButton } from '../Button'
 import { useIcons } from '../icons'
 import { Tooltip } from '../Tooltip'
 import { assignRef } from '../assignRef'
@@ -58,6 +59,7 @@ export const LoadErrorBlock = ({
   | 'onRetryKeyDown'
   | 'retryProps'
 > & { testId?: string }) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const { loadMoreFailed: FailedIcon, retry: RetryIcon } = useIcons()
   return (
     <>
@@ -81,6 +83,7 @@ export const LoadErrorBlock = ({
           )}
         </div>
       </div>
+      {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
       <Button
         onClick={onRetry}
         onKeyDown={onRetryKeyDown}

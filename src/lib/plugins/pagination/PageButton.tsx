@@ -3,9 +3,10 @@
  * набора заблокирована, но остаётся в порядке фокуса (PG13). Ожидание и отказ начатого ею
  * запроса данных — под шапкой таблицы, а не на кнопке (ADR 0177, §1).
  */
+import { useUiComponent } from '../../ui/components'
 import type { ReactNode } from 'react'
 
-import { IconButton } from '../../ui/IconButton'
+import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
 import type { PageControl } from './model'
 
 export type PageAction = Exclude<PageControl, 'size'>
@@ -27,7 +28,9 @@ export const PageButton = ({
   className,
   onClick,
 }: PageButtonProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   return (
+    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
     <IconButton
       label={label}
       shape="square"

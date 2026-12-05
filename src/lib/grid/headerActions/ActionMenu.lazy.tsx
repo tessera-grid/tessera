@@ -14,7 +14,7 @@ import { useLocalization } from '../../core/localization'
 import { useLazyPopover } from '../../core/lazyOpening'
 import { preloadable, usePreloaded } from '../../util/preloadable'
 import { useUiComponent } from '../../ui/components'
-import { IconButton } from '../../ui/IconButton'
+import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
 import { HiddenButtonContext } from '../../ui/IconButton/iconReveal'
 import { useIcons } from '../../ui/icons'
 import {
@@ -82,7 +82,7 @@ const KebabPlaceholder = ({
   loading: PanelButtonState
   kebab: KebabState
 }) => {
-  const MenuButton = useUiComponent('IconButton', IconButton)
+  const MenuButton = useUiComponent('IconButton', BuiltinIconButton)
   const { menu: MenuIcon } = useIcons()
 
   const trigger = (
@@ -141,6 +141,7 @@ const InlinePlaceholder = ({
   loading?: PanelButtonState
   popup?: 'menu' | 'dialog'
 }) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const labels = useLocalization()
 
   const { active, draft, shown, label, ariaLabel } = actionLook(
@@ -150,6 +151,7 @@ const InlinePlaceholder = ({
   )
 
   const button = (
+    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
     <IconButton
       className={action.className?.(context)}
       active={active}

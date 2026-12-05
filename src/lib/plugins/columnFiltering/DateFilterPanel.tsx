@@ -3,6 +3,7 @@
  * в поясе `timeZone` и на языке `dateLocale` таблицы, поле времени у `datetime`. Выбор дня, диапазона, пресета и
  * условия применяется сразу, ввод времени — через `debounceMs`. Модуль ленивый.
  */
+import { useUiComponent } from '../../ui/components'
 import { useEffect, useId, useRef } from 'react'
 
 import { RadioGroup } from '@base-ui/react/radio-group'
@@ -14,7 +15,7 @@ import { commonOptionsOf } from '../../core/commonFeature'
 import { setColumnFilterByUser } from '../../shared/filtering/filtering'
 import { useLocalization } from '../../core/localization'
 import { useDebouncedCallback } from '../../util/useDebouncedCallback'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { calendarLabels, timeFieldLabels } from '../../shared/calendar/labels'
 import { Calendar, TimeField } from '../../ui/Calendar/Calendar'
 import { operatorLabel, PRESET_LABEL } from './describeFilter'
@@ -167,6 +168,7 @@ export const DateFilterPanel = ({
   debounceMs,
   type,
 }: FilterPanelProps & { type: 'date' | 'datetime' }) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const presetsId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -248,6 +250,7 @@ export const DateFilterPanel = ({
       footer={
         <>
           <FilterFailure table={table} columnId={column.id} />
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <Button variant="ghost" onClick={reset} data-testid="filter-reset">
             {columnFilteringLabels(labels).filterReset}
           </Button>

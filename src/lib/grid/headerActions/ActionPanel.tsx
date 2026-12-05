@@ -1,13 +1,14 @@
 // ActionPanel: инлайн-подача действия с панелью (`SlotAction.panel`) — иконка-кнопка
 // открывает поповер с содержимым панели. Пока поповер открыт, кнопка видима. Ожидание и
 // отказ запроса из панели (фильтр колонки) — под шапкой таблицы, а не на кнопке (ADR 0177, §1).
+import { useUiComponent } from '../../ui/components'
 import { useRef } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
-import { IconButton } from '../../ui/IconButton'
+import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
 import { HiddenButtonContext } from '../../ui/IconButton/iconReveal'
 import { type SlotAction, toneOf } from '../../core/headerActions'
 import { ActionPanelPopup } from './ActionPanelPopup'
@@ -36,6 +37,7 @@ export const ActionPanel = ({
   onOpenChange,
   loading,
 }: ActionPanelProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const labels = useLocalization()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [visible, onOpenChangeComplete] = useClosingVisible(open)
@@ -50,6 +52,7 @@ export const ActionPanel = ({
   const button = (
     <Popover.Trigger
       render={
+        // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
         <IconButton
           ref={triggerRef}
           className={action.className?.(context)}

@@ -3,13 +3,14 @@
  * иллюстрация и иконка действия — из `icons`; своя заглушка приложения из пропа
  * `stubs` заменяет вид, получая действие записи и ошибку загрузки.
  */
+import { useUiComponent } from '../../ui/components'
 import { useEffect, useRef, useState } from 'react'
 
 import { useLocalization } from '../../core/localization'
 import { useIsomorphicLayoutEffect } from '../../util/useIsomorphicLayoutEffect'
 import { useLatest } from '../../util/useLatest'
 import type { StubContext, StubEntry, StubRender } from '../../core/stubs'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { type TableIcons, useIcons } from '../../ui/icons'
 import { Stub } from '../../ui/Stub'
 
@@ -64,6 +65,7 @@ export const EmptyStub = ({
   render,
   className,
 }: EmptyStubProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const icons = useIcons()
   const [bodyRef, bodyRoom] = useBodyRoom(
@@ -110,6 +112,7 @@ export const EmptyStub = ({
       description={entry.description?.(context)}
       action={
         action && (
+          // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
           <Button
             ref={actionRef}
             pending={action.pending}

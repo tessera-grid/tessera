@@ -2,10 +2,11 @@
  * Ряд номеров страниц и поле номера (ADR 0192). Смену страницы ведёт контрол пагинации;
  * вид при узкой панели задаёт CSS по `[data-status-bar-layout]`: перемонтировать нечего.
  */
+import { useUiComponent } from '../../ui/components'
 import { type KeyboardEvent, useState } from 'react'
 
 import { useLocalization } from '../../core/localization'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { Field } from '../../ui/Field/Field'
 import { parsePageInput, pageSlots } from './model'
 import { paginationLabels } from './labels'
@@ -22,11 +23,13 @@ export const PageNumberButtons = ({
   pageCount,
   onChange,
 }: PageNumbersProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = paginationLabels(useLocalization())
   return (
     <div className={styles.numbers} data-testid="pagination-numbers">
       {pageSlots(pageIndex, pageCount).map(slot =>
         typeof slot === 'number' ? (
+          // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
           <Button
             key={slot}
             variant="ghost"

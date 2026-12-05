@@ -9,6 +9,7 @@
  * ожидание и отказ показывает кнопка правки (ADR 0127, §6), итог на ячейке — вспышка
  * (ADR 0134).
  */
+import { useUiComponent } from '../../ui/components'
 import type { ReactNode } from 'react'
 
 import type { PluginCellProps } from '../../core/definePlugin'
@@ -16,7 +17,7 @@ import { useLocalization } from '../../core/localization'
 import { usePredicateResult } from '../../core/renderVersion'
 import { useSliceProjection } from '../../core/reactivity'
 import { alignOf } from '../../core/dataTypeFormat'
-import { Checkbox } from '../../ui/Checkbox/Checkbox'
+import { Checkbox as BuiltinCheckbox } from '../../ui/Checkbox/Checkbox'
 import { defaultCell } from '../../core/commonFeature'
 import { useDraft } from '../../core/drafts/drafts'
 import { sourceOf } from '../../core/debugActions'
@@ -50,6 +51,7 @@ export const booleanToggle = (
 export const CellEditField = (
   props: PluginCellProps<CellEditingHooks> & { content: ReactNode },
 ) => {
+  const Checkbox = useUiComponent('Checkbox', BuiltinCheckbox)
   const { row, column, table, content, hooks } = props
   const labels = useLocalization()
   // Булево правится флажком — по ответу `canEditCell` (ADR 0193).
@@ -97,6 +99,7 @@ export const CellEditField = (
           if (!pending) beginEdit(table, row, column, hooks, sourceOf(event))
         }}
       >
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <Checkbox
           className="row-select-checkbox"
           checked={value}

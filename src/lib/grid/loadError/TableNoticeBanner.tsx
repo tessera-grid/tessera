@@ -2,6 +2,7 @@
  * Итог действия всей таблицы (ADR 0227, §1): плашка на месте плашки отказа — из записи
  * `notice` среза `actionStatus`. Плашка отказа, ожидания и вопрос на том же месте главнее.
  */
+import { useUiComponent } from '../../ui/components'
 import clsx from 'clsx'
 
 import {
@@ -16,7 +17,7 @@ import { useLocalization } from '../../core/localization'
 import { useTableState } from '../../core/reactivity'
 import type { ServerActionStatus } from '../../core/serverActions'
 import { Alert } from '../../ui/Alert'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { useIcons } from '../../ui/icons'
 
 import styles from './LoadError.module.css'
@@ -39,6 +40,7 @@ export const TableNoticeBanner = ({
   blocked,
   onDismissed,
 }: TableNoticeBannerProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const { loadFailed: FailedIcon } = useIcons()
   const { shown: current, busy } = useTableState(table as never, state => {
@@ -74,6 +76,7 @@ export const TableNoticeBanner = ({
       description={notice?.description?.(labels)}
       action={
         action && (
+          // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
           <Button onClick={action.run} data-testid="table-notice-action">
             {action.label(labels)}
           </Button>

@@ -2,12 +2,16 @@
  * Ручка перетаскивания строки и колонки — вид (ADR 0168, §1): компактная квадратная кнопка
  * кита со значком перетаскивания. Захват, жесты и меню ручки даёт модель в `shared/dnd`.
  */
+import { useUiComponent } from '../components'
 import { forwardRef, type ReactNode } from 'react'
 
 import clsx from 'clsx'
 
 import { useIcons } from '../icons'
-import { IconButton, type IconButtonProps } from '../IconButton'
+import {
+  IconButton as BuiltinIconButton,
+  type IconButtonProps,
+} from '../IconButton'
 import { HiddenButtonContext } from '../IconButton/iconReveal'
 
 import styles from './DragHandle.module.css'
@@ -24,8 +28,10 @@ export interface DragHandleProps extends Omit<
 
 export const DragHandle = forwardRef<HTMLButtonElement, DragHandleProps>(
   ({ kind, menu, className, ...props }, ref) => {
+    const IconButton = useUiComponent('IconButton', BuiltinIconButton)
     const { drag: DragIcon } = useIcons()
     const button = (
+      // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
       <IconButton
         ref={ref}
         shape="square"

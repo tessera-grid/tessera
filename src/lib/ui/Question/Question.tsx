@@ -3,10 +3,11 @@
  * вопроса и двумя квадратными кнопками — галочка соглашается, крестик отказывается. Кнопка, чьё
  * действие теряет данные, — в тоне опасного действия (ADR 0206).
  */
+import { useUiComponent } from '../components'
 import { type MouseEvent, useEffect, useRef } from 'react'
 
 import { Alert, type AlertProps } from '../Alert'
-import { IconButton } from '../IconButton'
+import { IconButton as BuiltinIconButton } from '../IconButton'
 import { useIcons } from '../icons'
 
 import styles from './Question.module.css'
@@ -40,6 +41,7 @@ export const Question = ({
   focusOnShow,
   ...rest
 }: QuestionProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const { pasteConfirm: ConfirmIcon, clear: DeclineIcon } = useIcons()
   const confirmRef = useRef<HTMLButtonElement>(null)
   const declineRef = useRef<HTMLButtonElement>(null)
@@ -53,6 +55,7 @@ export const Question = ({
       shown
       action={
         <span className={styles.buttons}>
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <IconButton
             ref={confirmRef}
             label={confirmLabel}
@@ -63,6 +66,7 @@ export const Question = ({
           >
             <ConfirmIcon width={16} height={16} />
           </IconButton>
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <IconButton
             ref={declineRef}
             label={declineLabel}

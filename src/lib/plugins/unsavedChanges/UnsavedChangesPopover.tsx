@@ -5,6 +5,7 @@
  * закрывают пульт; цель не нашлась — у записи строка ошибки (ADR 0227, §7). Отдельный чанк:
  * открытием управляет эагерная кнопка (`UnsavedChangesButton`).
  */
+import { useUiComponent } from '../../ui/components'
 import { type ReactNode, useId, useRef, useState } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
@@ -29,7 +30,7 @@ import { reportAction, userSourceOf } from '../../core/debugActions'
 import { useLocalization } from '../../core/localization'
 import { useSliceProjection } from '../../core/reactivity'
 import { Bubble } from '../../ui/Bubble'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { ItemButton } from '../../ui/Popup/ItemButton'
 import { Stub } from '../../ui/Stub'
 import { useIcons } from '../../ui/icons'
@@ -228,6 +229,7 @@ const DraftList = ({
   table,
   ...handlers
 }: { table: unknown } & EntryHandlers) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const { onDiscarded, onDone } = handlers
   const labels = useLocalization()
   const icons = useIcons()
@@ -363,6 +365,7 @@ const DraftList = ({
         </div>
       </div>
       <PopupFooter>
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <Button
           variant="ghost"
           tone="danger"
@@ -375,6 +378,7 @@ const DraftList = ({
         >
           {unsavedChangesLabels(labels).draftDiscardAll}
         </Button>
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <Button
           variant="outline"
           data-action="apply-all"

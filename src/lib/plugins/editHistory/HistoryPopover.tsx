@@ -4,6 +4,7 @@
  * Нажатие на пункт — откат или повтор до записи и вспышка изменённого; на текущий — её ячейки. Стрелки
  * ходят по записям. Отдельный чанк: открытием управляет кнопка (`HistoryButton`).
  */
+import { useUiComponent } from '../../ui/components'
 import { type KeyboardEvent, useRef, useState } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
@@ -15,7 +16,7 @@ import { useSlice } from '../../core/reactivity'
 import { Bubble } from '../../ui/Bubble'
 import { useIcons } from '../../ui/icons'
 import { PopupItem } from '../../ui/Popup/PopupItem'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { PopupFooter, PopupPanel } from '../../ui/Popup/PopupPanel'
 import { PopupSurface } from '../../ui/Popup/PopupSurface'
 import { useScrollFade } from '../../ui/Popup/useScrollFade'
@@ -182,6 +183,7 @@ const moveFocus = (event: KeyboardEvent<HTMLDivElement>) => {
 }
 
 const HistoryList = ({ table }: { table: unknown }) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const icons = useIcons()
   const own = editHistoryLabels(labels)
@@ -268,6 +270,7 @@ const HistoryList = ({ table }: { table: unknown }) => {
         </div>
       </div>
       <PopupFooter>
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <Button
           variant="ghost"
           data-action="back-to-original"

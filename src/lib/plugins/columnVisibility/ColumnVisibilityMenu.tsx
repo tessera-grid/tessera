@@ -27,7 +27,7 @@ import { TreeLines } from '../../ui/TreeLines/TreeLinesLayer'
 import { useTableState } from '../../core/reactivity'
 import type { Table } from '../../types'
 import { optionsLabels } from '../../shared/options/labels'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { Field, SearchField } from '../../ui/Field/Field'
 import { PopupItem } from '../../ui/Popup/PopupItem'
 import { PopupPanel } from '../../ui/Popup/PopupPanel'
@@ -270,6 +270,7 @@ export const ColumnVisibilityMenu = ({
   table,
   searchRef,
 }: ColumnVisibilityMenuProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const [query, setQuery] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -347,6 +348,7 @@ export const ColumnVisibilityMenu = ({
               countVisibleColumns(control),
             )}
           </span>
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <Button
             variant="ghost"
             onClick={event => {

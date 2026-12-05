@@ -21,7 +21,7 @@ it('DCMP18: база совпадает с местами прямого рен�
   expect(currentUiRenders()).toEqual(sites)
 }, 60000)
 
-it('DCMP17: учитывает реэкспорт, псевдоним, JSX, createElement и регистрацию; fallback разрешён', () => {
+it('DCMP17: учитывает реэкспорт, псевдоним, JSX, createElement и регистрацию; fallback разрешён; внутренние части роли в её каталоге и производные кнопки, сами берущие роль, — не обход, а компонент кита вне списка обёрток — обход', () => {
   const root = resolve('src/lib').replaceAll('\\', '/')
   const fixture = new Map([
     [root + '/ui/Checkbox/Checkbox.tsx', 'export const Checkbox = () => null'],
@@ -32,6 +32,31 @@ it('DCMP17: учитывает реэкспорт, псевдоним, JSX, crea
     [
       root + '/ui/make.ts',
       'export function createElement(target: unknown) {return target}',
+    ],
+    [
+      root + '/ui/Checkbox/CheckboxIcon.tsx',
+      'export const CheckboxIcon = () => null',
+    ],
+    [
+      root + '/ui/Checkbox/Inner.tsx',
+      `import {CheckboxIcon} from './CheckboxIcon'
+       export const Inner = () => <CheckboxIcon />`,
+    ],
+    [
+      root + '/ui/ToolbarButton/ToolbarButton.tsx',
+      `declare function useUiComponent(role:string, fallback:unknown): any
+       export const ToolbarButton = () => { const B = useUiComponent('IconButton', null); return <B /> }`,
+    ],
+    [
+      root + '/ui/Alert/Alert.tsx',
+      `declare function useUiComponent(role:string, fallback:unknown): any
+       export const Alert = () => { const B = useUiComponent('IconButton', null); return <B /> }`,
+    ],
+    [
+      root + '/ui/wrappers.tsx',
+      `import {ToolbarButton} from './ToolbarButton/ToolbarButton'
+       import {Alert} from './Alert/Alert'
+       export const panel = [<ToolbarButton />, <Alert />]`,
     ],
     [
       root + '/ui/consumer.tsx',
@@ -62,4 +87,10 @@ it('DCMP17: учитывает реэкспорт, псевдоним, JSX, crea
       'ui/consumer.tsx | demo | Checkbox | ui/Checkbox/Checkbox.tsx',
     ),
   )
+  expect(
+    directUiRenders(program, [
+      program.getSourceFile(root + '/ui/Checkbox/Inner.tsx')!,
+      program.getSourceFile(root + '/ui/wrappers.tsx')!,
+    ]),
+  ).toEqual(['ui/wrappers.tsx | panel | Alert | ui/Alert/Alert.tsx'])
 })

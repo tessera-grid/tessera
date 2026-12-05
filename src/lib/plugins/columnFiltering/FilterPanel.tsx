@@ -5,6 +5,7 @@
  * режиме условие уходит кнопкой «Применить» и Enter, набранное хранится по колонке
  * (ADR 0154).
  */
+import { useUiComponent } from '../../ui/components'
 import { type RefObject, useId } from 'react'
 
 import { RadioGroup } from '@base-ui/react/radio-group'
@@ -13,7 +14,7 @@ import { Field, FieldError } from '../../ui/Field/Field'
 import { Radio } from '../../ui/Radio/Radio'
 import { PopupItem } from '../../ui/Popup/PopupItem'
 import { PopupPanel } from '../../ui/Popup/PopupPanel'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { setColumnFilterByUser } from '../../shared/filtering/filtering'
 import type { ActionPanelControls } from '../../core/headerActions'
 import { useLocalization } from '../../core/localization'
@@ -177,6 +178,7 @@ const ConditionPanel = ({
   debounceMs,
   controls,
 }: FilterPanelProps & { type: 'text' | 'number' }) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const errorId = useId()
   const { locale } = (table as { options: { locale?: string } }).options
@@ -260,6 +262,7 @@ const ConditionPanel = ({
       footer={
         <>
           <FilterFailure table={table} columnId={column.id} />
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <Button variant="ghost" onClick={reset} data-testid="filter-reset">
             {columnFilteringLabels(labels).filterReset}
           </Button>

@@ -4,6 +4,43 @@ import { relative, resolve } from 'node:path'
 const root = resolve('src/lib')
 const directories = ['grid', 'plugins', 'shared', 'ui']
 const filePath = (file: string) => relative(root, file).replaceAll('\\', '/')
+/** Каталоги реализаций общих ролей: их внутренние части — устройство роли (ADR 0243). */
+const ROLE_DIRS = ['ui/Checkbox/', 'ui/IconButton/', 'ui/Button/', 'ui/Switch/']
+const roleDirOf = (path: string) => ROLE_DIRS.find(dir => path.startsWith(dir))
+
+/**
+ * Производные кнопки (ADR 0128): обёртки размещения общей роли. Их вывод — не обход, если
+ * обёртка сама берёт роль через `useUiComponent`. Остальные компоненты кита — будущие роли.
+ */
+const ROLE_WRAPPERS = new Set([
+  'CellButton',
+  'ExpandButton',
+  'GroupButton',
+  'PinButton',
+  'RowButton',
+  'SimpleCellButton',
+  'SortButton',
+  'ToolbarButton',
+])
+
+/** Берёт ли объявление роль через `useUiComponent`. */
+function resolvesRole(declaration: ts.Node): boolean {
+  let found = false
+  const visit = (node: ts.Node) => {
+    if (found) return
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'useUiComponent'
+    ) {
+      found = true
+      return
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(declaration)
+  return found
+}
 
 /** Direct consumers of UI components, resolved to declarations across imports and barrels. */
 export function directUiRenders(
@@ -69,7 +106,12 @@ export function directUiRenders(
             path.endsWith('.tsx') &&
             !path.startsWith('ui/icons/') &&
             path !== 'ui/components.tsx' &&
-            !path.startsWith('ui/theme/')
+            !path.startsWith('ui/theme/') &&
+            !(
+              roleDirOf(path) &&
+              roleDirOf(path) === roleDirOf(filePath(source.fileName))
+            ) &&
+            !(ROLE_WRAPPERS.has(symbol!.name) && resolvesRole(declaration))
           ) {
             sites.push(
               filePath(source.fileName) +

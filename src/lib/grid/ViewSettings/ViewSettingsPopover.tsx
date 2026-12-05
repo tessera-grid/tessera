@@ -3,6 +3,7 @@
  * строка «назад» и уровни простого раздела или своя панель плагина. Снятие и сброс — функции
  * раздела: пути плагина с каналом действий и серверным действием.
  */
+import { useUiComponent } from '../../ui/components'
 import {
   type ReactNode,
   useEffect,
@@ -24,7 +25,7 @@ import {
 } from '../../core/viewSettings'
 import type { Table } from '../../types'
 import { Bubble } from '../../ui/Bubble/Bubble'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { type TableIcons, useIcons } from '../../ui/icons'
 import { LoadErrorBlock } from '../../ui/LoadMoreError/LoadMoreError'
 import { ItemButton } from '../../ui/Popup/ItemButton'
@@ -267,6 +268,7 @@ export const ViewSettingsPopover = ({
   open,
   onOpenChange,
 }: ViewSettingsPopoverProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const { info: ShortcutIcon } = useIcons()
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -351,6 +353,7 @@ export const ViewSettingsPopover = ({
       className={styles.panel}
       footer={
         reset && !shown.panel ? (
+          // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
           <Button
             variant="ghost"
             onClick={event => {

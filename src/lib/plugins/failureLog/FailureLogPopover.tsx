@@ -6,6 +6,7 @@
  * «Закрыть все». Переход к цели закрывает журнал, только когда цель нашлась. Отдельный чанк:
  * открытием управляет эагерная кнопка (`FailureLogButton`).
  */
+import { useUiComponent } from '../../ui/components'
 import {
   type MouseEvent,
   type ReactNode,
@@ -27,7 +28,7 @@ import { reportAction, userSourceOf } from '../../core/debugActions'
 import { type TableLabels, useLocalization } from '../../core/localization'
 import { useSliceProjection } from '../../core/reactivity'
 import { Bubble } from '../../ui/Bubble'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { ItemButton } from '../../ui/Popup/ItemButton'
 import { PopupEntry } from '../../ui/Popup/PopupEntry'
 import {
@@ -377,6 +378,7 @@ export const FailureLogPopover = ({
   open,
   onOpenChange,
 }: FailureLogPopoverProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const icons = useIcons()
   const own = failureLogLabels(labels)
@@ -491,6 +493,7 @@ export const FailureLogPopover = ({
       data-testid="failure-log-question"
     />
   ) : (
+    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
     <Button
       variant="ghost"
       tone={edits > 0 ? 'danger' : undefined}

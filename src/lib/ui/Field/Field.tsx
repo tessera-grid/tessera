@@ -3,6 +3,7 @@
  * крестиком очистки и кнопкой-подсказкой. Поле рисуется и поверх поля примитива Base UI
  * (тулбара, комбобокса) через `render`.
  */
+import { useUiComponent } from '../components'
 import type {
   HTMLAttributes,
   InputHTMLAttributes,
@@ -14,7 +15,7 @@ import { forwardRef } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import clsx from 'clsx'
 
-import { IconButton } from '../IconButton'
+import { IconButton as BuiltinIconButton } from '../IconButton'
 import { useIcons } from '../icons'
 
 import styles from './Field.module.css'
@@ -85,6 +86,7 @@ export const SearchField = ({
   className,
   children,
 }: SearchFieldProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const { clear: ClearIcon } = useIcons()
   const buttons = (clear ? 1 : 0) + (hint ? 1 : 0)
   return (
@@ -102,6 +104,7 @@ export const SearchField = ({
       {buttons > 0 && (
         <span className={styles.searchButtons}>
           {hint && (
+            // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
             <IconButton
               shape="square"
               size="compact"
@@ -113,6 +116,7 @@ export const SearchField = ({
             </IconButton>
           )}
           {clear && (
+            // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
             <IconButton
               shape="square"
               size="compact"

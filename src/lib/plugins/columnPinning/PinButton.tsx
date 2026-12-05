@@ -1,10 +1,11 @@
+import { useUiComponent } from '../../ui/components'
 import { memo } from 'react'
 
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
 import {
-  IconButton,
+  IconButton as BuiltinIconButton,
   type DerivedButtonProps,
   type RevealProps,
 } from '../../ui/IconButton'
@@ -25,6 +26,7 @@ export const PinButton = memo(
     disabled = false,
     ...button
   }: PinButtonProps) => {
+    const IconButton = useUiComponent('IconButton', BuiltinIconButton)
     const { pin: PinIcon, pinned: PinnedIcon } = useIcons()
 
     const labels = useLocalization()
@@ -41,6 +43,7 @@ export const PinButton = memo(
         )}
         data-button-active={pinned}
       >
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <IconButton
           className="column-pin__button"
           active={pinned}

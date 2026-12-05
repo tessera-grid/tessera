@@ -4,6 +4,7 @@
  * сразу, поиск — через `debounceMs`. У справочника с `loadOptions` варианты
  * загружаются по поиску; прошлый запрос отменяется. Модуль ленивый.
  */
+import { useUiComponent } from '../../ui/components'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { optionLabelOf, type OptionValue } from '../../core/columnOptions'
@@ -16,7 +17,7 @@ import { setColumnFilterByUser } from '../../shared/filtering/filtering'
 import { assignRef } from '../../ui/assignRef'
 import { useLocalization } from '../../core/localization'
 import { useDebouncedCallback } from '../../util/useDebouncedCallback'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { operatorLabel } from './describeFilter'
 import type { FilterPanelProps } from './FilterPanel'
 import { OperatorSelect } from './OperatorSelect'
@@ -83,6 +84,7 @@ export const OptionFilterPanel = ({
   controls,
   type,
 }: FilterPanelProps & { type: 'select' | 'multiselect' | 'lookup' }) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const listId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -195,6 +197,7 @@ export const OptionFilterPanel = ({
       footer={
         <>
           <FilterFailure table={table} columnId={column.id} />
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <Button variant="ghost" onClick={reset} data-testid="filter-reset">
             {columnFilteringLabels(labels).filterReset}
           </Button>
@@ -240,6 +243,7 @@ export const OptionFilterPanel = ({
               />
             </SearchField>
             <div className={styles.bulk}>
+              {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
               <Button
                 variant="ghost"
                 disabled={options.length === 0}
@@ -248,6 +252,7 @@ export const OptionFilterPanel = ({
               >
                 {columnFilteringLabels(labels).filterSelectAll}
               </Button>
+              {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
               <Button
                 variant="ghost"
                 disabled={!options.some(option => isSelected(option.value))}

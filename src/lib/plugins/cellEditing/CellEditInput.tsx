@@ -4,6 +4,7 @@
  * Оформлен токенами темы и вписан в футпринт ячейки (CellEditInput.module.css); при
  * фокусе курсор встаёт в конец значения (без выделения).
  */
+import { useUiComponent } from '../../ui/components'
 import {
   useEffect,
   useId,
@@ -20,7 +21,7 @@ import { SCROLLER_SELECTOR } from '../../core/keyboardNavigation/model'
 import { scrollLayer } from '../../core/scrollStretch'
 import { useLocalization } from '../../core/localization'
 import { FieldError } from '../../ui/Field/Field'
-import { IconButton } from '../../ui/IconButton'
+import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
 import { cellEditingLabels } from './labels'
 import styles from './CellEditInput.module.css'
 
@@ -44,6 +45,7 @@ export const CellEditInput = ({
   onDraftChange,
   inputMode,
 }: CellEditInputProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const [value, setValue] = useState(initialValue)
   const [touch] = useState(isTouchInput)
   const labels = cellEditingLabels(useLocalization())
@@ -110,6 +112,7 @@ export const CellEditInput = ({
       {touch ? (
         <span className={styles.touchRow}>
           {field}
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <IconButton
             label={labels.editDone}
             data-edit-action="done"
@@ -119,6 +122,7 @@ export const CellEditInput = ({
           >
             <Check width={16} height={16} />
           </IconButton>
+          {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
           <IconButton
             label={labels.editCancel}
             data-edit-action="cancel"

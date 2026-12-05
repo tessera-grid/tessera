@@ -4,13 +4,14 @@
  * поле ввода, булево — без поля: действие правки сразу переключает значение, даты —
  * поповер с календарём, варианты — поле с поиском или список с флажками.
  */
+import { useUiComponent } from '../../ui/components'
 import { useId, useLayoutEffect, useRef, type KeyboardEvent } from 'react'
 
 import type { DebugActionSource } from '../../core/debugActions'
 import { ignoreBusyChange } from '../../core/failures/failuresFeature'
 import { isCellBusy } from '../../shared/objectPending'
 import { preloadable } from '../../util/preloadable'
-import { Checkbox } from '../../ui/Checkbox/Checkbox'
+import { Checkbox as BuiltinCheckbox } from '../../ui/Checkbox/Checkbox'
 import { FieldError } from '../../ui/Field/Field'
 import { CellEditInput } from './CellEditInput'
 import styles from './CellEditInput.module.css'
@@ -74,6 +75,7 @@ const BooleanEdit = ({
   commit,
   cancel,
 }: Parameters<CellEditor>[0]) => {
+  const Checkbox = useUiComponent('Checkbox', BuiltinCheckbox)
   const errorId = useId()
   const toggle = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -90,6 +92,7 @@ const BooleanEdit = ({
   }
   return (
     <span className={styles.field}>
+      {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
       <Checkbox
         ref={toggle}
         checked={checked}

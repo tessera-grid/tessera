@@ -4,11 +4,12 @@
  * Base UI-поповер тянет позиционирование и хранилища попапов; триггер — обычная кнопка в
  * `CellIssue`.
  */
+import { useUiComponent } from '../components'
 import { type RefObject, useEffect, useId, useState } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
 
-import { Button } from '../Button'
+import { Button as BuiltinButton } from '../Button'
 import { PopupPanel } from '../Popup/PopupPanel'
 import { PopupSurface } from '../Popup/PopupSurface'
 import type { CellIssueAction, CellIssueDetail } from './CellIssue'
@@ -36,6 +37,7 @@ const CellIssuePopup = ({
   tone,
   onClose,
 }: CellIssuePopupProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const titleId = useId()
   // Смонтированный сразу открытым попап Base UI не проигрывает появление: модуль приходит по
   // первому нажатию, поэтому первый кадр — закрытым, открытие — следующим (ADR 0183, PK32).
@@ -79,6 +81,7 @@ const CellIssuePopup = ({
             footer={
               ordered.length > 0
                 ? ordered.map(action => (
+                    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
                     <Button
                       key={action.id}
                       // Рамка — у главного действия, когда действий несколько (ADR 0097, §4а).

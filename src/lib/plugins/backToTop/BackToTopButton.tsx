@@ -4,13 +4,14 @@
  * тело прокручивается по горизонтали (BT18). После нажатия кнопка ждёт ухода фокуса в
  * состоянии `aria-disabled` (BT8).
  */
+import { useUiComponent } from '../../ui/components'
 import { reportAction, sourceOf } from '../../core/debugActions'
 import { useEffect, useRef, useState } from 'react'
 
 import type { StatusBarComponentProps } from '../../core/createSlots'
 import { useLocalization } from '../../core/localization'
 import { scrollLayer } from '../../core/scrollStretch'
-import { IconButton } from '../../ui/IconButton'
+import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
 import { useIcons } from '../../ui/icons'
 import styles from './BackToTop.module.css'
 import {
@@ -75,6 +76,7 @@ const EdgeButton = ({
   table,
   axis,
 }: StatusBarComponentProps & { axis: EdgeAxis }) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const labels = useLocalization()
   const icons = useIcons()
   const slot = useRef<HTMLSpanElement>(null)
@@ -112,6 +114,7 @@ const EdgeButton = ({
       data-shown={shown || undefined}
       hidden={horizontal && !scrolls}
     >
+      {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
       <IconButton
         ref={ref}
         label={

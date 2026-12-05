@@ -3,13 +3,14 @@
  * редактора. Escape и прокрутка таблицы отменяют правку (ED23), уход из поповера — `onLeave`;
  * клавиши поповера не доходят до навигации грида, фокус после закрытия возвращается в ячейку.
  */
+import { useUiComponent } from '../../ui/components'
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
 
 import { restoreFocusIfLost } from '../../core/keyboardNavigation/actions'
 import { useLocalization } from '../../core/localization'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { PopupFooter } from '../../ui/Popup/PopupPanel'
 import { PopupSurface } from '../../ui/Popup/PopupSurface'
 import { useCloseOnGridScroll } from '../../ui/Popup/useCloseOnGridScroll'
@@ -38,9 +39,11 @@ export const useFocusReturn = (anchor: RefObject<HTMLElement | null>) =>
 
 /** «Очистить значение» — внизу поповера правки, отдельно от списка (ED16). */
 export const ClearValue = ({ onClear }: { onClear: () => void }) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   return (
     <PopupFooter>
+      {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
       <Button variant="ghost" onClick={onClear} data-testid="edit-clear-value">
         {cellEditingLabels(labels).editClear}
       </Button>

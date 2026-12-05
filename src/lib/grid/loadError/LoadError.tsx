@@ -3,13 +3,14 @@
  * обновления). Заглушку без данных рисует реестр заглушек (ADR 0123, запись `loadError`).
  * Плашка — примитив кита `Alert` (§9); грид ставит её под шапку.
  */
+import { useUiComponent } from '../../ui/components'
 import { forwardRef } from 'react'
 
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
 import { Alert } from '../../ui/Alert'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { useIcons } from '../../ui/icons'
 
 import styles from './LoadError.module.css'
@@ -22,9 +23,11 @@ interface RetryButtonProps {
 /** «Повторить»: пока повтор идёт, кнопка в ожидании и нажатия игнорирует. */
 const RetryButton = forwardRef<HTMLButtonElement, RetryButtonProps>(
   ({ onRetry, pending }, forwardedRef) => {
+    const Button = useUiComponent('Button', BuiltinButton)
     const labels = useLocalization()
     const { retry: RetryIcon } = useIcons()
     return (
+      // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
       <Button
         ref={forwardedRef}
         pending={pending}

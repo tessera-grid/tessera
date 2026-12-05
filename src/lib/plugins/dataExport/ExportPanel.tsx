@@ -3,6 +3,7 @@
  * наборы, формат сегментами, оси пунктами меню и «Выгрузить». Грузится отдельным чанком; открытием управляет
  * эагерная кнопка. `Escape` и клик снаружи закрывают панель, фокус — на кнопку.
  */
+import { useUiComponent } from '../../ui/components'
 import { reportAction, sourceOf } from '../../core/debugActions'
 import { type ReactNode, useId, useRef, useState } from 'react'
 
@@ -13,7 +14,7 @@ import { Check } from 'lucide-react'
 
 import { useLocalization } from '../../core/localization'
 import type { Table } from '../../types'
-import { Button } from '../../ui/Button'
+import { Button as BuiltinButton } from '../../ui/Button'
 import { type TableIcons, useIcons } from '../../ui/icons'
 import { PopupGroup } from '../../ui/Popup/PopupGroup'
 import { PopupItem, PopupItemMark } from '../../ui/Popup/PopupItem'
@@ -171,6 +172,7 @@ export const ExportPanel = ({
   onRun,
   cancel,
 }: ExportPanelProps) => {
+  const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const icons = useIcons()
   const DownloadIcon = icons.download
@@ -304,6 +306,7 @@ export const ExportPanel = ({
             }
           />
           <PopupFooter>
+            {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
             <Button
               variant="ghost"
               disabled={busy && isServer}

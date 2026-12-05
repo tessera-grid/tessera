@@ -4,6 +4,7 @@
  * откликается на указатель. Положение задаёт потребитель (`className`), ширину
  * ограничивает и `--tsr-alert-cap`. Тоны успеха и нейтральный, самостоятельный уход — ADR 0227, §8.
  */
+import { useUiComponent } from '../components'
 import {
   type FocusEvent,
   type HTMLAttributes,
@@ -17,7 +18,7 @@ import {
 import clsx from 'clsx'
 
 import { useLatest } from '../../util/useLatest'
-import { IconButton } from '../IconButton'
+import { IconButton as BuiltinIconButton } from '../IconButton'
 import { useIcons } from '../icons'
 import { Tooltip } from '../Tooltip'
 import { usePresence } from '../usePresence'
@@ -68,6 +69,7 @@ export const Alert = ({
   onBlur,
   ...rest
 }: AlertProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const {
     clear: DismissIcon,
     alertSuccess: SuccessIcon,
@@ -203,6 +205,7 @@ export const Alert = ({
       </div>
       {layout === 'inline' && action}
       {dismiss && (
+        // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
         <IconButton
           label={dismiss.label}
           shape="square"

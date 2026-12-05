@@ -5,13 +5,14 @@
  * часов справа открывает поповер кита с колонками часов, минут и половины суток. Значение —
  * `'HH:mm'` или пустая строка.
  */
+import { useUiComponent } from '../components'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
 import clsx from 'clsx'
 
-import { IconButton } from '../IconButton'
+import { IconButton as BuiltinIconButton } from '../IconButton'
 import { useIcons } from '../icons'
 import { PopupItem, PopupItemMark } from '../Popup/PopupItem'
 import { PopupSurface } from '../Popup/PopupSurface'
@@ -107,6 +108,7 @@ export const TimeField = ({
   onKeyDown,
   testId,
 }: TimeFieldProps) => {
+  const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const { chooseTime: ClockIcon } = useIcons()
   const clock = useMemo(() => clockOf(locale), [locale])
   // Черновик сегментов: незаполненный сегмент — пустое значение поля.
@@ -330,6 +332,7 @@ export const TimeField = ({
           )}
       </span>
       <Popover.Root open={open} onOpenChange={setOpen} modal={false}>
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
         <IconButton
           shape="square"
           size="compact"
