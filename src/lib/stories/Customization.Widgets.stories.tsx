@@ -1,3 +1,4 @@
+import { ProductInitialLoadErrorTable } from './demos/MaterialInitialLoadError'
 import { ProductRefreshAlertTable } from './demos/MaterialRefreshAlert'
 import { ProductJournalBadgeTable } from './demos/MaterialJournalBadge'
 import { ProductFilterStatusTable } from './demos/MaterialFilterStatus'
@@ -1015,5 +1016,53 @@ export const WidgetsProductRefreshAlert: Story = {
     await waitFor(() =>
       expect(canvas.queryByTestId('load-error-banner')).toBeNull(),
     )
+  },
+}
+
+const firstPageResponse = createHeldServer()
+export const WidgetsProductInitialLoadError: Story = {
+  name: 'Product initial load error',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0096/S4',
+    requirements: ['LE27'],
+    controls: { disable: true },
+  },
+  beforeEach: () => firstPageResponse.hold(),
+  render: (_, { globals }) => (
+    <ProductInitialLoadErrorTable
+      waitForResponse={globals.catalog ? firstPageResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const stub = () =>
+      canvas.queryByRole('group', { name: 'Datasets unavailable' })
+    await expect(canvas.queryByRole('table')).toBeNull()
+    await expect(stub()).toBeNull()
+    firstPageResponse.answer(true)
+    const error = within(
+      await canvas.findByRole('group', { name: 'Datasets unavailable' }),
+    )
+    await expect(
+      error.getByText('The dataset service did not respond.'),
+    ).toBeVisible()
+    await expect(canvas.queryByRole('cell', { name: 'Events' })).toBeNull()
+    const retry = error.getByRole('button', { name: 'Retry' })
+    await expect(retry).toBeVisible()
+    firstPageResponse.hold()
+    try {
+      await userEvent.click(retry)
+      await waitFor(() => expect(stub()).toBeNull())
+      await expect(canvas.queryByRole('cell', { name: 'Sessions' })).toBeNull()
+    } finally {
+      firstPageResponse.answer(true)
+    }
+    await expect(
+      await canvas.findByRole('cell', { name: 'Events' }),
+    ).toBeVisible()
+    await expect(canvas.getByRole('cell', { name: 'Sessions' })).toBeVisible()
+    await expect(stub()).toBeNull()
   },
 }
