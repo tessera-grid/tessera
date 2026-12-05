@@ -1,3 +1,4 @@
+import type { UiComponents } from '../../../ui'
 import { MaterialRowMenu } from './MaterialRowMenu'
 import { useId, useRef, useState } from 'react'
 import ArchiveOutlined from '@mui/icons-material/ArchiveOutlined'
@@ -108,7 +109,13 @@ const columns = [
 ]
 export const onJournalArchive = fn((_rowId: string) => {})
 const log = failureLog({ components: { Panel: MaterialFailureLogPanel } })
-export function ProductFailureLogTable() {
+export function ProductFailureLogTable({
+  journal = log,
+  components,
+}: {
+  journal?: ReturnType<typeof failureLog>
+  components?: UiComponents
+}) {
   const [data, setData] = useState(records)
   const [plugins] = useState(() => {
     const attempted = new Set<string>()
@@ -135,7 +142,6 @@ export function ProductFailureLogTable() {
       definePlugin()({ id: 'archiveRecords', slotActions: [archive] })(),
       rowActions({ collapsedWidth: 135 }),
       rowActionMenu({ mode: 'always', components: { Menu: MaterialRowMenu } }),
-      log,
     ]
   })
   const table = useCreateTable({
@@ -143,7 +149,7 @@ export function ProductFailureLogTable() {
     data,
     getRowId: row => row.name,
     enableToolbar: true,
-    plugins,
+    plugins: [...plugins, journal],
   })
-  return <DataGrid table={table} height={260} />
+  return <DataGrid table={table} height={260} components={components} />
 }

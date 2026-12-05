@@ -13,6 +13,7 @@ const roleDirOf = (path: string) => ROLE_DIRS.find(dir => path.startsWith(dir))
  * обёртка сама берёт роль через `useUiComponent`. Остальные компоненты кита — будущие роли.
  */
 const ROLE_WRAPPERS = new Set([
+  'Bubble',
   'CellButton',
   'CellIssue',
   'ExpandButton',

@@ -8,7 +8,6 @@ grid/Shortcuts/Shortcuts.tsx | Shortcuts | PopupPanel | ui/Popup/PopupPanel.tsx 
 grid/Shortcuts/Shortcuts.tsx | Shortcuts | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 grid/Shortcuts/Shortcuts.tsx | Shortcuts | SearchField | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsButton.tsx | ViewSettingsButton | ToolbarSkeleton | ui/ToolbarButton/ToolbarSkeleton.tsx | 4 | скелет кнопки тулбара до прихода данных — семейство Skeleton, этап 4
-grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | PopupEntry | ui/Popup/PopupEntry.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
@@ -95,7 +94,6 @@ plugins/dataExport/ExportPanel.tsx | ExportPanel | PopupItem | ui/Popup/PopupIte
 plugins/dataExport/ExportPanel.tsx | ExportPanel | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 plugins/dataExport/ExportPanel.tsx | FormatGroup | PopupGroup | ui/Popup/PopupGroup.tsx | 4 | штатное представление до миграции потребителя
 plugins/dataExport/ExportPanel.tsx | FormatGroup | Segments | ui/Segments/Segments.tsx | 5 | штатное представление до миграции потребителя
-plugins/editHistory/HistoryPopover.tsx | HistoryEntry | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 plugins/editHistory/HistoryPopover.tsx | HistoryEntry | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
 plugins/editHistory/HistoryPopover.tsx | HistoryList | PopupFooter | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 plugins/editHistory/HistoryPopover.tsx | HistoryList | Stub | ui/Stub/Stub.tsx | 4 | штатное представление до миграции потребителя
@@ -104,11 +102,9 @@ plugins/editHistory/HistoryPopover.tsx | HistoryPopover | PopupSurface | ui/Popu
 plugins/failureLog/FailureLogPopover.tsx | EntryActions | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | EntryActions | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | EntryActions | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
-plugins/failureLog/FailureLogPopover.tsx | FailureEntry | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | FailureEntry | PopupEntry | ui/Popup/PopupEntry.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | FailureLogPopover | PopupLevels | ui/Popup/PopupLevels.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | FailureLogPopover | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
-plugins/failureLog/FailureLogPopover.tsx | GroupRow | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | GroupRow | PopupEntry | ui/Popup/PopupEntry.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | footer | Question | ui/Question/Question.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | level | PopupFooter | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
@@ -128,7 +124,6 @@ plugins/quickSearch/SearchField.tsx | SearchField | SearchField | ui/Field/Field
 plugins/quickSearch/SearchField.tsx | SearchField | ToolbarSkeleton | ui/ToolbarButton/ToolbarSkeleton.tsx | 4 | скелет кнопки тулбара до прихода данных — семейство Skeleton, этап 4
 plugins/rowPinningModel/BodyEdges.tsx | pendingEdge | LoadMoreError | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 plugins/treeLines/body.tsx | treeLinesBody | TreeLines | ui/TreeLines/TreeLinesLayer.tsx | 4 | штатное представление до миграции потребителя
-plugins/unsavedChanges/UnsavedChangesPopover.tsx | DraftEntry | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 plugins/unsavedChanges/UnsavedChangesPopover.tsx | DraftEntry | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
 plugins/unsavedChanges/UnsavedChangesPopover.tsx | DraftEntry | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
 plugins/unsavedChanges/UnsavedChangesPopover.tsx | DraftEntry | PopupEntry | ui/Popup/PopupEntry.tsx | 4 | штатное представление до миграции потребителя
@@ -160,10 +155,8 @@ ui/Checklist/Checklist.tsx | Checklist | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | 
 ui/Checklist/Checklist.tsx | ChecklistStatus | LoadErrorBlock | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 ui/Checklist/Checklist.tsx | ChecklistStatus | PopupSkeletonRows | ui/Popup/PopupSkeletonRows.tsx | 4 | штатное представление до миграции потребителя
 ui/Checklist/Checklist.tsx | ChecklistStatus | Stub | ui/Stub/Stub.tsx | 4 | штатное представление до миграции потребителя
-ui/DragCloud/DragCloud.tsx | DragCloud | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 ui/IconButton/IconButton.tsx | IconButton | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/IconButton/IconButton.tsx | SimpleIconButton | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
-ui/IconButton/IconButton.tsx | button | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 ui/LoadMoreError/LoadMoreError.tsx | LoadErrorBlock | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Popup/HandleMenuPopup.tsx | HandleMenuPopup | MenuSections | ui/Popup/MenuSections.tsx | 4 | штатное представление до миграции потребителя
 ui/Popup/HandleMenuPopup.tsx | HandleMenuPopup | PopupGroup | ui/Popup/PopupGroup.tsx | 4 | штатное представление до миграции потребителя

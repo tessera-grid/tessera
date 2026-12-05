@@ -66,6 +66,7 @@ export type {
   CellIssueDetail,
   CellIssueProps,
 } from './lib/ui/CellIssue/CellIssue'
+export type { BubbleProps } from './lib/ui/Bubble/Bubble'
 export type { StatusIconProps } from './lib/ui/StatusIcon/StatusIcon'
 export type { TooltipSide } from './lib/ui/Tooltip/Tooltip'
 export { useNestedPopupRef } from './lib/ui/Popup/nestedPopup'

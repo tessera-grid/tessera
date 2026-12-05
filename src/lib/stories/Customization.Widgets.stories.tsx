@@ -1,3 +1,4 @@
+import { ProductJournalBadgeTable } from './demos/MaterialJournalBadge'
 import { ProductFilterStatusTable } from './demos/MaterialFilterStatus'
 import { ProductCellIssueTable } from './demos/MaterialCellIssue'
 import { ProductInitialSkeletonTable } from './demos/MaterialInitialSkeleton'
@@ -834,7 +835,7 @@ export const WidgetsProductCellIssue: Story = {
     await expect(issue).toHaveAccessibleDescription(reason)
     await userEvent.keyboard('{Enter}')
     const dialog = await body.findByRole('dialog', { name: 'Not saved' })
-    await expect(within(dialog).getByText(reason)).toBeVisible()
+    await waitFor(() => expect(within(dialog).getByText(reason)).toBeVisible())
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(issue).toHaveFocus())
     await waitFor(() => expect(body.queryByRole('dialog')).toBeNull())
@@ -901,5 +902,55 @@ export const WidgetsProductFilterStatus: Story = {
       'Alice',
     )
     await expect(applied.queryByTestId('filter-failure')).toBeNull()
+  },
+}
+
+export const WidgetsProductJournalBadge: Story = {
+  name: 'Product journal badge',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0177/S14',
+    requirements: ['JR11'],
+    controls: { disable: true },
+  },
+  render: () => <ProductJournalBadgeTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const badge = (button: HTMLElement) =>
+      within(button).getByTestId('material-bubble')
+    for (const name of ['Ada', 'Grace']) {
+      await userEvent.click(
+        await canvas.findByRole('button', {
+          name: new RegExp('— ' + name + '$'),
+        }),
+      )
+      await userEvent.click(
+        await body.findByRole('menuitem', { name: /Archive record/ }),
+      )
+    }
+    const trigger = await canvas.findByRole('button', { name: 'Errors: 2' })
+    await expect(badge(trigger)).toHaveTextContent('2')
+    await expect(badge(trigger)).toBeVisible()
+    await userEvent.click(trigger)
+    const panel = within(await body.findByTestId('failure-log'))
+    const entries = await panel.findAllByRole('listitem')
+    await expect(entries).toHaveLength(2)
+    await userEvent.click(
+      within(entries[0]!).getByRole('button', { name: 'Close' }),
+    )
+    const one = await canvas.findByRole('button', { name: 'Errors: 1' })
+    await expect(badge(one)).toHaveTextContent('1')
+    await expect(badge(one)).toBeVisible()
+    await userEvent.click(
+      within(panel.getByRole('listitem')).getByRole('button', {
+        name: 'Close',
+      }),
+    )
+    await expect(await panel.findByTestId('failure-log-empty')).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    const empty = await canvas.findByRole('button', { name: 'Error log' })
+    await waitFor(() => expect(badge(empty)).not.toBeVisible())
   },
 }

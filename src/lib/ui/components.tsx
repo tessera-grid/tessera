@@ -10,6 +10,7 @@ import {
   type Ref,
   type ReactNode,
 } from 'react'
+import type { BubbleProps } from './Bubble/Bubble'
 import type { StatusIconProps } from './StatusIcon/StatusIcon'
 import type { CellIssueProps } from './CellIssue/CellIssue'
 import type { Checkbox } from './Checkbox/Checkbox'
@@ -27,6 +28,8 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Count or dot. Forward the placement attributes and ref to the outer span. */
+  Bubble: BubbleProps & { ref?: Ref<HTMLSpanElement> }
   /** Focusable status indicator named by its reason. */
   StatusIcon: StatusIconProps
   /** Cell issue trigger and presentation of its reason, details and commands. */
@@ -86,6 +89,7 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  Bubble: createContext<UiComponents['Bubble']>(undefined),
   StatusIcon: createContext<UiComponents['StatusIcon']>(undefined),
   CellIssue: createContext<UiComponents['CellIssue']>(undefined),
   Skeleton: createContext<UiComponents['Skeleton']>(undefined),
@@ -141,7 +145,9 @@ export function UiComponentsProvider({
                         <roles.StatusIcon.Provider
                           value={components?.StatusIcon}
                         >
-                          {children}
+                          <roles.Bubble.Provider value={components?.Bubble}>
+                            {children}
+                          </roles.Bubble.Provider>
                         </roles.StatusIcon.Provider>
                       </roles.CellIssue.Provider>
                     </roles.Skeleton.Provider>
