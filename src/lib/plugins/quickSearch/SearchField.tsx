@@ -5,85 +5,42 @@
  * Иконка «и» с тултипом и описание поля называют колонки поиска; без них поле
  * недоступно (ADR 0053), а пока колонки не пришли с сервера — скелет (ADR 0122, TF2).
  */
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef } from 'react'
 
 import { Toolbar } from '@base-ui/react/toolbar'
 
 import type { ToolbarComponentProps } from '../../core/createSlots'
 import { cancelPending, cancelSourceOf } from '../../core/cancellation'
-import { setSearchByUser } from '../../shared/filtering/filtering'
 import { useLocalization } from '../../core/localization'
-import { useTableState } from '../../core/reactivity'
-import {
-  searchColumnLabel,
-  searchColumnsOf,
-} from '../../shared/filtering/searchColumns'
-import { showColumnControlSkeleton } from '../../core/skeletonOptions'
+import { useQuickSearchController } from './useQuickSearchController'
 import { ToolbarSkeleton } from '../../ui/ToolbarButton'
 import { Field, SearchField as KitSearchField } from '../../ui/Field/Field'
-import { useDebouncedCallback } from '../../util/useDebouncedCallback'
 import { useIcons } from '../../ui/icons'
-import { DEFAULT_SEARCH_DEBOUNCE_MS } from '../quickSearchModel/search'
 
 import styles from './SearchField.module.css'
 import hidden from '../../ui/visuallyHidden.module.css'
 import { quickSearchLabels } from './labels'
 import { optionsLabels } from '../../shared/options/labels'
 
-interface SearchTable {
-  options: { quickSearchDebounceMs?: number }
-}
-
 export const SearchField = ({ table }: ToolbarComponentProps) => {
   const labels = useLocalization()
   const { search: SearchIcon, info: InfoIcon } = useIcons()
-  const searchTable = table as unknown as SearchTable
-  const applied = useTableState(table, state =>
-    typeof state.globalFilter === 'string' ? state.globalFilter : '',
-  )
-  const [text, setText] = useState(applied)
-  const lastApplied = useRef(applied)
+  const { state, commands, availability } = useQuickSearchController(table)
+  const { draft: text, columns } = state
   const inputRef = useRef<HTMLInputElement>(null)
   const hintId = useId()
 
-  // Набор колонок поиска зависит от видимости, пиннинга и порядка колонок.
-  useTableState(table, state => {
-    const s = state as unknown as Record<string, unknown>
-    return {
-      visibility: s.columnVisibility,
-      pinning: s.columnPinning,
-      order: s.columnOrder,
-    }
-  })
-  const columns = searchColumnsOf(table)
   const hint =
     columns.length > 0
-      ? quickSearchLabels(labels).searchColumnsHint(
-          columns.map(searchColumnLabel),
-        )
+      ? quickSearchLabels(labels).searchColumnsHint(columns)
       : quickSearchLabels(labels).searchNoColumns
 
-  const apply = useDebouncedCallback((value: string) => {
-    lastApplied.current = value
-    setSearchByUser(table, value)
-  }, searchTable.options.quickSearchDebounceMs ?? DEFAULT_SEARCH_DEBOUNCE_MS)
-
-  useEffect(() => {
-    if (applied !== lastApplied.current) {
-      lastApplied.current = applied
-      apply.cancel()
-      setText(applied)
-    }
-  }, [applied, apply])
-
   const clear = () => {
-    setText('')
-    apply.schedule('')
-    apply.flush()
+    commands.clear()
     inputRef.current?.focus()
   }
 
-  if (showColumnControlSkeleton(table)) {
+  if (state.loading) {
     return <ToolbarSkeleton kind="field" data-testid="quick-search-skeleton" />
   }
 
@@ -115,12 +72,9 @@ export const SearchField = ({ table }: ToolbarComponentProps) => {
         aria-label={quickSearchLabels(labels).search}
         aria-describedby={hintId}
         placeholder={quickSearchLabels(labels).search}
-        disabled={columns.length === 0}
+        disabled={!availability.input}
         value={text}
-        onChange={event => {
-          setText(event.target.value)
-          apply.schedule(event.target.value)
-        }}
+        onChange={event => commands.input(event.target.value)}
         // Escape отменяет ждущее серверное действие (ADR 0153, §5) вместо очистки поля:
         // срез поиска вернётся к прежнему запросу, а с ним и поле.
         onKeyDown={event => {
@@ -128,7 +82,7 @@ export const SearchField = ({ table }: ToolbarComponentProps) => {
           if (
             cancelPending(table, { kind: 'server' }, cancelSourceOf(event)) > 0
           ) {
-            apply.cancel()
+            commands.discardDraft()
             event.preventDefault()
           }
         }}

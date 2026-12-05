@@ -25,9 +25,10 @@ const NONE: Source = {
   subscribe: () => ({ unsubscribe: () => {} }),
 }
 
+/** Status of the server operation initiated by a control. */
 export interface ServerActionMarks {
   pending: boolean
-  /** Отказ, начатый этим контролом, — до успеха следующего действия или закрытия плашки. */
+  /** Failure associated with this control until the next success or dismissal. */
   failure?: { kind: ServerActionKind; error: unknown }
 }
 

@@ -38,6 +38,7 @@ const UI_EXPORTS = [
   'DerivedButtonProps',
   'ExpandButton',
   'ExpandButtonProps',
+  'GridPortalContainer',
   'GroupButton',
   'GroupButtonProps',
   'IconButton',
@@ -71,6 +72,7 @@ const UI_EXPORTS = [
   'UiRoleComponent',
   'UiRoleProps',
   'UiSkeletonGeometry',
+  'useGridPortalContainer',
   'useUiComponent',
 ]
 

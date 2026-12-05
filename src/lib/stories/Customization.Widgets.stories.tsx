@@ -1,11 +1,13 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
+import { useCreateTable, DataGrid } from '../../index'
+import { pagination, usePaginationController } from '../../plugins'
 import { CustomToolbarTable } from './demos/CustomToolbarTable'
 
 /**
  * Whole widgets of the product: own controls built from the table's public state and
- * commands. Search and pagination controllers come with stage 2 of ADR 0243.
+ * commands.
  */
 const withCanvasPadding: Decorator = Story => (
   <div style={{ padding: 16 }}>
@@ -16,10 +18,16 @@ const withCanvasPadding: Decorator = Story => (
 const meta = {
   title: 'Tessera/Customization/Widgets',
   decorators: [withCanvasPadding],
-  parameters: { controls: { disable: true } },
-} satisfies Meta
+  args: { enableStatusBar: true },
+  argTypes: { enableStatusBar: { control: 'boolean' } },
+} satisfies Meta<{ enableStatusBar: boolean }>
 export default meta
 type Story = StoryObj<typeof meta>
+
+export const WidgetsPlayground: Story = {
+  name: 'Playground',
+  render: args => <InlinePaginationDemo {...args} />,
+}
 
 export const WidgetsCustomToolbar: Story = {
   name: 'Custom toolbar',
@@ -55,5 +63,61 @@ export const WidgetsCustomToolbar: Story = {
     await waitFor(() =>
       expect(names()).toEqual(['Grace Hopper', 'Annie Easley', 'Ada Lovelace']),
     )
+  },
+}
+
+const people = ['Ada Lovelace', 'Annie Easley', 'Grace Hopper'].map(name => ({
+  id: name,
+  name,
+}))
+const columns = [{ accessorKey: 'name', header: 'Name' }]
+
+function InlinePaginationDemo({
+  enableStatusBar = true,
+}: {
+  enableStatusBar?: boolean
+}) {
+  const table = useCreateTable({
+    columns,
+    data: people,
+    enableStatusBar,
+    plugins: [
+      pagination({ initialPageSize: 1, pageNumbers: false, pageSizes: false }),
+    ],
+  })
+  const pager = usePaginationController(table)
+  return (
+    <>
+      <DataGrid table={table} height={185} />
+      <button
+        type="button"
+        disabled={!pager.availability.next}
+        onClick={pager.commands.next}
+      >
+        Next person (page {pager.state.pageIndex + 1})
+      </button>
+    </>
+  )
+}
+
+export const ComponentsInlinePagination: Story = {
+  name: 'Inline pagination',
+  render: () => <InlinePaginationDemo />,
+  parameters: {
+    scenario: '0243/S7',
+    requirements: ['DCMP23'],
+    controls: { disable: true },
+  },
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Next person (page 1)' }),
+    )
+    await canvas.findByText('Annie Easley')
+    await canvas.findByRole('button', { name: 'Next person (page 2)' })
+    await userEvent.click(canvas.getByRole('button', { name: 'Previous page' }))
+    await canvas.findByText('Ada Lovelace')
+    await canvas.findByRole('button', { name: 'Next person (page 1)' })
   },
 }

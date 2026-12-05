@@ -11,12 +11,7 @@ import {
 
 import type { RowData, TableFeature, TableFeatures, Updater } from '../../types'
 
-/** Срез, который меняет серверное действие. */
-/**
- * `copy` — копирование выделения с догрузкой строк (ADR 0146), `selectPage` — выбор страницы с
- * догрузкой (ADR 0188), `paste` — вставка ждёт хука приложения (ADR 0219, WR3): только отказ,
- * без отката.
- */
+/** Type of the request associated with a pending or failed action. Copy, page selection and paste report failures without reverting a table slice. */
 export type ServerActionKind =
   | 'sorting'
   | 'filtering'

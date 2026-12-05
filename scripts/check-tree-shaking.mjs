@@ -28,8 +28,8 @@ mkdirSync(work, { recursive: true })
 const exported = await import(pathToFileURL(dist).href)
 /** Экспорты-фабрики плагинов: вызов без аргументов даёт запись с `id`. */
 const plugins = Object.entries(exported)
-  .filter(([, value]) => {
-    if (typeof value !== 'function') return false
+  .filter(([name, value]) => {
+    if (/^use[A-Z]/.test(name) || typeof value !== 'function') return false
     try {
       return typeof value()?.id === 'string'
     } catch {

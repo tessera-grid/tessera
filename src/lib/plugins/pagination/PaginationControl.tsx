@@ -3,33 +3,18 @@
  * «from–to of total», кнопки «первая/назад/вперёд/последняя». Размечен как
  * `navigation`; бизнес-колбэк — на действие пользователя.
  */
-import { useEffect, useId } from 'react'
+import { useId } from 'react'
 
-import type { PaginationState } from '@tanstack/react-table'
-
-import { announceLabel } from '../../core/announcer'
 import { useLazyPopover } from '../../core/lazyOpening'
 import { preloadable } from '../../util/preloadable'
 import type { StatusBarComponentProps } from '../../core/createSlots'
 import { useLocalization } from '../../core/localization'
-import { useTableState } from '../../core/reactivity'
 import { isSkeletonShown } from '../../core/skeletonOptions'
 import { Skeleton } from '../../ui/Skeleton'
 import { useIcons } from '../../ui/icons'
-import {
-  changePageByUser,
-  clampedPageIndex,
-  pageRange,
-  resolvePageSizes,
-} from './model'
-import { pluginStateKey } from '../../core/definePlugin'
-import {
-  isManualPagination,
-  pageCountsOf,
-  paginationInertReason,
-  type PaginationTable,
-} from '../paginationModel/model'
-import { type PageAction, PageButton } from './PageButton'
+import { pageRange, resolvePageSizes } from './model'
+import { usePaginationController } from './usePaginationController'
+import { PageButton } from './PageButton'
 import { PageNumberButtons, PageNumberInput } from './PageNumbers'
 import { SelectTrigger } from '../../ui/SelectTrigger/SelectTrigger'
 import styles from './Pagination.module.css'
@@ -47,26 +32,8 @@ const RANGE_SKELETON_WIDTH = 96
 export const PaginationControl = ({ table }: StatusBarComponentProps) => {
   const labels = useLocalization()
   const icons = useIcons()
-  const t = table as unknown as PaginationTable
-  const pagination = useTableState(table, state => state.pagination) as
-    PaginationState | undefined
-
-  // Корни серверной модели строк приходят блоками (ADR 0158, §4).
-  useTableState(
-    table,
-    state =>
-      (state as unknown as Record<string, unknown>)[
-        pluginStateKey('serverRowModel')
-      ],
-  )
-
-  const inert = paginationInertReason(table) !== undefined
-  const counts = inert
-    ? { rowCount: 0, pageCount: 0, known: true }
-    : pageCountsOf(table, pagination?.pageSize ?? 1)
-  const { rowCount, pageCount, known } = counts
-  const pageIndex = pagination?.pageIndex ?? 0
-  const manual = isManualPagination(table)
+  const { state, commands, availability } = usePaginationController(table)
+  const { pageIndex, pageSize, known, rowCount, pageCount } = state
   // Заглушку сменяет выбор по состоянию: клик по ней до загрузки не теряется (PG20),
   // ожидание и ошибка загрузки видны на ней (ADR 0061, LZ15–LZ16).
   const sizeSelect = useLazyPopover(
@@ -79,53 +46,14 @@ export const PaginationControl = ({ table }: StatusBarComponentProps) => {
   const sizeLabelId = useId()
   const sizeTriggerId = useId()
 
-  // Строк стало меньше, а страница осталась прежней — к последней существующей.
-  useEffect(() => {
-    if (inert || manual || !known || pageIndex === 0) {
-      return
-    }
-    const clamped = clampedPageIndex(pageIndex, pageCount)
-    if (clamped !== pageIndex) {
-      t.setPageIndex(clamped)
-    }
-  }, [inert, manual, known, t, pageIndex, pageCount])
-
-  if (!pagination || inert) {
-    return null
-  }
-
-  const { pageSize } = pagination
-  const { from, to } = pageRange(pagination, rowCount)
-  const lastIndex = Math.max(0, pageCount - 1)
+  if (!availability.enabled) return null
+  const { from, to } = pageRange(state, rowCount)
   const pageSizesOption = table.options.paginationPageSizes
   // Номера — только при известном итоге: прыжок мог бы уйти за конец данных (ADR 0192, §6).
   const pageNumbers =
-    known && !inert && !empty(rowCount)
+    known && !empty(rowCount)
       ? (table.options.paginationPageNumbers ?? false)
       : false
-
-  const announcePage = (index: number, pages: number | undefined) =>
-    announceLabel(table, all =>
-      pages === undefined
-        ? paginationLabels(all).pageAnnouncementOfMany(index + 1)
-        : paginationLabels(all).pageAnnouncement(index + 1, pages),
-    )
-
-  const goTo = (index: number, control: PageAction) => {
-    changePageByUser(t, () => t.setPageIndex(index), index, pageSize, control)
-    announcePage(index, known ? pageCount : undefined)
-  }
-
-  const changeSize = (size: number) => {
-    changePageByUser(
-      t,
-      () => t.setPagination({ pageIndex: 0, pageSize: size }),
-      0,
-      size,
-      'size',
-    )
-    announcePage(0, known ? Math.max(1, Math.ceil(rowCount / size)) : undefined)
-  }
 
   const sizePlaceholder = (
     <>
@@ -144,12 +72,6 @@ export const PaginationControl = ({ table }: StatusBarComponentProps) => {
     </>
   )
 
-  const atStart = empty(rowCount) || pageIndex <= 0
-  // Итог неизвестен: дальше можно, пока впереди есть корни; последней страницы нет (§4).
-  const atEnd =
-    empty(rowCount) ||
-    (known ? pageIndex >= lastIndex : (pageIndex + 1) * pageSize >= rowCount)
-
   return (
     <nav
       aria-label={paginationLabels(labels).pagination}
@@ -164,7 +86,7 @@ export const PaginationControl = ({ table }: StatusBarComponentProps) => {
               label={paginationLabels(labels).rowsPerPage}
               pageSize={pageSize}
               pageSizes={resolvePageSizes(pageSizesOption ?? [], pageSize)}
-              onChange={changeSize}
+              onChange={commands.changeSize}
               open={sizeSelect.open}
               onOpenChange={sizeSelect.onOpenChange}
             />
@@ -194,44 +116,44 @@ export const PaginationControl = ({ table }: StatusBarComponentProps) => {
           className={styles.edge}
           label={paginationLabels(labels).firstPage}
           icon={<icons.firstPage width={ICON_SIZE} height={ICON_SIZE} />}
-          disabled={atStart}
-          onClick={() => goTo(0, 'first')}
+          disabled={!availability.first}
+          onClick={commands.first}
         />
         <PageButton
           action="previous"
           label={paginationLabels(labels).previousPage}
           icon={<icons.previousPage width={ICON_SIZE} height={ICON_SIZE} />}
-          disabled={atStart}
-          onClick={() => goTo(pageIndex - 1, 'previous')}
+          disabled={!availability.previous}
+          onClick={commands.previous}
         />
         {pageNumbers === 'buttons' && (
           <PageNumberButtons
             pageIndex={pageIndex}
             pageCount={pageCount}
-            onChange={index => goTo(index, 'page')}
+            onChange={commands.goTo}
           />
         )}
         {pageNumbers === 'input' && (
           <PageNumberInput
             pageIndex={pageIndex}
             pageCount={pageCount}
-            onChange={index => goTo(index, 'page')}
+            onChange={commands.goTo}
           />
         )}
         <PageButton
           action="next"
           label={paginationLabels(labels).nextPage}
           icon={<icons.nextPage width={ICON_SIZE} height={ICON_SIZE} />}
-          disabled={atEnd}
-          onClick={() => goTo(pageIndex + 1, 'next')}
+          disabled={!availability.next}
+          onClick={commands.next}
         />
         <PageButton
           action="last"
           className={styles.edge}
           label={paginationLabels(labels).lastPage}
           icon={<icons.lastPage width={ICON_SIZE} height={ICON_SIZE} />}
-          disabled={atEnd || !known}
-          onClick={() => goTo(lastIndex, 'last')}
+          disabled={!availability.last}
+          onClick={commands.last}
         />
       </div>
     </nav>

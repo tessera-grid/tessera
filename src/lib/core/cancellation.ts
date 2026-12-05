@@ -21,7 +21,7 @@ export type PendingKind =
   | 'history'
   | 'write'
 
-/** Источник отмены — в канал действий (ADR 0125). */
+/** Origin of a cancellation reported to the action log. */
 export type CancelSource = 'pointer' | 'keyboard' | 'api'
 
 export interface CancelPendingFilter {

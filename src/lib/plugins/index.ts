@@ -247,3 +247,8 @@ export {
 } from './rowPinningModel'
 export { rowPinning, type RowPinningOptions } from './rowPinning'
 export type { GetPinnedRows, PinnedRowsRequest } from './rowPinningModel/server'
+export type { FeatureController } from '../shared/featureController'
+export { usePaginationController } from './pagination/usePaginationController'
+export { useQuickSearchController } from './quickSearch/useQuickSearchController'
+export type { ServerActionMarks, ServerActionKind } from '../core/serverActions'
+export type { CancelSource } from '../core/cancellation'
