@@ -24,6 +24,8 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Display a status count. Render children as the label to preserve adaptive text and screen reader semantics. */
+  StatusBarCount: { full: string; short: string; children: ReactNode }
   /** Contents of a failed data row. Forward retryProps and both handlers to the retry button. */
   LoadMoreErrorContent: {
     title: string
@@ -73,6 +75,7 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  StatusBarCount: createContext<UiComponents['StatusBarCount']>(undefined),
   LoadMoreErrorContent:
     createContext<UiComponents['LoadMoreErrorContent']>(undefined),
   MenuItemContent: createContext<UiComponents['MenuItemContent']>(undefined),
@@ -107,7 +110,11 @@ export function UiComponentsProvider({
               <roles.LoadMoreErrorContent.Provider
                 value={components?.LoadMoreErrorContent}
               >
-                {children}
+                <roles.StatusBarCount.Provider
+                  value={components?.StatusBarCount}
+                >
+                  {children}
+                </roles.StatusBarCount.Provider>
               </roles.LoadMoreErrorContent.Provider>
             </roles.MenuItemContent.Provider>
           </roles.Switch.Provider>

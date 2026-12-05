@@ -1,3 +1,4 @@
+import { ProductStatusCountsTable } from './demos/MaterialStatusCounts'
 import {
   ProductLoadMoreTable,
   requestNextPage,
@@ -616,5 +617,62 @@ export const WidgetsProductLoadMoreError: Story = {
     }
     await expect(canvas.queryByRole('alert')).toBeNull()
     await expect(requestNextPage.mock.calls.slice(priorCalls)).toEqual([[2]])
+  },
+}
+
+export const WidgetsProductStatusCounts: Story = {
+  name: 'Product status counts',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0083/S3',
+    requirements: ['TX14'],
+    controls: { disable: true },
+  },
+  render: () => <ProductStatusCountsTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const frame = canvas.getByTestId('counter-frame')
+    const bar = canvas.getByTestId('data-grid-status-bar')
+    const chip = (id: string) =>
+      within(within(canvas.getByTestId(id)).getByTestId('product-status-count'))
+    const loaded = chip('loaded-rows-count')
+    const selected = chip('selected-rows-count')
+    await loaded.findByText('Loaded 16 of 24')
+    await selected.findByText('1 row selected')
+    const row = await canvas.findByRole('row', { name: /Dataset 2$/ })
+    await userEvent.click(within(row).getByRole('checkbox'))
+    await selected.findByText('2 rows selected')
+    const scroller = canvasElement.querySelector<HTMLElement>(
+      '.data-grid__container',
+    )!
+    scroller.scrollTop = scroller.scrollHeight
+    await loaded.findByText('Loaded 24 of 24')
+    const fullWidth = frame.style.width
+    try {
+      frame.style.width = '195px'
+      await waitFor(() =>
+        expect(bar).toHaveAttribute('data-status-bar-layout', 'compact'),
+      )
+      for (const [element, long, short] of [
+        [loaded, 'Loaded 24 of 24', '24 / 24'],
+        [selected, '2 rows selected', '2 selected'],
+      ] as const) {
+        const full = element.getByText(long)
+        const abbreviated = full.nextElementSibling!
+        await expect(full.closest('[aria-hidden="true"]')).toBeNull()
+        await expect(getComputedStyle(full).clipPath).toBe('inset(50%)')
+        await expect(abbreviated).toHaveAttribute('aria-hidden', 'true')
+        await expect(abbreviated).toHaveAttribute('data-short', short)
+        await expect(abbreviated.getBoundingClientRect().width).toBeGreaterThan(
+          1,
+        )
+      }
+    } finally {
+      frame.style.width = fullWidth
+    }
+    await waitFor(() =>
+      expect(bar).toHaveAttribute('data-status-bar-layout', 'full'),
+    )
   },
 }

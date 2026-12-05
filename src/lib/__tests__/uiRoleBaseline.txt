@@ -126,7 +126,6 @@ plugins/failureLog/FailureLogPopover.tsx | level | PopupPanel | ui/Popup/PopupPa
 plugins/failureLog/FailureLogPopover.tsx | level | Stub | ui/Stub/Stub.tsx | 4 | штатное представление до миграции потребителя
 plugins/infiniteScroll/InfiniteErrorRow.tsx | InfiniteErrorRow | LoadMoreError | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 plugins/infiniteScroll/LoadedRowsCount.tsx | LoadedRowsCount | Skeleton | ui/Skeleton/Skeleton.tsx | 4 | штатное представление до миграции потребителя
-plugins/infiniteScroll/LoadedRowsCount.tsx | LoadedRowsCount | StatusBarCount | ui/StatusBarCount/StatusBarCount.tsx | 4 | штатное представление до миграции потребителя
 plugins/pagination/PageNumbers.tsx | PageNumberInput | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/pagination/PageSizeSelect.tsx | PageSizeSelect | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
 plugins/pagination/PageSizeSelect.tsx | PageSizeSelect | PopupItemMark | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
@@ -140,8 +139,6 @@ plugins/quickSearch/SearchField.tsx | SearchField | ToolbarSkeleton | ui/Toolbar
 plugins/rowPinningModel/BodyEdges.tsx | pendingEdge | LoadMoreError | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 plugins/rowPinningModel/BodyEdges.tsx | pendingEdge | Skeleton | ui/Skeleton/Skeleton.tsx | 4 | штатное представление до миграции потребителя
 plugins/rowSelection/SelectedRowsCount.tsx | SelectedRowsCount | Skeleton | ui/Skeleton/Skeleton.tsx | 4 | штатное представление до миграции потребителя
-plugins/rowSelection/SelectedRowsCount.tsx | SelectedRowsCount | StatusBarCount | ui/StatusBarCount/StatusBarCount.tsx | 4 | штатное представление до миграции потребителя
-plugins/rowSelection/SelectedRowsCount.tsx | SelectedRowsCount | StatusBarCount | ui/StatusBarCount/StatusBarCount.tsx | 4 | штатное представление до миграции потребителя
 plugins/treeLines/body.tsx | treeLinesBody | TreeLines | ui/TreeLines/TreeLinesLayer.tsx | 4 | штатное представление до миграции потребителя
 plugins/unsavedChanges/UnsavedChangesPopover.tsx | DraftEntry | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 plugins/unsavedChanges/UnsavedChangesPopover.tsx | DraftEntry | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
@@ -152,7 +149,6 @@ plugins/unsavedChanges/UnsavedChangesPopover.tsx | DraftList | Stub | ui/Stub/St
 plugins/unsavedChanges/UnsavedChangesPopover.tsx | UnsavedChangesPopover | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 plugins/unsavedChanges/UnsavedChangesPopover.tsx | UnsavedChangesPopover | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 shared/dnd/DragHandler.tsx | DragHandler | DragHandle | ui/DragHandle/DragHandle.tsx | 6 | штатное представление до миграции потребителя
-shared/filtering/FilteredRowsCount.tsx | FilteredRowsCount | StatusBarCount | ui/StatusBarCount/StatusBarCount.tsx | 4 | штатное представление до миграции потребителя
 ui/Alert/Alert.tsx | Alert | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Button/Button.tsx | ActionButton | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Button/Button.tsx | ButtonRoot | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя

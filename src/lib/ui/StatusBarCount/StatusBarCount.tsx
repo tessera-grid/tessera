@@ -4,6 +4,7 @@
  * рисуется псевдоэлементом узла `aria-hidden` и вспомогательным технологиям не видна.
  * Обе не обрезаются.
  */
+import { useUiComponent, type UiRoleProps } from '../components'
 import styles from './StatusBarCount.module.css'
 
 interface StatusBarCountProps {
@@ -12,13 +13,23 @@ interface StatusBarCountProps {
   'data-testid'?: string
 }
 
+const DefaultCount = ({ children }: UiRoleProps['StatusBarCount']) => (
+  <>{children}</>
+)
+
 export const StatusBarCount = ({
   full,
   short,
   'data-testid': testId,
-}: StatusBarCountProps) => (
-  <span className={styles.count} data-testid={testId} data-status-count="">
-    <span className={styles.full}>{full}</span>
-    <span className={styles.short} aria-hidden="true" data-short={short} />
-  </span>
-)
+}: StatusBarCountProps) => {
+  const Count = useUiComponent('StatusBarCount', DefaultCount)
+  return (
+    <span className={styles.count} data-testid={testId} data-status-count="">
+      {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
+      <Count full={full} short={short}>
+        <span className={styles.full}>{full}</span>
+        <span className={styles.short} aria-hidden="true" data-short={short} />
+      </Count>
+    </span>
+  )
+}
