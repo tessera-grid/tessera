@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 // ContextMenuPopup: тело контекстного меню (Base UI Menu, контролируемый open,
 // виртуальный якорь у курсора). Грузится лениво (Base UI тянет floating-ui) —
 // монтируется только когда меню открыто. Пункты и разделы — модель ядра в виде кита,
@@ -78,7 +79,7 @@ export const ContextMenuPopup = ({
         }
       }}
     >
-      <Menu.Portal>
+      <ThemePortal primitive={Menu.Portal}>
         <PopupSurface
           positioner={
             <Menu.Positioner anchor={anchor} side="right" align="start" />
@@ -113,7 +114,7 @@ export const ContextMenuPopup = ({
             )}
           </MenuSections>
         </PopupSurface>
-      </Menu.Portal>
+      </ThemePortal>
     </Menu.Root>
   )
 }

@@ -1,3 +1,4 @@
+import { ThemePortal } from '../theme/portalContainer'
 /**
  * Поле времени кита (ADR 0183, PK20): часы и минуты сегментами в рамке поля, формат 12 или 24
  * часа и подпись половины суток — из языка таблицы. Сегмент — `spinbutton`: стрелки меняют
@@ -342,7 +343,7 @@ export const TimeField = ({
         >
           <ClockIcon />
         </IconButton>
-        <Popover.Portal>
+        <ThemePortal primitive={Popover.Portal}>
           <PopupSurface
             positioner={<Popover.Positioner side="bottom" align="end" />}
             popup={
@@ -437,7 +438,7 @@ export const TimeField = ({
               )}
             </div>
           </PopupSurface>
-        </Popover.Portal>
+        </ThemePortal>
       </Popover.Root>
     </div>
   )

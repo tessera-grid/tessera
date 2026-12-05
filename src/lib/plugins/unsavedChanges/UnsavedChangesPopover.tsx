@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Поповер пульта черновиков (ADR 0178, §8; DR11, DR42–DR47): изменения данных облачками в порядке
  * появления, черновики колонок — разделом ниже; у записи «Применить» и «Сбросить», нажатие на неё
@@ -428,7 +429,7 @@ export const UnsavedChangesPopover = ({
         data-testid="unsaved-changes-button"
         render={<Popover.Trigger />}
       />
-      <Popover.Portal>
+      <ThemePortal primitive={Popover.Portal}>
         <PopupSurface
           positioner={<Popover.Positioner side="bottom" align="end" />}
           popup={
@@ -457,7 +458,7 @@ export const UnsavedChangesPopover = ({
             />
           </PopupPanel>
         </PopupSurface>
-      </Popover.Portal>
+      </ThemePortal>
     </Popover.Root>
   )
 }

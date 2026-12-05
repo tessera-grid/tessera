@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Поповер правки под ячейкой (ADR 0175): в ячейке — текст значения, под ней — поповер
  * редактора. Escape и прокрутка таблицы отменяют правку (ED23), уход из поповера — `onLeave`;
@@ -89,7 +90,7 @@ export const EditPopover = ({
             onLeave()
         }}
       >
-        <Popover.Portal>
+        <ThemePortal primitive={Popover.Portal}>
           <PopupSurface
             positioner={
               <Popover.Positioner anchor={anchor} side="bottom" align="start" />
@@ -109,7 +110,7 @@ export const EditPopover = ({
           >
             {children}
           </PopupSurface>
-        </Popover.Portal>
+        </ThemePortal>
       </Popover.Root>
     </span>
   )

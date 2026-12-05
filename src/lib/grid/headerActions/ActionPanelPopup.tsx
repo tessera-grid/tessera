@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 // ActionPanelPopup: поповер действия с панелью (`SlotAction.panel`) — общий для
 // инлайн-кнопки и пункта кебаба. Фокус при открытии — на `initialFocusRef` панели,
 // при закрытии — на кнопку, открывшую поповер.
@@ -45,7 +46,7 @@ export const ActionPanelPopup = ({
   const { popupRef, finalFocus } = useFinalFocus(anchorRef)
 
   return (
-    <Popover.Portal>
+    <ThemePortal primitive={Popover.Portal}>
       <PopupSurface
         positioner={
           <Popover.Positioner anchor={anchorRef} side="bottom" align="end" />
@@ -70,6 +71,6 @@ export const ActionPanelPopup = ({
           />
         )}
       </PopupSurface>
-    </Popover.Portal>
+    </ThemePortal>
   )
 }

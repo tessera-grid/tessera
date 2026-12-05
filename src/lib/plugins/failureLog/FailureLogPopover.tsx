@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Поповер журнала отказов (ADR 0177, §7; ADR 0227, §4–§7): записи облачками — новые сверху;
  * отказы одного применения с одной причиной — группа, нажатие на неё меняет содержимое на список
@@ -601,7 +602,7 @@ export const FailureLogPopover = ({
         data-testid="failure-log-button"
         render={<Popover.Trigger />}
       />
-      <Popover.Portal>
+      <ThemePortal primitive={Popover.Portal}>
         <PopupSurface
           positioner={<Popover.Positioner side="bottom" align="end" />}
           popup={
@@ -618,7 +619,7 @@ export const FailureLogPopover = ({
             {level}
           </PopupLevels>
         </PopupSurface>
-      </Popover.Portal>
+      </ThemePortal>
     </Popover.Root>
   )
 }

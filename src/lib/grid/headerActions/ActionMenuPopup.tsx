@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 // ActionMenuPopup: тело меню действий (Base UI portal + popup). Общая часть кебаба
 // (ActionMenu) и инлайн-поповера (ActionInlineMenu); пункты — ActionMenuItems.
 import type { Ref } from 'react'
@@ -39,7 +40,7 @@ export const ActionMenuPopup = ({
   popupRef,
 }: ActionMenuPopupProps) => {
   return (
-    <Menu.Portal>
+    <ThemePortal primitive={Menu.Portal}>
       <PopupSurface
         positioner={<Menu.Positioner side="bottom" align="end" />}
         popup={
@@ -71,6 +72,6 @@ export const ActionMenuPopup = ({
           />
         )}
       </PopupSurface>
-    </Menu.Portal>
+    </ThemePortal>
   )
 }

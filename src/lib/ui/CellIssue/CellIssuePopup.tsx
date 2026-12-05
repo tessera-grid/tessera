@@ -1,3 +1,4 @@
+import { ThemePortal } from '../theme/portalContainer'
 /**
  * Поповер отметки ячейки (ADR 0177, §5; ADR 0178, §6): один на отказ, ошибку данных и черновик —
  * заголовок, тело обычным текстом, внизу — кнопки справа (поповер-панель, ADR 0183). Отдельный чанк —
@@ -59,7 +60,7 @@ const CellIssuePopup = ({
       }}
       modal={false}
     >
-      <Popover.Portal>
+      <ThemePortal primitive={Popover.Portal}>
         <PopupSurface
           positioner={
             <Popover.Positioner anchor={anchor} side="bottom" align="end" />
@@ -119,7 +120,7 @@ const CellIssuePopup = ({
             )}
           </PopupPanel>
         </PopupSurface>
-      </Popover.Portal>
+      </ThemePortal>
     </Popover.Root>
   )
 }

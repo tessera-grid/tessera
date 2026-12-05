@@ -1,3 +1,4 @@
+import { ThemePortal } from '../theme/portalContainer'
 /**
  * Календарь дат (ADR 0183, PK7; ADR 0047, ADR 0175): `@daypicker/react` в поясе и на языке
  * таблицы, стрелки из `icons`, подписи листания — пропом от владельца словаря. Его берут фильтр
@@ -104,7 +105,7 @@ const CalendarDropdown = ({
           {options.find(option => option.value === current)?.label}
         </Select.Value>
       </Select.Trigger>
-      <Select.Portal>
+      <ThemePortal primitive={Select.Portal}>
         <PopupSurface
           positioner={
             <Select.Positioner
@@ -140,7 +141,7 @@ const CalendarDropdown = ({
             ))}
           </Select.List>
         </PopupSurface>
-      </Select.Portal>
+      </ThemePortal>
     </Select.Root>
   )
 }

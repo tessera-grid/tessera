@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
@@ -107,7 +108,7 @@ export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
       open={open}
       onOpenChange={next => (next ? setOpen(true) : close())}
     >
-      <Popover.Portal>
+      <ThemePortal primitive={Popover.Portal}>
         <PopupSurface
           positioner={
             <Popover.Positioner
@@ -181,7 +182,7 @@ export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
             </div>
           </PopupPanel>
         </PopupSurface>
-      </Popover.Portal>
+      </ThemePortal>
     </Popover.Root>
   )
 }

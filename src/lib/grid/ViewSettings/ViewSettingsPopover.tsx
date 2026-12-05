@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Поповер «Настроек вида» (ADR 0215, §3): первый уровень — строка на раздел с коротким значением; раздел —
  * строка «назад» и уровни простого раздела или своя панель плагина. Снятие и сброс — функции
@@ -444,7 +445,7 @@ export const ViewSettingsPopover = ({
         data-testid="view-settings-button"
         render={<Popover.Trigger />}
       />
-      <Popover.Portal>
+      <ThemePortal primitive={Popover.Portal}>
         <PopupSurface
           positioner={<Popover.Positioner side="bottom" align="end" />}
           popup={
@@ -462,7 +463,7 @@ export const ViewSettingsPopover = ({
             {level}
           </PopupLevels>
         </PopupSurface>
-      </Popover.Portal>
+      </ThemePortal>
     </Popover.Root>
   )
 }

@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Панель настроек экспорта на Base UI Popover (ADR 0044, §3, EX6–EX9; ADR 0074): быстрые
  * наборы, формат сегментами, оси пунктами меню и «Выгрузить». Грузится отдельным чанком; открытием управляет
@@ -226,7 +227,7 @@ export const ExportPanel = ({
         data-testid="export-button"
         render={<Popover.Trigger />}
       />
-      <Popover.Portal>
+      <ThemePortal primitive={Popover.Portal}>
         <PopupSurface
           positioner={<Popover.Positioner side="bottom" align="end" />}
           popup={
@@ -320,7 +321,7 @@ export const ExportPanel = ({
             </Button>
           </PopupFooter>
         </PopupSurface>
-      </Popover.Portal>
+      </ThemePortal>
     </Popover.Root>
   )
 }

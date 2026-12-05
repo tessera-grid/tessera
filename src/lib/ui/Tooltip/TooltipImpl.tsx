@@ -1,3 +1,4 @@
+import { ThemePortal } from '../theme/portalContainer'
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import clsx from 'clsx'
 import type { ReactNode, RefObject } from 'react'
@@ -43,7 +44,7 @@ const TooltipPopup = ({
   const themeData = usePortalThemeData()
   return (
     <BaseTooltip.Root open={open} onOpenChange={onOpenChange}>
-      <BaseTooltip.Portal>
+      <ThemePortal primitive={BaseTooltip.Portal}>
         <BaseTooltip.Positioner
           anchor={anchor}
           side={side}
@@ -69,7 +70,7 @@ const TooltipPopup = ({
             </BaseTooltip.Arrow>
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
+      </ThemePortal>
     </BaseTooltip.Root>
   )
 }

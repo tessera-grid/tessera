@@ -1,4 +1,8 @@
 export {
+  useGridPortalContainer,
+  type GridPortalContainer,
+} from './lib/ui/theme/portalContainer'
+export {
   useUiComponent,
   type UiComponents,
   type UiAdapterProps,

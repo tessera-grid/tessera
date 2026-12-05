@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Попап истории правок (ADR 0222, §11; UD18–UD20): записи — пункты списка, новые сверху; текущая —
  * последняя действующая — выбрана, с точкой и подсказкой, остальные приглушены, откаченные — над ней.
@@ -307,7 +308,7 @@ export const HistoryPopover = ({
         data-testid="edit-history-button"
         render={<Popover.Trigger />}
       />
-      <Popover.Portal>
+      <ThemePortal primitive={Popover.Portal}>
         <PopupSurface
           positioner={<Popover.Positioner side="bottom" align="end" />}
           popup={
@@ -323,7 +324,7 @@ export const HistoryPopover = ({
             <HistoryList table={table} />
           </PopupPanel>
         </PopupSurface>
-      </Popover.Portal>
+      </ThemePortal>
     </Popover.Root>
   )
 }

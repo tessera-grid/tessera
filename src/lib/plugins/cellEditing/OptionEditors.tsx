@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Редакторы вариантов (ADR 0175, ED8–ED10, ED25): в ячейке — текст значения, под ней поповер
  * с полем поиска: у `select` и `object` — список (Combobox Base UI), у `multiSelect` —
@@ -295,7 +296,7 @@ export const SelectEditor = (props: CellEditorProps) => {
             )
         }}
       >
-        <Combobox.Portal>
+        <ThemePortal primitive={Combobox.Portal}>
           <PopupSurface
             positioner={
               <Combobox.Positioner
@@ -352,7 +353,7 @@ export const SelectEditor = (props: CellEditorProps) => {
             </Combobox.List>
             <ClearValue onClear={() => props.commit(null)} />
           </PopupSurface>
-        </Combobox.Portal>
+        </ThemePortal>
       </Combobox.Root>
     </span>
   )

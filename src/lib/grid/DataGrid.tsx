@@ -89,6 +89,7 @@ import {
   rowDragSessionOf,
 } from '../core/dragSession'
 import type { RenderSlots } from '../core/createSlots'
+import { PortalContainerProvider } from '../ui/theme/portalContainer'
 import { UiComponentsProvider } from '../ui/components'
 import { shallowEqual, useTableState } from '../core/reactivity'
 import { cancelColumnResize } from '../core/cancelInteraction'
@@ -823,11 +824,14 @@ const MemoGridContent = memo(DataGridDeferred) as typeof DataGridView
 
 function GridWithComponents<D extends LabelDictionary>({
   components,
+  portalContainer,
   ...props
 }: DataGridProps<D>) {
   return (
     <UiComponentsProvider components={components}>
-      <MemoGridContent {...props} />
+      <PortalContainerProvider value={portalContainer}>
+        <MemoGridContent {...props} />
+      </PortalContainerProvider>
     </UiComponentsProvider>
   )
 }

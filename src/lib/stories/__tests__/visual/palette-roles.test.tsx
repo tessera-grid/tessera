@@ -4,6 +4,9 @@ import { afterEach, describe, expect, test } from 'vitest'
 
 import '../../../ui/theme/theme.css'
 import { DATA_GRID_THEME_CLASS } from '../../../ui/theme'
+import { Checkbox } from '../../../ui/Checkbox/Checkbox'
+import { IconButton } from '../../../ui/IconButton'
+import { Skeleton } from '../../../ui/Skeleton'
 import { Bubble } from '../../../ui/Bubble'
 import { Field } from '../../../ui/Field/Field'
 import { contrast, resolveColor, toRgba } from './a11y-helpers'
@@ -121,4 +124,104 @@ describe('Роли палитры', () => {
     expect(own[2]).not.toBe(base[2])
     expect(await colorsWith({ '--warning': 'rgb(0, 255, 0)' })).toEqual(base)
   })
+})
+
+test('DCMP30: цвета контролов, фокуса, загрузки, ожидания и ошибки читаются из переопределённой палитры в обеих темах', async () => {
+  const tokens = {
+    '--tsr-comp-control-border': 'rgb(16, 27, 38)',
+    '--tsr-comp-control-active-color': 'rgb(47, 58, 69)',
+    '--tsr-comp-checkbox-checked-bg': 'rgb(71, 82, 93)',
+    '--tsr-comp-checkbox-check-color': 'rgb(104, 115, 126)',
+    '--tsr-comp-focus-ring': 'rgb(137, 148, 159)',
+    '--tsr-comp-control-disabled-color': 'rgb(160, 171, 182)',
+    '--tsr-comp-skeleton-bg': 'rgb(193, 204, 215)',
+    '--tsr-comp-cell-error-color': 'rgb(216, 127, 88)',
+    '--tsr-comp-pending-spinner-1': 'rgb(93, 184, 155)',
+    '--tsr-comp-pending-spinner-2': 'rgb(93, 184, 155)',
+    '--tsr-comp-pending-spinner-3': 'rgb(93, 184, 155)',
+    '--tsr-comp-pending-spinner-4': 'rgb(93, 184, 155)',
+  }
+  for (const mode of ['light', 'dark']) {
+    const screen = await render(
+      <div
+        className={`data-grid-theme ${mode}`}
+        style={{ ...tokens, ...SURFACE }}
+      >
+        <button type="button" data-testid="start">
+          Start
+        </button>
+        <Field aria-label="Query" />
+        <Field aria-label="Invalid" invalid />
+        <Checkbox checked label="Selected" />
+        <Checkbox checked={false} label="Hover" />
+        <Checkbox checked={false} pending label="Saving" />
+        <IconButton label="Unavailable" disabled>
+          <span>×</span>
+        </IconButton>
+        <Skeleton width={40} height={16} />
+      </div>,
+    )
+    const scope = screen.container
+    const color = async (
+      selector: string,
+      property: string,
+      token: keyof typeof tokens,
+    ) => {
+      await expect
+        .poll(
+          () => {
+            const target = scope.querySelector(selector)
+            return target && getComputedStyle(target).getPropertyValue(property)
+          },
+          { message: `${mode} ${selector} ${property}` },
+        )
+        .toBe(tokens[token])
+    }
+    await color(
+      '[aria-label="Query"]',
+      'border-top-color',
+      '--tsr-comp-control-border',
+    )
+    await color(
+      '[aria-label="Invalid"]',
+      'border-top-color',
+      '--tsr-comp-cell-error-color',
+    )
+    await color(
+      '[role=checkbox][data-checked]',
+      'background-color',
+      '--tsr-comp-checkbox-checked-bg',
+    )
+    await color(
+      '[role=checkbox][data-checked]',
+      'color',
+      '--tsr-comp-checkbox-check-color',
+    )
+    await color(
+      '[aria-label="Unavailable"]',
+      'color',
+      '--tsr-comp-control-disabled-color',
+    )
+    await color('[data-skeleton]', 'background-color', '--tsr-comp-skeleton-bg')
+    await color(
+      'svg[data-phase="pending"] g rect',
+      'stroke',
+      '--tsr-comp-pending-spinner-1',
+    )
+    scope.querySelector<HTMLElement>('[data-testid="start"]')!.focus()
+    await userEvent.tab()
+    await color(
+      '[aria-label="Query"]',
+      'border-top-color',
+      '--tsr-comp-focus-ring',
+    )
+    const checkbox = scope.querySelector<HTMLElement>('[aria-label="Hover"]')!
+    await userEvent.hover(checkbox)
+    await color(
+      '[aria-label="Hover"]',
+      'border-top-color',
+      '--tsr-comp-control-active-color',
+    )
+    await screen.unmount()
+  }
 })

@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /**
  * Выбор размера страницы на Base UI Select (PG4). Грузится отдельным чанком:
  * позиционирование тянет floating-ui. Открытие контролирует обёртка: клик по её
@@ -65,7 +66,7 @@ export const PageSizeSelect = ({
       >
         <Select.Value />
       </Select.Trigger>
-      <Select.Portal>
+      <ThemePortal primitive={Select.Portal}>
         <PopupSurface
           positioner={
             <Select.Positioner
@@ -94,7 +95,7 @@ export const PageSizeSelect = ({
             ))}
           </Select.List>
         </PopupSurface>
-      </Select.Portal>
+      </ThemePortal>
     </Select.Root>
   )
 }

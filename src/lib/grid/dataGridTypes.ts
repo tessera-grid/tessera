@@ -6,6 +6,7 @@ import type {
   LabelDictionary,
 } from '../core/localization'
 import type { ColorMode, ContrastMode } from '../ui/theme'
+import type { GridPortalContainer } from '../ui/theme/portalContainer'
 import type { UiComponents } from '../ui/components'
 import type { TableIcons } from '../ui/icons'
 import type { PluginDiagnostic } from '../core/pluginDiagnostics'
@@ -36,6 +37,8 @@ export interface DataGridProps<D extends LabelDictionary = LabelDictionary> {
   icons?: Partial<TableIcons>
   /** Component adapters scoped to this grid and its portals. */
   components?: UiComponents
+  /** Mount floating controls in this element or ref inside the app theme and outside the scroll area. */
+  portalContainer?: GridPortalContainer
   /**
    * Table labels: a template string with `{name}` or a function; word forms use
    * `<key>_<form>` keys (ADR 0132).

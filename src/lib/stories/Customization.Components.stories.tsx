@@ -6,7 +6,7 @@ import {
   AsyncRowActionTable,
   requestArchive,
 } from './demos/AsyncRowActionTable'
-import { forwardRef, useMemo, useState } from 'react'
+import { forwardRef, useMemo, useRef, useState } from 'react'
 import MuiIconButton from '@mui/material/IconButton'
 import type { IconButtonProps } from '../../ui'
 import { materialIcons } from './demos/appearanceIcons'
@@ -241,6 +241,104 @@ export default meta
 type Story = StoryObj<typeof meta>
 export const ComponentsPlayground: Story = { name: 'Playground' }
 
+function PortalExample({ accent }: { accent: 'plum' | 'teal' }) {
+  const host = useRef<HTMLDivElement>(null)
+  const table = useCreateTable({
+    columns,
+    data,
+    getRowId,
+    plugins: [columnVisibility()],
+  })
+  return (
+    <section data-palette={accent}>
+      <DataGrid table={table} portalContainer={host} height={190} />
+      <div ref={host} data-portal-host="" />
+    </section>
+  )
+}
+
+export const ComponentsPortalTheme: Story = {
+  name: 'Portal theme',
+  parameters: {
+    scenario: '0243/S10',
+    requirements: ['DCMP27'],
+    controls: { disable: true },
+  },
+  render: () => (
+    <>
+      <style>{`
+        section[data-palette="plum"] .data-grid-theme {
+          --tsr-comp-popup-bg: #f3e5f5;
+          --tsr-comp-popup-color: #301334;
+          --tsr-comp-font-family: Georgia, serif;
+        }
+        section[data-palette="teal"] .data-grid-theme {
+          --tsr-comp-popup-bg: #d6eeeb;
+          --tsr-comp-popup-color: #153b38;
+          --tsr-comp-font-family: monospace;
+        }
+      `}</style>
+      <PortalExample accent="plum" />
+      <PortalExample accent="teal" />
+    </>
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    for (const scope of canvasElement.querySelectorAll<HTMLElement>(
+      'section[data-palette]',
+    )) {
+      await userEvent.click(
+        await within(scope).findByTestId('view-settings-button'),
+      )
+      const host = scope.querySelector<HTMLElement>('[data-portal-host]')!
+      const popup = await within(host).findByTestId('view-settings-popover')
+      const original = scope.dataset.palette!
+      const shade =
+        original === 'plum' ? 'rgb(243, 229, 245)' : 'rgb(214, 238, 235)'
+      await waitFor(() =>
+        expect(getComputedStyle(popup).backgroundColor).toBe(shade),
+      )
+      const alternate = original === 'plum' ? 'teal' : 'plum'
+      const other = canvasElement.querySelector<HTMLElement>(
+        `section[data-palette="${alternate}"] [data-tsr-grid]`,
+      )!
+      const otherFont = getComputedStyle(other).fontFamily
+      const otherShade = getComputedStyle(other).getPropertyValue(
+        '--tsr-comp-popup-bg',
+      )
+      expect(getComputedStyle(popup).fontFamily).not.toBe(otherFont)
+      try {
+        scope.dataset.palette = alternate
+        await waitFor(() =>
+          expect(getComputedStyle(popup).fontFamily).toBe(otherFont),
+        )
+        expect(getComputedStyle(other).fontFamily).toBe(otherFont)
+        expect(
+          getComputedStyle(other).getPropertyValue('--tsr-comp-popup-bg'),
+        ).toBe(otherShade)
+        await waitFor(() =>
+          expect(getComputedStyle(popup).backgroundColor).not.toBe(shade),
+        )
+        await userEvent.click(
+          within(popup).getByRole('button', { name: /columns/i }),
+        )
+        const columnsPanel = await within(host).findByTestId(
+          'column-visibility-menu',
+        )
+        expect(getComputedStyle(columnsPanel).fontFamily).toBe(otherFont)
+      } finally {
+        scope.dataset.palette = original
+      }
+      await userEvent.keyboard('{Escape}{Escape}')
+      await waitFor(() =>
+        expect(
+          host.querySelector('[data-testid="view-settings-popover"]'),
+        ).toBeNull(),
+      )
+    }
+  },
+}
+
 export const ComponentsSelection: Story = {
   name: 'Selection',
   globals: { palette: 'mui' },
@@ -264,7 +362,7 @@ export const ComponentsSelection: Story = {
     await expect(row).toHaveFocus()
     await userEvent.keyboard('[Space]')
     await expect(header()).toBePartiallyChecked()
-    await userEvent.click(canvas.getByTestId('view-settings-button'))
+    await userEvent.click(await canvas.findByTestId('view-settings-button'))
     const popup = within(
       await within(document.body).findByTestId('view-settings-popover'),
     )
@@ -367,13 +465,13 @@ export const ComponentsExpansion: Story = {
     await expect(row).toHaveAttribute('data-adapter', 'material-expansion')
     await expect(all).toHaveAttribute('data-adapter', 'material-expansion')
     await userEvent.click(row)
-    await expect(await canvas.findByText('Ada')).toBeVisible()
-    await expect(canvas.queryByText('Grace')).toBeNull()
+    await waitFor(() => expect(canvas.getByText('Ada')).toBeVisible())
+    await waitFor(() => expect(canvas.queryByText('Grace')).toBeNull())
     await userEvent.click(all)
-    await expect(await canvas.findByText('Grace')).toBeVisible()
+    await waitFor(() => expect(canvas.getByText('Grace')).toBeVisible())
     await userEvent.click(canvas.getByRole('button', { name: 'Collapse all' }))
-    await expect(canvas.queryByText('Ada')).toBeNull()
-    await expect(canvas.queryByText('Grace')).toBeNull()
+    await waitFor(() => expect(canvas.queryByText('Ada')).toBeNull())
+    await waitFor(() => expect(canvas.queryByText('Grace')).toBeNull())
   },
 }
 

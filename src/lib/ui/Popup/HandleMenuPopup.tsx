@@ -1,3 +1,4 @@
+import { ThemePortal } from '../theme/portalContainer'
 // HandleMenuPopup: меню команд у ручки — вид (Base UI Menu, контролируемый open, якорь —
 // сама ручка). Грузится лениво (Base UI тянет floating-ui) — монтируется только
 // открытым. Стили — общие с меню действий. Пункт с `items` открывает раздел видом `MenuSections`.
@@ -135,7 +136,7 @@ export const HandleMenuPopup = ({
         }
       }}
     >
-      <Menu.Portal>
+      <ThemePortal primitive={Menu.Portal}>
         <PopupSurface
           positioner={
             <Menu.Positioner anchor={anchor} side="bottom" align="start" />
@@ -169,7 +170,7 @@ export const HandleMenuPopup = ({
             </PopupGroup>
           )}
         </PopupSurface>
-      </Menu.Portal>
+      </ThemePortal>
     </Menu.Root>
   )
 }

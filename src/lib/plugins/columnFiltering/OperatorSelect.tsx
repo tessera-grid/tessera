@@ -1,3 +1,4 @@
+import { ThemePortal } from '../../ui/theme/portalContainer'
 /** Выбор условия фильтра колонки (ADR 0045, §4): общий у панелей всех типов. */
 import type { RefObject } from 'react'
 
@@ -52,7 +53,7 @@ export const OperatorSelect = <T extends string>({
       >
         <Select.Value>{labelOf(value)}</Select.Value>
       </Select.Trigger>
-      <Select.Portal>
+      <ThemePortal primitive={Select.Portal}>
         <PopupSurface
           positioner={
             <Select.Positioner
@@ -84,7 +85,7 @@ export const OperatorSelect = <T extends string>({
             ))}
           </Select.List>
         </PopupSurface>
-      </Select.Portal>
+      </ThemePortal>
     </Select.Root>
   )
 }
