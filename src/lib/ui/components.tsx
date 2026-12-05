@@ -21,6 +21,8 @@ import type { Switch } from './Switch'
 
 /** Replaceable presentation roles. Components receive the same target bindings as the built-in control. */
 export interface UiRoleProps {
+  /** Tooltip surface for controls and clipped text. Forward the ref, DOM attributes and pointer handlers to its root and render children. */
+  Tooltip: ComponentPropsWithRef<'div'>
   Checkbox: ComponentPropsWithRef<typeof Checkbox>
   IconButton: ComponentPropsWithRef<typeof IconButton> & {
     /** An action in this menu is running. The trigger remains available for cancellation. */
@@ -96,6 +98,7 @@ export type UiComponents = {
 }
 type RoleContexts = { [K in keyof UiRoleProps]: Context<UiComponents[K]> }
 const roles: RoleContexts = {
+  Tooltip: createContext<UiComponents['Tooltip']>(undefined),
   Checkbox: createContext<UiComponents['Checkbox']>(undefined),
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
@@ -159,7 +162,11 @@ export function UiComponentsProvider({
                         >
                           <roles.Bubble.Provider value={components?.Bubble}>
                             <roles.Alert.Provider value={components?.Alert}>
-                              {children}
+                              <roles.Tooltip.Provider
+                                value={components?.Tooltip}
+                              >
+                                {children}
+                              </roles.Tooltip.Provider>
                             </roles.Alert.Provider>
                           </roles.Bubble.Provider>
                         </roles.StatusIcon.Provider>

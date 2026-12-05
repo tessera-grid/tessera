@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import type { ReactNode, RefObject } from 'react'
 
 import { usePortalThemeData, usePortalThemeClass } from '../theme'
+import { useOptionalUiComponent } from '../components'
 import type { TooltipSide } from './Tooltip'
 import styles from './Tooltip.module.css'
 
@@ -41,6 +42,7 @@ const TooltipPopup = ({
   onPointerLeave,
 }: TooltipPopupProps) => {
   const themeClass = usePortalThemeClass()
+  const Surface = useOptionalUiComponent('Tooltip')
   const themeData = usePortalThemeData()
   return (
     <BaseTooltip.Root open={open} onOpenChange={onOpenChange}>
@@ -57,17 +59,21 @@ const TooltipPopup = ({
           {...themeData}
         >
           <BaseTooltip.Popup
-            className={clsx(themeClass, styles.content)}
+            // eslint-disable-next-line react-hooks/static-components -- ADR 0243: the role comes from this grid.
+            render={Surface ? <Surface /> : undefined}
+            className={clsx(themeClass, !Surface && styles.content)}
             data-tooltip-popup=""
             onPointerEnter={interactive ? onPointerEnter : undefined}
             onPointerLeave={interactive ? onPointerLeave : undefined}
           >
             {title}
-            <BaseTooltip.Arrow className={styles.arrow}>
-              <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden>
-                <path d="M0 0 H12 L6 6 Z" />
-              </svg>
-            </BaseTooltip.Arrow>
+            {!Surface && (
+              <BaseTooltip.Arrow className={styles.arrow}>
+                <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden>
+                  <path d="M0 0 H12 L6 6 Z" />
+                </svg>
+              </BaseTooltip.Arrow>
+            )}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </ThemePortal>

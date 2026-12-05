@@ -1,4 +1,6 @@
 import { ProductInitialLoadErrorTable } from './demos/MaterialInitialLoadError'
+import { ProductTooltipTable, datasetName } from './demos/MaterialTooltip'
+import { touchPointer } from './__mocks__/touchGuides'
 import { ProductKeyboardShortcutsTable } from './demos/MaterialKeyboardShortcuts'
 import { ProductRefreshAlertTable } from './demos/MaterialRefreshAlert'
 import { ProductJournalBadgeTable } from './demos/MaterialJournalBadge'
@@ -64,6 +66,69 @@ type Story = StoryObj<typeof meta>
 export const WidgetsPlayground: Story = {
   name: 'Playground',
   render: args => <InlinePaginationDemo {...args} />,
+}
+
+export const WidgetsProductTooltip: Story = {
+  name: 'Product tooltip',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0075/S4',
+    requirements: ['OT12'],
+    controls: { disable: true },
+  },
+  render: () => <ProductTooltipTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const page = within(canvasElement.ownerDocument.body)
+    const button = await canvas.findByRole('button', { name: 'Next page' })
+    const cell = await canvas.findByRole('gridcell', { name: datasetName })
+    const title = within(cell).getByText(datasetName)
+    const visible = async (text: string) => {
+      const tip = await page.findByTestId('material-tooltip')
+      await waitFor(() => expect(tip).toBeVisible())
+      await expect(tip).toHaveTextContent(text)
+    }
+    const hidden = () =>
+      waitFor(() => expect(page.queryByTestId('material-tooltip')).toBeNull())
+    for (const [target, label] of [
+      [button, 'Next page'],
+      [title, datasetName],
+    ] as const) {
+      await userEvent.hover(target)
+      await visible(label)
+      await userEvent.unhover(target)
+      await hidden()
+    }
+    await userEvent.keyboard('{Tab}')
+    button.focus()
+    await visible('Next page')
+    button.blur()
+    await hidden()
+    cell.focus()
+    await visible(datasetName)
+    cell.blur()
+    await hidden()
+    for (const [target, label] of [
+      [button, 'Next page'],
+      [title, datasetName],
+    ] as const) {
+      touchPointer(target, 'pointerdown')
+      try {
+        await visible(label)
+      } finally {
+        touchPointer(target, 'pointerup')
+      }
+      touchPointer(canvas.getByText('Events'), 'pointerdown')
+      touchPointer(canvas.getByText('Events'), 'pointerup')
+      await hidden()
+    }
+    const short = canvas.getByText('Events')
+    await userEvent.hover(short)
+    await new Promise(resolve => setTimeout(resolve, 300))
+    await expect(page.queryByTestId('material-tooltip')).toBeNull()
+    await userEvent.unhover(short)
+  },
 }
 
 export const WidgetsProductRowMenu: Story = {
