@@ -1,2 +1,2 @@
 export { contextMenu } from './registry'
-export type { ContextMenuOptions } from './types'
+export type { ContextMenuOptions, CellContextMenuProps } from './types'

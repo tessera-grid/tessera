@@ -8,6 +8,7 @@ import {
   pagination,
   usePaginationController,
 } from '../../plugins'
+import { ProductCellMenuTable } from './demos/MaterialCellMenu'
 import { CustomToolbarTable } from './demos/CustomToolbarTable'
 import { NestedSelectTable } from './demos/NestedSelectTable'
 import {
@@ -136,6 +137,52 @@ export const WidgetsProductHeaderMenu: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(body.queryByRole('menu')).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
+  },
+}
+
+export const WidgetsProductCellMenu: Story = {
+  name: 'Product cell context menu',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0246/S3',
+    requirements: ['PRM4'],
+    controls: { disable: true },
+  },
+  render: () => <ProductCellMenuTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const cell = await canvas.findByRole('gridcell', { name: 'Lovelace' })
+    const box = cell.getBoundingClientRect()
+    const x = box.left + 12,
+      y = box.top + 8
+    await userEvent.pointer({
+      target: cell,
+      keys: '[MouseRight]',
+      coords: { x, y },
+    })
+    const menu = await body.findByRole('menu')
+    const at = async (x: number, y: number) =>
+      waitFor(() => {
+        const rect = body.getByRole('menu').getBoundingClientRect()
+        expect(Math.abs(rect.left - x)).toBeLessThan(3)
+        expect(Math.abs(rect.top - y)).toBeLessThan(3)
+      })
+    await at(x, y)
+    await userEvent.click(
+      within(menu).getByRole('menuitem', { name: 'Convert to uppercase' }),
+    )
+    await canvas.findByRole('gridcell', { name: 'LOVELACE' })
+    const other = canvas.getByRole('gridcell', { name: 'Hopper' })
+    await userEvent.click(other)
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await body.findByRole('menu')
+    const target = other.getBoundingClientRect()
+    await at(target.left + target.width / 2, target.top + target.height / 2)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body.queryByRole('menu')).toBeNull())
+    await waitFor(() => expect(other).toHaveFocus())
   },
 }
 

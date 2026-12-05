@@ -5,6 +5,11 @@
 // внутри него, а правый клик до загрузки открывает меню после неё (ADR 0061, LZ6–LZ10).
 // ADR 0030.
 import { type DebugActionSource, reportAction } from '../../core/debugActions'
+import type { ComponentType } from 'react'
+import { commonOptionsOf } from '../../core/commonFeature'
+import { usePluginView } from '../../core/pluginViews'
+import { ProductCellMenu } from './ProductCellMenu'
+import type { CellContextMenuProps } from './types'
 import { LONG_PRESS_MS, LONG_PRESS_SLOP } from '../../util/longPress'
 import { CELL_STATE_ACTIONS } from './cellStateActions'
 import { showFullTextAction } from './fullTextAction'
@@ -42,6 +47,7 @@ const CELL_CONTROL =
   "button, [role='button'], [role='checkbox'], input, .drag__handler--column"
 
 interface OpenState {
+  cell: HTMLElement
   x: number
   y: number
   actions: ContextMenuAction[]
@@ -124,6 +130,10 @@ export const openOnContextMenu = (table: unknown, event: MouseEvent) =>
   handlers.get((table as { store: object }).store)?.(event)
 
 export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
+  const view = usePluginView<ComponentType<CellContextMenuProps>>(
+    commonOptionsOf(table).pluginViews,
+    'contextMenu/Menu',
+  )
   const [state, setState] = useState<OpenState | null>(null)
   /** Пальцы на экране и открытие меню в точке — для долгого нажатия. */
   const fingers = useRef(new Set<number>())
@@ -151,7 +161,7 @@ export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
 
   // Модуль меню — при первом наведении на тело грида или фокусе внутри него.
   useEffect(() => {
-    if (ContextMenuPopupImpl.isLoaded()) return
+    if (view || ContextMenuPopupImpl.isLoaded()) return
     const onApproach = (event: Event) => {
       const scroller = getScrollElement()
       if (!scroller?.contains(event.target as Node)) return
@@ -165,7 +175,7 @@ export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
     document.addEventListener('pointerover', onApproach, true)
     document.addEventListener('focusin', onApproach, true)
     return stop
-  }, [getScrollElement])
+  }, [getScrollElement, view])
 
   // Ожидание загрузки отменяют Escape, прокрутка грида пользователем (колесо,
   // касание — не прокрутка к ячейке, которую фокусирует сам правый клик) и нажатие мимо.
@@ -222,7 +232,7 @@ export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
       touch = false,
     ) => {
       const scroller = getScrollElement()
-      const cellEl = (target as Element | null)?.closest?.(CELL)
+      const cellEl = (target as Element | null)?.closest?.<HTMLElement>(CELL)
       const rowEl = cellEl?.closest?.('[data-row-id]')
       // Вне тела нашего грида — уступаем нативному меню браузера.
       if (!scroller || !cellEl || !rowEl || !scroller.contains(cellEl)) {
@@ -248,6 +258,7 @@ export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
       // Касанию полный текст обрезанной ячейки — первым пунктом (ADR 0231, §6).
       const title = touch ? truncatedTitleIn(cellEl) : null
       const next = {
+        cell: cellEl,
         x,
         y,
         actions: title ? [showFullTextAction(title), ...actions] : actions,
@@ -259,11 +270,13 @@ export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
         detail: { rowId, columnId },
         source,
       })
-      request(MENU_LOAD, () => {
+      const open = () => {
         startChecks(actions, context)
         markActionErrorsSeen(context)
         setState(next)
-      })
+      }
+      if (view) open()
+      else request(MENU_LOAD, open)
       return true
     }
 
@@ -293,7 +306,7 @@ export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
     return () => {
       if (handlers.get(store) === onContextMenu) handlers.delete(store)
     }
-  }, [table, getScrollElement, request, startChecks])
+  }, [table, getScrollElement, request, startChecks, view])
 
   // Долгое нажатие пальцем на ячейку тела открывает меню (ADR 0086, §5). Подписка
   // одна на всё время жизни: перерисовка меню не рвёт начатое удержание.
@@ -389,23 +402,54 @@ export const ContextMenu = ({ table, getScrollElement }: ContextMenuProps) => {
     return null
   }
 
-  return (
-    <ContextMenuPopupImpl.Component
-      fallback={null}
-      x={state.x}
-      y={state.y}
-      actions={state.actions}
-      context={state.context}
-      labels={labels}
-      session={session}
-      extendChecks={extendContextChecks}
-      onClose={() => {
-        reportAction(table, { plugin: 'contextMenu', action: 'closeMenu' })
-        session.stop()
-        clearSeenActionErrors(state.context)
-        setState(null)
-      }}
+  const onClose: CellContextMenuProps['onClose'] = options => {
+    reportAction(table, { plugin: 'contextMenu', action: 'closeMenu' })
+    session.stop()
+    clearSeenActionErrors(state.context)
+    setState(null)
+    if (options?.restoreFocus) {
+      const { cell, context } = state
+      requestAnimationFrame(() => {
+        if (
+          !cell.isConnected ||
+          cell.dataset.columnId !== context.column.id ||
+          cell.closest('[data-row-id]')?.getAttribute('data-row-id') !==
+            context.row.id
+        )
+          return
+        // Без клавиатурной навигации ячейка не входит в порядок Tab.
+        if (!cell.hasAttribute('tabindex')) {
+          cell.tabIndex = -1
+          cell.addEventListener(
+            'blur',
+            () => {
+              if (cell.tabIndex === -1) cell.removeAttribute('tabindex')
+            },
+            { once: true },
+          )
+        }
+        cell.focus({ preventScroll: true })
+      })
+    }
+  }
+  const props = {
+    x: state.x,
+    y: state.y,
+    actions: state.actions,
+    context: state.context,
+    labels,
+    session,
+    extendChecks: extendContextChecks,
+    onClose,
+  }
+  return view ? (
+    <ProductCellMenu
+      key={JSON.stringify([state.context.row.id, state.context.column.id])}
+      view={view}
+      {...props}
     />
+  ) : (
+    <ContextMenuPopupImpl.Component fallback={null} {...props} />
   )
 }
 

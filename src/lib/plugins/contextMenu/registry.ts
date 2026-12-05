@@ -15,29 +15,41 @@ import { contextMenuBody } from './body'
 import type { ContextMenuOptions } from './types'
 import { contextMenuLabels } from './labels'
 
-const contextMenuEntry = definePlugin<ContextMenuOptions>()({
-  id: 'contextMenu',
-  labels: [contextMenuLabels],
-  actions: {
-    'contextMenu:rollbackDraft': {
-      plugin: 'cellEditing',
-      action: 'cellDraftRollback',
+const contextMenuEntry = definePlugin<Omit<ContextMenuOptions, 'components'>>()(
+  {
+    id: 'contextMenu',
+    labels: [contextMenuLabels],
+    actions: {
+      'contextMenu:rollbackDraft': {
+        plugin: 'cellEditing',
+        action: 'cellDraftRollback',
+      },
+      'contextMenu:rollbackRowDraft': {
+        plugin: 'cellEditing',
+        action: 'rowDraftDiscard',
+      },
+      // Пункт касания у обрезанной ячейки (ADR 0231, §6) — вне списка пунктов: виден не всем вводам.
+      'contextMenu:showFullText': labels =>
+        contextMenuLabels(labels).showFullText,
     },
-    'contextMenu:rollbackRowDraft': {
-      plugin: 'cellEditing',
-      action: 'rowDraftDiscard',
-    },
-    // Пункт касания у обрезанной ячейки (ADR 0231, §6) — вне списка пунктов: виден не всем вводам.
-    'contextMenu:showFullText': labels =>
-      contextMenuLabels(labels).showFullText,
+    // Свои пункты меню видны не всегда: без чужих пунктов меню по-прежнему пустое.
+    diagnose: table => noContextMenuActionsReason(table, CELL_STATE_ACTIONS),
+    contextMenuActions: [...CELL_STATE_ACTIONS],
+    options: o => ({ enableContextMenu: o.enabled !== false }),
   },
-  // Свои пункты меню видны не всегда: без чужих пунктов меню по-прежнему пустое.
-  diagnose: table => noContextMenuActionsReason(table, CELL_STATE_ACTIONS),
-  contextMenuActions: [...CELL_STATE_ACTIONS],
-  options: o => ({ enableContextMenu: o.enabled !== false }),
-})
+)
 
-export const contextMenu = withBody(contextMenuEntry, contextMenuBody)
+const buildContextMenu = withBody(contextMenuEntry, contextMenuBody)
+
+/** Open registered cell actions in the built-in or product menu. */
+export function contextMenu({
+  components,
+  ...options
+}: ContextMenuOptions = {}) {
+  const entry = buildContextMenu(options)
+  if (components?.Menu) entry.views = { Menu: components.Menu }
+  return entry
+}
 
 /* eslint-disable @typescript-eslint/no-unused-vars -- generics карт обязаны
    повторять сигнатуры v9, иначе declaration merging не склеится */

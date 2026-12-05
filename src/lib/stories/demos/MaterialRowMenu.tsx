@@ -68,33 +68,40 @@ function MaterialActionMenu({
         {section.status === 'failed' && (
           <MenuItem onClick={section.retry}>Retry</MenuItem>
         )}
-        {panel ??
-          groups.flatMap(group =>
-            group.items.map(item => (
-              <MenuItem
-                key={group.key + '/' + item.key}
-                disabled={item.disabled}
-                selected={item.active}
-                aria-current={item.active || undefined}
-                aria-busy={item.pending}
-                onFocus={item.preload}
-                onPointerEnter={item.preload}
-                onClick={event => {
-                  item.onClick(event)
-                  if (item.closeOnClick) onOpenChange(false)
-                }}
-              >
-                <ListItemIcon>
-                  {item.pending ? <CircularProgress size={16} /> : item.icon}
-                </ListItemIcon>
-                <ListItemText
-                  primary={item.label}
-                  secondary={item.description ?? item.caption}
-                />
-              </MenuItem>
-            )),
-          )}
+        {panel ?? materialMenuItems(groups, () => onOpenChange(false))}
       </Menu>
     </>
+  )
+}
+
+export function materialMenuItems(
+  groups: RowActionMenuProps['groups'],
+  close: () => void,
+) {
+  return groups.flatMap(group =>
+    group.items.map(item => (
+      <MenuItem
+        key={group.key + '/' + item.key}
+        disabled={item.disabled}
+        selected={item.active}
+        aria-current={item.active || undefined}
+        aria-busy={item.pending}
+        onKeyDown={item.onKeyDown}
+        onFocus={item.preload}
+        onPointerEnter={item.preload}
+        onClick={event => {
+          item.onClick(event)
+          if (item.closeOnClick) close()
+        }}
+      >
+        <ListItemIcon>
+          {item.pending ? <CircularProgress size={16} /> : item.icon}
+        </ListItemIcon>
+        <ListItemText
+          primary={item.label}
+          secondary={item.description ?? item.caption}
+        />
+      </MenuItem>
+    )),
   )
 }

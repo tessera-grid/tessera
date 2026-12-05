@@ -51,7 +51,11 @@ export {
   cellSelectionModel,
   type CellSelectionModelOptions,
 } from './cellSelectionModel'
-export { contextMenu, type ContextMenuOptions } from './contextMenu'
+export {
+  contextMenu,
+  type ContextMenuOptions,
+  type CellContextMenuProps,
+} from './contextMenu'
 
 export {
   columnSorting,
