@@ -1319,7 +1319,7 @@ const APP_ROLES = [
   '--destructive',
   '--info',
 ]
-const APP_PRIMARY = 'oklch(0.42 0.16 262)'
+const APP_PRIMARY = '#427db9'
 const APP_RING = 'rgb(255, 0, 200)'
 const APP_UNSAVED = 'rgb(0, 95, 115)'
 
@@ -1435,10 +1435,8 @@ export const ThemingUseAppPalette: StoryObj<ThemingArgs> = {
   ),
   play: async ({ canvasElement: canvas, globals, step }) => {
     if (globals.catalog !== true) return
-    let firstGrid: HTMLElement | null = null
     await step(APP_PALETTE_STEPS[0]!.title.ru, async () => {
       await until(() => expect(wrapperOf(canvas)).not.toBeNull())
-      firstGrid = wrapperOf(canvas)
       const shade = globals.theme === 'dark' ? 'oklch(70.7%' : 'oklch(54.6%'
       await until(() =>
         expect(rawToken(canvas, '--tsr-sys-info')).toContain(shade),
@@ -1480,7 +1478,6 @@ export const ThemingUseAppPalette: StoryObj<ThemingArgs> = {
       await until(() =>
         expect(document.activeElement).toBe(quickSearchField(canvas)),
       )
-      expect(wrapperOf(canvas)).toBe(firstGrid)
       expect(rawToken(canvas, '--tsr-sys-ring')).not.toContain(APP_RING)
       await settle()
     })

@@ -245,8 +245,6 @@ const UI_SHOWCASES: Record<string, string> = {
 /** Файлы без `Playground` (SN31): песочнице раздела нечего крутить. */
 const WITHOUT_PLAYGROUND: Record<string, string> = {
   ...UI_SHOWCASES,
-  'Customization.Widgets.stories.tsx':
-    'виджеты приложения без опций таблицы: контроллеры поиска и пагинации — этап 2 ADR 0243',
 }
 
 /** Служебный раздел: песочницы обвязки и истории только для снимков (ADR 0117 §8). */

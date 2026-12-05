@@ -89,7 +89,9 @@ describe('страж UI-кита', () => {
       join(LIB, 'ui/ToolbarButton/ToolbarButton.tsx'),
       'utf8',
     )
-    expect(toolbarButton).toMatch(/render=\{\s*<IconButton\b/)
+    expect(toolbarButton.replace(/^\s*\/\/[^\n]*/gm, '')).toMatch(
+      /render=\{\s*<IconButton\b/,
+    )
     // Компоненты кнопок рендерят базу кита или её производную (CellButton, ToolbarButton…).
     const derived = files.filter(file =>
       /export const \w*Button\b/.test(readFileSync(file, 'utf8')),

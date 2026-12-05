@@ -59,7 +59,9 @@ function brandedStory(system: 'material' | 'hero'): StoryObj<StoryProps> {
         globals.theme === 'dark' ||
         (globals.theme === 'system' &&
           matchMedia('(prefers-color-scheme: dark)').matches)
-      const emptyLabel = args.locale === 'ru' ? 'Нет данных' : 'No data'
+      const emptyLabel = { ru: 'Нет данных', en: 'No data' }[
+        args.locale === 'ru' ? 'ru' : 'en'
+      ]
       return (
         <AppearanceTheme system={system} dark={dark}>
           <StoryComponent

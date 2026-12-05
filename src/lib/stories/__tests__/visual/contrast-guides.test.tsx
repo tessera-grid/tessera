@@ -307,7 +307,9 @@ const walkGuide = async (story: string, Story: ComposedState) => {
   await cleanup()
   // Страж: каждый шаг панели проверен один раз.
   const titles = (panel ?? []).map(s => s.title.ru)
-  if (!panel) result.guard.push(`${story}: панель гайда не найдена`)
+  // SN79: в Customization сценарий может показывать код подключения без панели.
+  if (!panel && !story.startsWith('Customization/'))
+    result.guard.push(`${story}: панель гайда не найдена`)
   for (const title of titles) {
     const times = played.filter(t => t === title).length
     const audited = result.audits.some(a => a.step === title)

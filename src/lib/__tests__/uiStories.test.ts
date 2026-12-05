@@ -169,7 +169,7 @@ describe('истории UI-примитивов', () => {
   })
 
   it('у каждого компонента /ui есть история Tessera/UI/<Компонент>', () => {
-    const components = uiExports()
+    const components = uiExports().filter(name => !/^use[A-Z]/.test(name))
     expect(components.length).toBeGreaterThanOrEqual(10)
     const titles = uiStoryTitles()
     expect(

@@ -16,8 +16,12 @@ export const pinTestPlatform = () => {
     configurable: true,
     get: () => 'Win32',
   })
-  Object.defineProperty(navigator, 'userAgentData', {
-    configurable: true,
-    get: () => ({ platform: 'Windows' }),
-  })
+  const agent = (navigator as Navigator & { userAgentData?: object })
+    .userAgentData
+  if (agent) {
+    Object.defineProperty(agent, 'platform', {
+      configurable: true,
+      get: () => 'Windows',
+    })
+  }
 }

@@ -16,7 +16,7 @@ const moduleCss = import.meta.glob('../../../**/*.module.css', {
 }) as Record<string, string>
 
 // Все CSS библиотеки, включая глобальные (не модули), — для стража HC11.
-const allCss = import.meta.glob('../../../**/*.css', {
+const allCss = import.meta.glob(['../../../**/*.css', '!../../../stories/**'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -186,15 +186,13 @@ describe('Token architecture — static invariants', () => {
   })
 
   test('TI-08: border-radius in library CSS and TSX styles is a token, inherit, 0 or 50% — no length literal', () => {
-    const fromCss = Object.entries(allCss)
-      .filter(([path]) => !path.includes('/stories/'))
-      .flatMap(([path, css]) =>
-        [
-          ...stripComments(css).matchAll(
-            /(?<![\w-])border(?:-[a-z]+)*-radius\s*:\s*([^;{}]+)/g,
-          ),
-        ].map(m => [path, m[1]!.trim()] as const),
-      )
+    const fromCss = Object.entries(allCss).flatMap(([path, css]) =>
+      [
+        ...stripComments(css).matchAll(
+          /(?<![\w-])border(?:-[a-z]+)*-radius\s*:\s*([^;{}]+)/g,
+        ),
+      ].map(m => [path, m[1]!.trim()] as const),
+    )
     const fromTsx = Object.entries(librarySources).flatMap(([path, source]) =>
       [...source.matchAll(/\bborderRadius\s*:\s*([^,\n}]+)/g)].map(m => {
         const quoted = /^(['"`])([^$]*)\1$/.exec(m[1]!.trim())
@@ -212,15 +210,11 @@ describe('Token architecture — static invariants', () => {
   })
 
   test('TI-10: font-size in library CSS is a --tsr-comp-* token or inherit — no literal', () => {
-    const sizes = Object.entries(allCss)
-      .filter(([path]) => !path.includes('/stories/'))
-      .flatMap(([path, css]) =>
-        [
-          ...stripComments(css).matchAll(
-            /(?<![\w-])font-size\s*:\s*([^;{}]+)/g,
-          ),
-        ].map(m => [path, m[1]!.trim()] as const),
-      )
+    const sizes = Object.entries(allCss).flatMap(([path, css]) =>
+      [
+        ...stripComments(css).matchAll(/(?<![\w-])font-size\s*:\s*([^;{}]+)/g),
+      ].map(m => [path, m[1]!.trim()] as const),
+    )
     expect(sizes.length).toBeGreaterThan(10)
     const tokenOnly = (value: string) => {
       if (value === 'inherit') return true

@@ -53,6 +53,7 @@ export const MODEL_PARITY: ParityBase = {
   rowSelection: {
     same: [
       'enabled',
+      'components',
       'selectedCount',
       'onSelectRow',
       'onSelectAllRows',

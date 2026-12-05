@@ -40,9 +40,16 @@ export interface UiSkeletonGeometry {
  * Props an adapter receives: the role's props with a ref to the adapter's own focus element
  * (an `input`, a `button`), so `forwardRef<HTMLInputElement, CheckboxProps>` needs no cast.
  */
-export type UiAdapterProps<P> = Omit<P, 'ref'> & { ref?: Ref<any> }
+export type UiAdapterProps<P, Target extends HTMLElement = HTMLElement> = Omit<
+  P,
+  'ref'
+> & { ref?: Ref<Target> }
 /** An adapter for a role; `skeleton` describes its placeholder before rows exist. */
-export type UiRoleComponent<P> = ComponentType<UiAdapterProps<P>> & {
+export type UiRoleComponent<P> = (
+  | ComponentType<UiAdapterProps<P>>
+  | ComponentType<UiAdapterProps<P, HTMLButtonElement>>
+  | ComponentType<UiAdapterProps<P, HTMLInputElement>>
+) & {
   skeleton?: UiSkeletonGeometry
 }
 export type UiComponents = {

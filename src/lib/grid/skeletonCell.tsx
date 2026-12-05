@@ -1,5 +1,6 @@
 // Содержимое ячейки скелета (ADR 0060, SL18–SL20): одно правило для первой загрузки,
 // хвоста ленты, быстрой прокрутки и слота броска.
+import type { CSSProperties } from 'react'
 import type { CommonColumnDef } from '../core/commonFeature.types'
 import {
   type SkeletonCellKind,
@@ -25,16 +26,21 @@ function ControlSkeleton({
   animation: 'wave' | false
 }) {
   const geometry = useUiRoleSkeleton(role)
+  const radius = geometry?.radius
+  const style:
+    (CSSProperties & { '--tsr-comp-skeleton-radius'?: string }) | undefined =
+    radius === undefined
+      ? undefined
+      : {
+          '--tsr-comp-skeleton-radius':
+            typeof radius === 'number' ? `${radius}px` : radius,
+        }
   return (
     <Skeleton
       width={geometry?.width ?? CONTROL_SIZE}
       height={geometry?.height ?? geometry?.width ?? CONTROL_SIZE}
       animation={animation}
-      style={
-        geometry?.radius !== undefined
-          ? { borderRadius: geometry.radius }
-          : undefined
-      }
+      style={style}
     />
   )
 }

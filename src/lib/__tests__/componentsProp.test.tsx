@@ -41,6 +41,7 @@ const AppButton = forwardRef<HTMLButtonElement, UiRoleProps['IconButton']>(
 const AppMenuContent = ({ label }: UiRoleProps['MenuItemContent']) => (
   <span>{label}</span>
 )
+const InvalidTarget = forwardRef<string, CheckboxProps>(() => null)
 /** Адаптер, которому нужен проп, которого роль не передаёт. */
 const NeedsTone = (props: { tone: 'brand'; checked: boolean }) => (
   <input type="checkbox" readOnly checked={props.checked} />
@@ -58,6 +59,8 @@ describe('Тип карты components', () => {
         }}
       />,
       <DataGrid table={table} components={{}} />,
+      // @ts-expect-error — ref должен указывать на HTML-элемент фокуса
+      <DataGrid table={table} components={{ Checkbox: InvalidTarget }} />,
       // @ts-expect-error — роли с таким именем нет
       <DataGrid table={table} components={{ Chekbox: AppCheckbox }} />,
       // @ts-expect-error — ключ роли пишется в PascalCase
@@ -72,7 +75,7 @@ describe('Тип карты components', () => {
       // @ts-expect-error — локальная роль принимает только адаптер Checkbox
       rowSelection({ components: { HeaderCheckbox: NeedsTone } }),
     ]
-    expect(elements).toHaveLength(5)
+    expect(elements).toHaveLength(6)
     expect(plugins).toHaveLength(3)
   })
 })
