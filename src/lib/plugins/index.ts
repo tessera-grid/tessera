@@ -100,7 +100,12 @@ export {
   type ColumnAggregationOptions,
   type ColumnAggregationsState,
 } from './columnAggregation'
-export { failureLog, type FailureLogOptions } from './failureLog'
+export {
+  failureLog,
+  type FailureLogOptions,
+  type ProductFailureLogPanelProps,
+  type ProductFailureLogEntry,
+} from './failureLog'
 export { unsavedChanges, type UnsavedChangesOptions } from './unsavedChanges'
 export {
   editHistory,

@@ -25,7 +25,7 @@ import {
   type Failures,
   failureName,
 } from '../../core/failures/failuresFeature'
-import { reportAction, userSourceOf } from '../../core/debugActions'
+import { reportFailureLogAction as report } from './reportAction'
 import { type TableLabels, useLocalization } from '../../core/localization'
 import { useSliceProjection } from '../../core/reactivity'
 import { Bubble } from '../../ui/Bubble'
@@ -80,34 +80,6 @@ export interface FailureLogPopoverProps {
   open: boolean
   onOpenChange: (open: boolean, details?: unknown) => void
 }
-
-type LogAction =
-  | 'show'
-  | 'retry'
-  | 'close'
-  | 'discard'
-  | 'clearAll'
-  | 'discardAll'
-  | 'retryGroup'
-  | 'discardGroup'
-
-/** Действие журнала — в канал действий (ADR 0125). */
-const report = (
-  table: unknown,
-  action: LogAction,
-  failures: readonly Failure[] | undefined,
-  event: unknown,
-) =>
-  reportAction(table, {
-    plugin: 'failureLog',
-    action,
-    ...(failures?.length === 1
-      ? { detail: { key: failures[0]!.key } }
-      : failures
-        ? { detail: { keys: failures.map(failure => failure.key) } }
-        : {}),
-    source: userSourceOf(event),
-  })
 
 /** Строка цели группы: число целей по виду цели. */
 const groupTargetText = (group: GroupEntry, labels: TableLabels) => {

@@ -1,3 +1,5 @@
+import type { ComponentType } from 'react'
+import type { ProductFailureLogPanelProps } from './ProductFailureLog'
 /**
  * Плагин журнала отказов (ADR 0177, §7; ADR 0227, §4): кнопка тулбара с красным счётчиком записей
  * журнала, пока в реестре отказов ядра есть записи; поповер — записи и группы с переходом к цели,
@@ -23,6 +25,8 @@ export const FAILURE_LOG_TOOLBAR_GROUP = 'failures'
 export interface FailureLogOptions extends ToolbarPlacementOption {
   /** `false` disables the plugin. */
   enabled?: boolean
+  /** Product trigger and failure journal surface. */
+  components?: { Panel?: ComponentType<ProductFailureLogPanelProps> }
 }
 
 type FailuresAtom = {
@@ -61,7 +65,7 @@ const announceNewRecords = (table: unknown) => {
   }
 }
 
-export const failureLog = definePlugin<FailureLogOptions>()({
+const buildFailureLog = definePlugin<Omit<FailureLogOptions, 'components'>>()({
   id: 'failureLog',
   labels: [failureLogLabels],
   actions: {
@@ -90,3 +94,10 @@ export const failureLog = definePlugin<FailureLogOptions>()({
       o.toolbar,
     ),
 })
+
+/** Add the failure journal and its toolbar trigger. */
+export function failureLog({ components, ...options }: FailureLogOptions = {}) {
+  const entry = buildFailureLog(options)
+  if (components?.Panel) entry.views = { Panel: components.Panel }
+  return entry
+}

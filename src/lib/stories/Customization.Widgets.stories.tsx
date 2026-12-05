@@ -1,3 +1,7 @@
+import {
+  ProductFailureLogTable,
+  onJournalArchive,
+} from './demos/MaterialFailureLogPanel'
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
@@ -367,5 +371,43 @@ export const ComponentsInlinePagination: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Previous page' }))
     await canvas.findByText('Ada Lovelace')
     await canvas.findByRole('button', { name: 'Next person (page 1)' })
+  },
+}
+
+export const WidgetsProductFailureLog: Story = {
+  name: 'Product failure log',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0177/S12',
+    requirements: ['JR9'],
+    controls: { disable: true },
+  },
+  render: () => <ProductFailureLogTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    onJournalArchive.mockClear()
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await canvas.findByRole('button', { name: /— Ada$/ }))
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: /Archive record/ }),
+    )
+    const trigger = await canvas.findByRole('button', { name: 'Errors: 1' })
+    await userEvent.click(trigger)
+    const panel = within(await body.findByRole('dialog', { name: 'Error log' }))
+    await panel.findByText(/Row 1/i)
+    await panel.findByText('Archive temporarily unavailable')
+    await expect(onJournalArchive.mock.calls).toEqual([['Ada']])
+    await userEvent.click(panel.getByRole('button', { name: 'Retry' }))
+    await canvas.findByText('Archived')
+    await expect(onJournalArchive.mock.calls).toEqual([['Ada'], ['Ada']])
+    await waitFor(() => expect(trigger).toHaveFocus())
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Error log' }),
+    )
+    await within(
+      await body.findByRole('dialog', { name: 'Error log' }),
+    ).findByText('No errors')
+    await userEvent.keyboard('{Escape}')
   },
 }

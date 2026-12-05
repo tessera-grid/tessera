@@ -1,3 +1,10 @@
+import { type ComponentType } from 'react'
+import { commonOptionsOf } from '../../core/commonFeature'
+import { usePluginView } from '../../core/pluginViews'
+import {
+  ProductFailureLog,
+  type ProductFailureLogPanelProps,
+} from './ProductFailureLog'
 /**
  * Кнопка журнала отказов в тулбаре (ADR 0177, JR1): видна всегда, красный бабл — число записей
  * журнала (группа — одна запись, ADR 0227, AO6), без них бабла нет. Поповер — ленивый модуль
@@ -22,7 +29,7 @@ const FailureLogPopover = preloadable(() =>
   import('./FailureLogPopover').then(module => module.FailureLogPopover),
 )
 
-export const FailureLogButton = ({ table }: ToolbarComponentProps) => {
+const BuiltinFailureLogButton = ({ table }: ToolbarComponentProps) => {
   const labels = useLocalization()
   const { failureLog: FailureLogIcon } = useIcons()
   const count = useSliceProjection(
@@ -71,5 +78,17 @@ export const FailureLogButton = ({ table }: ToolbarComponentProps) => {
       open={popover.open}
       onOpenChange={popover.onOpenChange}
     />
+  )
+}
+
+export function FailureLogButton(props: ToolbarComponentProps) {
+  const view = usePluginView<ComponentType<ProductFailureLogPanelProps>>(
+    commonOptionsOf(props.table).pluginViews,
+    'failureLog/Panel',
+  )
+  return view ? (
+    <ProductFailureLog table={props.table} view={view} />
+  ) : (
+    <BuiltinFailureLogButton {...props} />
   )
 }

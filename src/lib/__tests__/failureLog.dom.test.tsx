@@ -6,7 +6,7 @@
  */
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { registerAnnouncer } from '../core/announcer'
 import type { Failure } from '../core/failures/failuresFeature'
@@ -16,6 +16,10 @@ import {
 } from '../core/localization/resolveLabels'
 import { unknownLabelKeys } from '../core/localization/pluginLabels'
 import { useCreateTable } from '../core/useCreateTable'
+import {
+  ProductFailureLog,
+  type ProductFailureLogPanelProps,
+} from '../plugins/failureLog/ProductFailureLog'
 import { failureLog } from '../plugins'
 import { objectTargetText } from '../shared/objectTarget'
 import ru from '../stories/__mocks__/localization.ru.json'
@@ -162,4 +166,68 @@ describe('Журнал отказов (ADR 0177)', () => {
     ).toBe('Вся таблица')
     expect(failureLogLabels(labels).failureLogButton(4)).toBe('Ошибок: 4')
   })
+})
+
+it('JR10: продуктовый журнал открывает цель, закрывает запись и сбрасывает правку через источник', async () => {
+  let model!: ProductFailureLogPanelProps
+  const Panel = (props: ProductFailureLogPanelProps) => {
+    model = props
+    return null
+  }
+  function Journal() {
+    const table = useCreateTable({
+      columns,
+      data: ROWS,
+      getRowId: row => row.id,
+      plugins: [failureLog()],
+    })
+    captured = table
+    return <ProductFailureLog table={table} view={Panel} />
+  }
+  root = createRoot(document.createElement('div'))
+  act(() => root!.render(<Journal />))
+  const discard = vi.fn()
+  act(() => {
+    captured.reportFailure({
+      label: 'Save',
+      target: { cell: ['r1', 'name'] },
+      reason: 'Locked',
+      discard,
+    })
+    captured.reportFailure({
+      label: 'Archive',
+      target: { row: 'r2' },
+      reason: 'Denied',
+    })
+    captured.showFailureLog()
+  })
+  const entry = (reason: string) =>
+    model.entries.find(entry => entry.reason === reason)!
+  expect(entry('Locked').dismiss).toBeUndefined()
+  expect(entry('Denied').discard).toBeUndefined()
+  const scroll = vi
+    .spyOn(captured, 'scrollToRow')
+    .mockResolvedValueOnce(false)
+    .mockResolvedValueOnce(true)
+  const show = entry('Locked').targets[0]!.show!
+  await act(async () => {
+    expect(await show()).toBe(false)
+  })
+  expect(model.open).toBe(true)
+  await act(async () => {
+    expect(await show()).toBe(true)
+  })
+  expect(scroll).toHaveBeenLastCalledWith('r1', {
+    align: 'center',
+    expandParents: true,
+    columnId: 'name',
+  })
+  expect(model.open).toBe(false)
+  act(() => captured.showFailureLog())
+  act(() => entry('Denied').dismiss!())
+  expect(model.entries.map(e => e.reason)).toEqual(['Locked'])
+  expect(discard).not.toHaveBeenCalled()
+  act(() => entry('Locked').discard!())
+  expect(discard).toHaveBeenCalledTimes(1)
+  expect(model.entries).toEqual([])
 })
