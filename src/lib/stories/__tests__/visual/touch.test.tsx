@@ -2556,6 +2556,57 @@ describe('Касание адаптированных контролов (ADR 02
       `${BODY_ROW}[data-row-id='${rowId}'] [data-adapter='${kind}']`,
     )
 
+  test('DCMP32: удержание кнопки MUI показывает подсказку, отпускание открывает меню ровно один раз', async ({
+    skip,
+  }) => {
+    skip(!chromium, 'пошаговый жест пальцем — CDP Chromium')
+    const { composeStory } = await import('@storybook/react-vite')
+    const { default: meta, ComponentsTouchControls } =
+      await import('../../Customization.Components.stories')
+    const Story = composeStory(ComponentsTouchControls, meta)
+    const opened = vi.fn()
+    const screen = await render(
+      <Story
+        onDebugAction={event => {
+          if (
+            event.plugin === 'headerActionMenu' &&
+            event.action === 'openMenu'
+          )
+            opened()
+        }}
+      />,
+    )
+    try {
+      await waitForGrid()
+      const trigger = () =>
+        document.querySelector<HTMLButtonElement>(
+          'button[data-action-menu="cell"]',
+        )!
+      const point = await settledCenter(trigger)
+      await touch.realTouchDown([point])
+      try {
+        await expect
+          .poll(
+            () => document.querySelector('[role="tooltip"]')?.textContent ?? '',
+            { timeout: 5000 },
+          )
+          .toMatch(/column/i)
+        expect(menu()).toBeNull()
+        expect(opened).not.toHaveBeenCalled()
+      } finally {
+        await touch.realTouchUp()
+      }
+      await expect.poll(menu).toBeTruthy()
+      await expect
+        .poll(() => document.querySelector('[role="tooltip"]'))
+        .toBeNull()
+      await wait(350) // Дождаться возможного отложенного compatibility click.
+      expect(menus()).toHaveLength(1)
+      expect(opened).toHaveBeenCalledTimes(1)
+    } finally {
+      await screen.unmount()
+    }
+  })
   test('DCMP25: касание адаптированных Checkbox и IconButton выполняет команду один раз, цель не меньше 24×24', async () => {
     const screen = await render(<AdaptedGrid />)
     try {

@@ -1,5 +1,6 @@
 import { forwardRef } from 'react'
 import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import CircularProgress from '@mui/material/CircularProgress'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
@@ -9,7 +10,7 @@ const ActionButton = forwardRef<HTMLButtonElement, UiRoleProps['IconButton']>(
     {
       label,
       tooltip,
-      tooltipSide: _tooltipSide,
+      tooltipSide,
       tooltipWhenDisabled: _tooltipWhenDisabled,
       variant: _variant,
       shape: _shape,
@@ -34,7 +35,7 @@ const ActionButton = forwardRef<HTMLButtonElement, UiRoleProps['IconButton']>(
     },
     ref,
   ) {
-    return (
+    const button = (
       <IconButton
         {...bindings}
         ref={ref}
@@ -44,7 +45,6 @@ const ActionButton = forwardRef<HTMLButtonElement, UiRoleProps['IconButton']>(
         aria-label={
           pending && onCancel ? cancelLabel : (bindings['aria-label'] ?? label)
         }
-        title={tooltip ?? label}
         aria-busy={running || pending || undefined}
         data-active={active || undefined}
         data-draft={draft || undefined}
@@ -57,6 +57,20 @@ const ActionButton = forwardRef<HTMLButtonElement, UiRoleProps['IconButton']>(
           children
         )}
       </IconButton>
+    )
+    return (tooltip || label) && !bindings.disabled ? (
+      <Tooltip
+        title={tooltip ?? label}
+        placement={tooltipSide ?? 'top'}
+        describeChild
+        disableInteractive
+        enterTouchDelay={500}
+        leaveTouchDelay={0}
+      >
+        {button}
+      </Tooltip>
+    ) : (
+      button
     )
   },
 )

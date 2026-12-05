@@ -12,7 +12,12 @@ import type { IconButtonProps } from '../../ui'
 import { materialIcons } from './demos/appearanceIcons'
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
-import { DataGrid, definePlugin, useCreateTable } from '../../index'
+import {
+  DataGrid,
+  definePlugin,
+  useCreateTable,
+  type OnDebugAction,
+} from '../../index'
 import { Checkbox as BuiltinCheckbox, useUiComponent } from '../../ui'
 import { ProductIconButton } from './_shims/ProductIconButton'
 import {
@@ -58,6 +63,7 @@ function Example({ product }: { product: boolean }) {
 
 type Adapter = 'built-in' | 'neutral' | 'material'
 interface Args {
+  onDebugAction?: OnDebugAction
   checkbox: Adapter
   headerCheckbox: 'shared' | 'neutral'
   iconButton: Exclude<Adapter, 'neutral'>
@@ -725,20 +731,41 @@ export const ComponentsPluginAuthor: Story = {
   ),
 }
 
-function TreeTable({ loading = false }: { loading?: boolean }) {
+function TreeTable({
+  loading = false,
+  touch = false,
+  onDebugAction,
+}: {
+  loading?: boolean
+  touch?: boolean
+  onDebugAction?: OnDebugAction
+}) {
   const table = useCreateTable({
     columns: [{ id: 'name', accessorKey: 'name', header: 'Name' }],
     data: people,
     getRowId,
     getSubRows: membersOfPerson,
+    onDebugAction,
     loading: loading ? 'initial' : false,
-    plugins: [rowSelection(), rowExpanding()],
+    plugins: [
+      rowSelection(),
+      rowExpanding(),
+      ...(touch ? [columnSorting(), headerActionMenu()] : []),
+    ],
   })
-  return <DataGrid table={table} height={260} components={NEUTRAL} />
+  return (
+    <DataGrid
+      table={table}
+      height={260}
+      components={touch ? MATERIAL : NEUTRAL}
+      icons={touch ? materialIcons : undefined}
+    />
+  )
 }
-/** Adapted checkboxes and expand buttons sized for a finger: a tap runs the command once. */
+/** Tap to select or expand a row. Hold the column menu button for its tooltip, then release to open the menu. */
 export const ComponentsTouchControls: Story = {
-  name: 'Touch',
+  name: 'Touch controls',
+  globals: { palette: 'mui' },
   parameters: { controls: { disable: true }, scenario: '0243/S8' },
   play: async ({ canvasElement, globals }) => {
     if (!globals.catalog) return
@@ -750,7 +777,9 @@ export const ComponentsTouchControls: Story = {
     await expect(box.width).toBeGreaterThanOrEqual(24)
     await expect(box.height).toBeGreaterThanOrEqual(24)
   },
-  render: () => <TreeTable />,
+  render: ({ onDebugAction }) => (
+    <TreeTable touch onDebugAction={onDebugAction} />
+  ),
 }
 
 /** Before rows arrive, the selection and expand placeholders take the size and radius of the adapters (`skeleton`). */

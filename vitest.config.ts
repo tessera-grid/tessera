@@ -45,6 +45,7 @@ export default defineConfig({
       '@base-ui/react/popover',
       '@base-ui/react/combobox',
       '@base-ui/react/checkbox',
+      '@mui/material/Tooltip',
       '@mui/material/Select',
       '@mui/material/MenuItem',
       '@mui/material/Menu',
