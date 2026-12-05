@@ -1,4 +1,5 @@
 import { ProductInitialLoadErrorTable } from './demos/MaterialInitialLoadError'
+import { ProductKeyboardShortcutsTable } from './demos/MaterialKeyboardShortcuts'
 import { ProductRefreshAlertTable } from './demos/MaterialRefreshAlert'
 import { ProductJournalBadgeTable } from './demos/MaterialJournalBadge'
 import { ProductFilterStatusTable } from './demos/MaterialFilterStatus'
@@ -1020,6 +1021,55 @@ export const WidgetsProductRefreshAlert: Story = {
 }
 
 const firstPageResponse = createHeldServer()
+export const WidgetsProductShortcuts: Story = {
+  name: 'Product keyboard shortcuts',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0232/S6',
+    requirements: ['KX21'],
+    controls: { disable: true },
+  },
+  render: () => <ProductKeyboardShortcutsTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const page = within(canvasElement.ownerDocument.body)
+    const settings = await canvas.findByTestId('view-settings-button')
+    const verifyDialog = async (target: HTMLElement) => {
+      const dialog = within(
+        await page.findByRole('dialog', { name: 'Keyboard shortcuts' }),
+      )
+      await waitFor(() => expect(dialog.getByText('Select row')).toBeVisible())
+      await expect(dialog.getByText('Copy')).toBeVisible()
+      await expect(dialog.queryByText('Undo')).toBeNull()
+      const copy = dialog.getByText('Copy').closest('li')
+      const modifier =
+        copy?.getAttribute('aria-keyshortcuts') === 'Meta+C'
+          ? 'Meta'
+          : 'Control'
+      await expect(copy).toHaveAttribute('aria-keyshortcuts', modifier + '+C')
+      await waitFor(() =>
+        expect(dialog.getByRole('button', { name: 'Close' })).toHaveFocus(),
+      )
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(target).toHaveFocus())
+      await expect(
+        page.queryByRole('dialog', { name: 'Keyboard shortcuts' }),
+      ).toBeNull()
+      return modifier
+    }
+    await userEvent.click(settings)
+    await userEvent.click(await page.findByText('Keyboard shortcuts'))
+    const modifier = await verifyDialog(
+      canvas.getByTestId('view-settings-button'),
+    )
+    const cell = canvas.getByRole('gridcell', { name: 'Ada' })
+    cell.focus()
+    await userEvent.keyboard(`{${modifier}>}[Slash]{/${modifier}}`)
+    await verifyDialog(cell)
+  },
+}
+
 export const WidgetsProductInitialLoadError: Story = {
   name: 'Product initial load error',
   globals: { palette: 'mui' },

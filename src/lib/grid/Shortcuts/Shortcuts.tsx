@@ -14,6 +14,7 @@ import {
 } from '../../core/keyboardShortcut'
 import { useLocalization } from '../../core/localization'
 import { shortcutDefinitions } from '../../core/shortcuts'
+import type { DataGridProps } from '../dataGridTypes'
 import { Field, SearchField } from '../../ui/Field/Field'
 import { useIcons } from '../../ui/icons'
 import { PopupItem } from '../../ui/Popup/PopupItem'
@@ -39,11 +40,16 @@ const SECTIONS: readonly ShortcutSection[] = [
 ]
 
 interface ShortcutsProps {
+  onOpenShortcuts?: DataGridProps['onOpenShortcuts']
   table: unknown
   getRootElement: () => HTMLElement | null
 }
 
-export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
+export const Shortcuts = ({
+  table,
+  getRootElement,
+  onOpenShortcuts,
+}: ShortcutsProps) => {
   const labels = useLocalization()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -53,6 +59,18 @@ export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
 
   useEffect(() => {
     const show = (anchor: HTMLElement) => {
+      if (onOpenShortcuts) {
+        onOpenShortcuts({
+          returnFocusTo: anchor,
+          title: labels.shortcuts,
+          shortcuts: shortcutDefinitions(table).map(definition => ({
+            section: definition.section,
+            label: definition.label(labels),
+            ...keyboardShortcut(table, labels, definition.combo),
+          })),
+        })
+        return
+      }
       returnFocus.current = anchor
       setOpen(true)
     }
@@ -81,7 +99,7 @@ export const Shortcuts = ({ table, getRootElement }: ShortcutsProps) => {
       root?.removeEventListener('keydown', onKeyDown)
       document.removeEventListener(OPEN_SHORTCUTS_EVENT, onOpen)
     }
-  }, [getRootElement, table])
+  }, [getRootElement, table, labels, onOpenShortcuts])
 
   const definitions = shortcutDefinitions(table)
   const groups = useMemo(() => {

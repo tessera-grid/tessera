@@ -56,6 +56,12 @@ export default defineConfig({
       '@mui/material/Popover',
       '@mui/material/MenuItem',
       '@mui/material/Menu',
+      '@mui/material/Dialog',
+      '@mui/material/DialogActions',
+      '@mui/material/DialogContent',
+      '@mui/material/DialogTitle',
+      '@mui/material/List',
+      '@mui/material/ListItem',
       // Кит поповеров и контролов (ADR 0183) рисует элементы примитивов через `useRender`.
       '@base-ui/react/use-render',
       '@tanstack/react-table',

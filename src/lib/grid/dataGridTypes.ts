@@ -1,4 +1,5 @@
 import type { StubsOverride } from '../core/stubs'
+import type { ShortcutSection } from '../core/keyboardShortcut'
 import type { CSSProperties } from 'react'
 
 import type {
@@ -19,6 +20,18 @@ export interface DataGridTable {
   getPluginDiagnostics: () => PluginDiagnostic[]
 }
 
+/** Current grid shortcuts and the persistent focus target for a product-owned help dialog. */
+export interface KeyboardShortcutsRequest {
+  returnFocusTo: HTMLElement
+  title: string
+  shortcuts: readonly {
+    section: ShortcutSection
+    label: string
+    text: string
+    aria: string
+  }[]
+}
+
 export interface DataGridProps<D extends LabelDictionary = LabelDictionary> {
   /** The table instance returned by useCreateTable. */
   table: DataGridTable
@@ -37,6 +50,8 @@ export interface DataGridProps<D extends LabelDictionary = LabelDictionary> {
   icons?: Partial<TableIcons>
   /** Component adapters scoped to this grid and its portals. */
   components?: UiComponents
+  /** Open product shortcut help instead of the built-in sheet. Restore focus when it closes. */
+  onOpenShortcuts?: (request: KeyboardShortcutsRequest) => void
   /** Mount floating controls in this element or ref inside the app theme and outside the scroll area. */
   portalContainer?: GridPortalContainer
   /**

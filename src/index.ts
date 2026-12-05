@@ -232,6 +232,8 @@ export type {
   MenuSection,
 } from './lib/core/headerActions/types'
 export type { KeyboardShortcutDefinition } from './lib/core/keyboardShortcut'
+export type { KeyboardShortcutsRequest } from './lib/grid/dataGridTypes'
+export { shortcutDefinitions as getKeyboardShortcutDefinitions } from './lib/core/shortcuts'
 export type { PluginDictionary } from './lib/core/localization/pluginLabels'
 export type { ExactLabelDictionary } from './lib/core/localization/resolveLabels'
 export type {

@@ -24,7 +24,7 @@ const CORE_NAVIGATION: readonly KeyboardShortcutDefinition[] = [
   },
 ]
 
-/** Сочетания включённых плагинов и ядра для сводки текущей таблицы (ADR 0232, KX18). */
+/** Read the current grid's core and enabled-plugin shortcut definitions (ADR 0232). */
 export const shortcutDefinitions = (
   table: unknown,
 ): KeyboardShortcutDefinition[] => {

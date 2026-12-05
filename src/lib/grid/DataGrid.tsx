@@ -152,6 +152,7 @@ const localeOf = (table: unknown): string =>
 
 const DataGridView = <D extends LabelDictionary = LabelDictionary>({
   table: tableProp,
+  onOpenShortcuts,
   height = '100%',
   maxHeight = '100%',
   stubs,
@@ -637,6 +638,7 @@ const DataGridView = <D extends LabelDictionary = LabelDictionary>({
                         <OverflowTooltip getScrollElement={getScrollElement} />
                       )}
                       <Shortcuts
+                        onOpenShortcuts={onOpenShortcuts}
                         table={table}
                         getRootElement={getRootElement}
                       />
