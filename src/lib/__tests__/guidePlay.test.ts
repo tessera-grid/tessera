@@ -184,8 +184,11 @@ const storyModules = import.meta.glob<Record<string, StoryExport>>(
 )
 
 /** Какие истории разбирает страж: сценарии (SN36, SN38) или `Playground` (SN39). */
-type Pick = (story: StoryExport) => boolean
-const isScenario: Pick = story => !!story.parameters?.scenario
+type Pick = (story: StoryExport, title: string) => boolean
+/** Раздел кода подключения: сценарии без гайдов (ADR 0117, §5, SN79). */
+const WITHOUT_GUIDE = 'Tessera/Customization/'
+const isScenario: Pick = (story, title) =>
+  !!story.parameters?.scenario && !title.startsWith(WITHOUT_GUIDE)
 const isPlayground: Pick = story => story.name === 'Playground'
 
 /** Объявления файла и выбранные истории в нём. */
@@ -193,9 +196,10 @@ const sourcesOf = async (pick: Pick) => {
   const files: { file: string; declarations: Declarations; names: string[] }[] =
     []
   for (const [path, load] of Object.entries(storyModules)) {
-    const { default: _meta, ...exports } = await load()
+    const { default: meta, ...exports } = await load()
+    const title = (meta as { title?: string } | undefined)?.title ?? ''
     const names = Object.entries(exports)
-      .filter(([, story]) => pick(story))
+      .filter(([, story]) => pick(story, title))
       .map(([name]) => name)
     if (!names.length) continue
     const file = basename(path)
@@ -317,5 +321,30 @@ describe('форма раздела (ADR 0117)', () => {
       story => !found.has(story),
     )
     expect({ fresh, stale }).toEqual({ fresh: [], stale: [] })
+  }, 60_000)
+})
+
+describe('раздел кастомизации (ADR 0117, §5)', () => {
+  it('SN79: истории сценариев раздела Tessera/Customization/* не проверяются на гайд и события play (SN36, SN38), истории сценариев вне раздела — проверяются', async () => {
+    const scenario = { parameters: { scenario: '0000/S1' } }
+    expect([
+      isScenario(scenario, 'Tessera/Customization/Components'),
+      isScenario(scenario, 'Tessera/DataGrid/Rows/Selection'),
+    ]).toEqual([false, true])
+
+    const customization: string[] = []
+    for (const [path, load] of Object.entries(storyModules)) {
+      const { default: meta, ...exports } = await load()
+      const title = (meta as { title?: string } | undefined)?.title ?? ''
+      if (!title.startsWith(WITHOUT_GUIDE)) continue
+      for (const [name, story] of Object.entries(exports))
+        if (story.parameters?.scenario)
+          customization.push(`${basename(path)} ${name}`)
+    }
+    expect(customization.length).toBeGreaterThan(0)
+    const checked = (await sourcesOf(isScenario)).flatMap(({ file, names }) =>
+      names.map(name => `${file} ${name}`),
+    )
+    expect(checked.filter(story => customization.includes(story))).toEqual([])
   }, 60_000)
 })
