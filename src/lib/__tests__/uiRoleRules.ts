@@ -12,31 +12,36 @@ const roleDirOf = (path: string) => ROLE_DIRS.find(dir => path.startsWith(dir))
  * Производные кнопки (ADR 0128): обёртки размещения общей роли. Их вывод — не обход, если
  * обёртка сама берёт роль через `useUiComponent`. Остальные компоненты кита — будущие роли.
  */
-const ROLE_WRAPPERS = new Set([
-  'Bubble',
-  'CellButton',
-  'CellIssue',
-  'ExpandButton',
-  'GroupButton',
-  'LinearProgress',
-  'PinButton',
-  'RowButton',
-  'SimpleCellButton',
-  'Skeleton',
-  'SortButton',
-  'StatusBarCount',
-  'StatusIcon',
-  'ToolbarButton',
+const ROLE_WRAPPERS = new Map([
+  ['Alert', 'Alert'],
+  ['Bubble', 'Bubble'],
+  ['CellButton', 'IconButton'],
+  ['CellIssue', 'CellIssue'],
+  ['ExpandButton', 'IconButton'],
+  ['GroupButton', 'IconButton'],
+  ['LinearProgress', 'LinearProgress'],
+  ['PinButton', 'IconButton'],
+  ['RowButton', 'IconButton'],
+  ['SimpleCellButton', 'IconButton'],
+  ['Skeleton', 'Skeleton'],
+  ['SortButton', 'IconButton'],
+  ['StatusBarCount', 'StatusBarCount'],
+  ['StatusIcon', 'StatusIcon'],
+  ['ToolbarButton', 'IconButton'],
 ])
 
 /** Берёт ли объявление роль через `useUiComponent`. */
-function resolvesRole(declaration: ts.Node): boolean {
+function resolvesRole(declaration: ts.Node, role: string | undefined): boolean {
+  if (!role) return false
   let found = false
   const visit = (node: ts.Node) => {
     if (found) return
     if (
       ts.isCallExpression(node) &&
       ts.isIdentifier(node.expression) &&
+      node.arguments[0] &&
+      ts.isStringLiteral(node.arguments[0]) &&
+      node.arguments[0].text === role &&
       (node.expression.text === 'useUiComponent' ||
         node.expression.text === 'useOptionalUiComponent')
     ) {
@@ -118,7 +123,7 @@ export function directUiRenders(
               roleDirOf(path) &&
               roleDirOf(path) === roleDirOf(filePath(source.fileName))
             ) &&
-            !(ROLE_WRAPPERS.has(symbol!.name) && resolvesRole(declaration))
+            !resolvesRole(declaration, ROLE_WRAPPERS.get(symbol!.name))
           ) {
             sites.push(
               filePath(source.fileName) +

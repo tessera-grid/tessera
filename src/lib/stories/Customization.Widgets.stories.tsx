@@ -1,3 +1,4 @@
+import { ProductRefreshAlertTable } from './demos/MaterialRefreshAlert'
 import { ProductJournalBadgeTable } from './demos/MaterialJournalBadge'
 import { ProductFilterStatusTable } from './demos/MaterialFilterStatus'
 import { ProductCellIssueTable } from './demos/MaterialCellIssue'
@@ -952,5 +953,67 @@ export const WidgetsProductJournalBadge: Story = {
     await userEvent.keyboard('{Escape}')
     const empty = await canvas.findByRole('button', { name: 'Error log' })
     await waitFor(() => expect(badge(empty)).not.toBeVisible())
+  },
+}
+
+const alertResponse = createHeldServer()
+export const WidgetsProductRefreshAlert: Story = {
+  name: 'Product refresh alert',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0096/S3',
+    requirements: ['LE26'],
+    controls: { disable: true },
+  },
+  beforeEach: () => alertResponse.hold(),
+  render: (_, { globals }) => (
+    <ProductRefreshAlertTable
+      waitForResponse={globals.catalog ? alertResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const table = await canvas.findByRole('table')
+    const records = within(table)
+    const version = (name: string, value: string) =>
+      within(records.getByRole('row', { name: new RegExp(name) })).getByRole(
+        'cell',
+        { name: value },
+      )
+    await userEvent.click(canvas.getByRole('button', { name: 'Refresh data' }))
+    await expect(table).toHaveAttribute('aria-busy', 'true')
+    alertResponse.answer(true)
+    const banner = await canvas.findByRole('group', {
+      name: "Couldn't refresh the data",
+    })
+    const alert = within(
+      await within(banner).findByTestId('material-refresh-alert'),
+    )
+    await waitFor(() =>
+      expect(
+        alert.getByText('The dataset service is unavailable.'),
+      ).toBeVisible(),
+    )
+    await expect(version('Events', '7')).toBeVisible()
+    await expect(version('Sessions', '3')).toBeVisible()
+    const header = records.getByRole('columnheader', { name: 'Dataset' })
+    await expect(banner.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      header.getBoundingClientRect().bottom,
+    )
+    alertResponse.hold()
+    try {
+      await userEvent.click(alert.getByRole('button', { name: 'Retry' }))
+      await expect(table).toHaveAttribute('aria-busy', 'true')
+      await expect(version('Events', '7')).toBeVisible()
+    } finally {
+      alertResponse.answer(true)
+    }
+    await waitFor(() => expect(version('Events', '8')).toBeVisible())
+    await expect(version('Sessions', '4')).toBeVisible()
+    await expect(table).not.toHaveAttribute('aria-busy', 'true')
+    await waitFor(() =>
+      expect(canvas.queryByTestId('load-error-banner')).toBeNull(),
+    )
   },
 }

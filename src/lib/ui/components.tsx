@@ -28,6 +28,17 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Banner presentation. Assign titleId to the visible heading and render the supplied actions. */
+  Alert: {
+    title: string
+    titleId: string
+    description?: string
+    icon?: ReactNode
+    tone?: 'success' | 'neutral'
+    layout: 'inline' | 'stacked'
+    action?: ReactNode
+    dismiss?: { label: string; onClick: () => void }
+  }
   /** Count or dot. Forward the placement attributes and ref to the outer span. */
   Bubble: BubbleProps & { ref?: Ref<HTMLSpanElement> }
   /** Focusable status indicator named by its reason. */
@@ -89,6 +100,7 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  Alert: createContext<UiComponents['Alert']>(undefined),
   Bubble: createContext<UiComponents['Bubble']>(undefined),
   StatusIcon: createContext<UiComponents['StatusIcon']>(undefined),
   CellIssue: createContext<UiComponents['CellIssue']>(undefined),
@@ -146,7 +158,9 @@ export function UiComponentsProvider({
                           value={components?.StatusIcon}
                         >
                           <roles.Bubble.Provider value={components?.Bubble}>
-                            {children}
+                            <roles.Alert.Provider value={components?.Alert}>
+                              {children}
+                            </roles.Alert.Provider>
                           </roles.Bubble.Provider>
                         </roles.StatusIcon.Provider>
                       </roles.CellIssue.Provider>

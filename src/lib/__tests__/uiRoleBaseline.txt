@@ -25,10 +25,7 @@ grid/headerActions/ActionMenuItems.tsx | ActionMenuItems | MenuItems | ui/Popup/
 grid/headerActions/ActionMenuPopup.tsx | ActionMenuPopup | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 grid/headerActions/ActionMenuSections.tsx | ActionMenuSections | MenuSections | ui/Popup/MenuSections.tsx | 4 | штатное представление до миграции потребителя
 grid/headerActions/ActionPanelPopup.tsx | ActionPanelPopup | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
-grid/loadError/LoadError.tsx | LoadErrorBanner | Alert | ui/Alert/Alert.tsx | 4 | штатное представление до миграции потребителя
-grid/loadError/PendingActionBanner.tsx | PendingActionBanner | Alert | ui/Alert/Alert.tsx | 4 | штатное представление до миграции потребителя
 grid/loadError/PendingActionBanner.tsx | PendingActionBanner | Question | ui/Question/Question.tsx | 4 | штатное представление до миграции потребителя
-grid/loadError/TableNoticeBanner.tsx | TableNoticeBanner | Alert | ui/Alert/Alert.tsx | 4 | штатное представление до миграции потребителя
 grid/stubs/EmptyStub.tsx | EmptyStub | Stub | ui/Stub/Stub.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellEditing/CellEditInput.tsx | CellEditInput | FieldError | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/DateEditor.tsx | DateEditor | Calendar | ui/Calendar/Calendar.tsx | 5 | штатное представление до миграции потребителя
@@ -182,7 +179,6 @@ ui/Popup/PopupNavItem.tsx | PopupNavItem | PopupItemMark | ui/Popup/PopupItem.ts
 ui/Popup/PopupNavItem.tsx | PopupNavItem | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Popup/PopupPanel.tsx | PopupPanel | PopupFooter | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 ui/Popup/PopupPanel.tsx | PopupPanel | PopupLevelTitle | ui/Popup/PopupLevels.tsx | 4 | штатное представление до миграции потребителя
-ui/Question/Question.tsx | Question | Alert | ui/Alert/Alert.tsx | 4 | штатное представление до миграции потребителя
 ui/Segments/Segments.tsx | Segments | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/StatusIcon/StatusIcon.tsx | BuiltinStatusIcon | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Stub/Stub.tsx | Stub | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя

@@ -4,7 +4,7 @@
  * откликается на указатель. Положение задаёт потребитель (`className`), ширину
  * ограничивает и `--tsr-alert-cap`. Тоны успеха и нейтральный, самостоятельный уход — ADR 0227, §8.
  */
-import { useUiComponent } from '../components'
+import { useUiComponent, useOptionalUiComponent } from '../components'
 import {
   type FocusEvent,
   type HTMLAttributes,
@@ -69,6 +69,7 @@ export const Alert = ({
   onBlur,
   ...rest
 }: AlertProps) => {
+  const CustomAlert = useOptionalUiComponent('Alert')
   const IconButton = useUiComponent('IconButton', BuiltinIconButton)
   const {
     clear: DismissIcon,
@@ -147,8 +148,8 @@ export const Alert = ({
       role="group"
       aria-labelledby={titleId}
       className={clsx(
-        styles.alert,
-        layout === 'stacked' && styles.stacked,
+        CustomAlert ? styles.custom : styles.alert,
+        !CustomAlert && layout === 'stacked' && styles.stacked,
         className,
       )}
       data-leaving={leaving || undefined}
@@ -182,39 +183,55 @@ export const Alert = ({
       }
       {...rest}
     >
-      {shownIcon && (
-        <span className={styles.icon} aria-hidden="true">
-          {shownIcon}
-        </span>
-      )}
-      <div className={styles.text}>
-        <span id={titleId} className={styles.title}>
-          {title}
-        </span>
-        {descriptionText &&
-          (layout === 'stacked' ? (
-            descriptionText
-          ) : (
-            <Tooltip title={description} overflowOnly>
-              {descriptionText}
-            </Tooltip>
-          ))}
-        {layout === 'stacked' && action && (
-          <div className={styles.action}>{action}</div>
-        )}
-      </div>
-      {layout === 'inline' && action}
-      {dismiss && (
-        // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
-        <IconButton
-          label={dismiss.label}
-          shape="square"
-          className={styles.dismiss}
-          onClick={dismiss.onClick}
-          data-alert-dismiss=""
-        >
-          <DismissIcon width={16} height={16} />
-        </IconButton>
+      {CustomAlert ? (
+        // eslint-disable-next-line react-hooks/static-components -- ADR 0243: роль задаёт экземпляр таблицы.
+        <CustomAlert
+          titleId={titleId}
+          title={title}
+          description={description}
+          tone={tone}
+          icon={shownIcon}
+          action={action}
+          dismiss={dismiss}
+          layout={layout}
+        />
+      ) : (
+        <>
+          {shownIcon && (
+            <span className={styles.icon} aria-hidden="true">
+              {shownIcon}
+            </span>
+          )}
+          <div className={styles.text}>
+            <span id={titleId} className={styles.title}>
+              {title}
+            </span>
+            {descriptionText &&
+              (layout === 'stacked' ? (
+                descriptionText
+              ) : (
+                <Tooltip title={description} overflowOnly>
+                  {descriptionText}
+                </Tooltip>
+              ))}
+            {layout === 'stacked' && action && (
+              <div className={styles.action}>{action}</div>
+            )}
+          </div>
+          {layout === 'inline' && action}
+          {dismiss && (
+            // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
+            <IconButton
+              label={dismiss.label}
+              shape="square"
+              className={styles.dismiss}
+              onClick={dismiss.onClick}
+              data-alert-dismiss=""
+            >
+              <DismissIcon width={16} height={16} />
+            </IconButton>
+          )}
+        </>
       )}
     </div>
   )

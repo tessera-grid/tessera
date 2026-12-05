@@ -8,7 +8,6 @@
   align-items: center;
   gap: calc(var(--tsr-ref-space-1) * 2);
   box-sizing: border-box;
-  max-width: min(var(--tsr-comp-alert-max-width), var(--tsr-alert-cap, 100%));
   /* Кнопка кита и отступ плашки сверху и снизу. */
   min-height: calc(var(--tsr-comp-button-size) + var(--tsr-ref-space-1) * 2);
   padding: var(--tsr-ref-space-1) var(--tsr-ref-space-1) var(--tsr-ref-space-1)
@@ -21,6 +20,11 @@
   box-shadow: var(--tsr-comp-alert-shadow);
   outline: var(--tsr-comp-popup-outline);
   outline-offset: -1px;
+}
+
+.alert,
+.custom {
+  max-width: min(var(--tsr-comp-alert-max-width), var(--tsr-alert-cap, 100%));
   /* Появление и уход — токенами движения: проявление со сдвигом вниз на 4px. */
   animation: alert-in var(--tsr-comp-motion-duration)
     var(--tsr-comp-motion-easing-out);
@@ -29,7 +33,8 @@
     translate var(--tsr-comp-motion-duration) var(--tsr-comp-motion-easing);
 }
 
-.alert[data-leaving] {
+.alert[data-leaving],
+.custom[data-leaving] {
   opacity: 0;
   pointer-events: none;
   translate: 0 calc(var(--tsr-ref-space-1) * -1);
