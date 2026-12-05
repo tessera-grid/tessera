@@ -26,3 +26,4 @@ export const exportFormats: {
   csv: typeof csvFormat
   xlsx: typeof xlsxFormat
 } = { csv: csvFormat, xlsx: xlsxFormat }
+export type { ExportPanelChoice, ProductExportPanelProps } from './panelModel'

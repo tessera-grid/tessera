@@ -9,7 +9,7 @@
 import { announceLabel } from '../../core/announcer'
 import { cancelPending, cancelSourceOf } from '../../core/cancellation'
 import { reportAction, sourceOf } from '../../core/debugActions'
-import { useRef, useState } from 'react'
+import { type ComponentType, useRef, useState } from 'react'
 
 import type { ToolbarComponentProps } from '../../core/createSlots'
 import { useLazyPopover } from '../../core/lazyOpening'
@@ -37,6 +37,50 @@ import {
 import type { ExportSettings } from '../dataExportModel/types'
 import { dataExportLabels } from './labels'
 
+import { commonOptionsOf } from '../../core/commonFeature'
+import { usePluginView } from '../../core/pluginViews'
+import { useExportPanelModel, type ProductExportPanelProps } from './panelModel'
+import type { ExportPanelProps } from './ExportPanel'
+
+function ProductPanel({
+  view: View,
+  table,
+  axes,
+  busy,
+  pending,
+  failed,
+  onCancel,
+  disabled,
+  direct,
+  onRun,
+}: Pick<
+  ExportPanelProps,
+  'table' | 'axes' | 'busy' | 'pending' | 'failed' | 'onRun'
+> & {
+  view: ComponentType<ProductExportPanelProps>
+  disabled: boolean
+  direct: boolean
+  onCancel?: () => void
+}) {
+  const model = useExportPanelModel(table, axes)
+  if (!model) return null
+  const canRun = !disabled && !pending && !(busy && model.isServer)
+  return (
+    <View
+      {...model}
+      direct={direct}
+      disabled={disabled}
+      canRun={canRun}
+      busy={busy}
+      failed={!!failed}
+      cancel={onCancel}
+      run={() => {
+        if (canRun) onRun(model.settings, model.isServer)
+      }}
+    />
+  )
+}
+
 const ExportPanel = preloadable(() =>
   import('./ExportPanel').then(module => module.ExportPanel),
 )
@@ -60,13 +104,17 @@ export const ExportButton = ({ table }: ToolbarComponentProps) => {
   const beforeData = isSkeletonShown(table)
   const axes =
     resolved && beforeData ? axesBeforeData(table, resolved) : resolved
+  const view = usePluginView<ComponentType<ProductExportPanelProps>>(
+    commonOptionsOf(table).pluginViews,
+    'dataExport/Panel',
+  )
   const single = axes && singleSettings(axes)
   // Панель нужна, только когда комбинаций больше одной: иначе модуль не грузится.
   const popover = useLazyPopover(
     table,
     ExportPanel,
     all => dataExportLabels(all).export,
-    !!axes && !single,
+    !!axes && !single && !view,
     { plugin: 'dataExport' },
   )
 
@@ -121,6 +169,22 @@ export const ExportButton = ({ table }: ToolbarComponentProps) => {
   if (beforeData && !resolveSettings(axes)) {
     return <ToolbarSkeleton data-testid="export-skeleton" />
   }
+
+  if (view)
+    return (
+      <ProductPanel
+        view={view}
+        table={table}
+        axes={axes}
+        busy={!!busy}
+        pending={busy === 'client'}
+        failed={failed}
+        onCancel={cancel ? () => cancel.onCancel(globalThis.event) : undefined}
+        disabled={!hasVisibleDataColumns(table)}
+        direct={!!single}
+        onRun={start}
+      />
+    )
 
   const icon = <DownloadIcon width={16} height={16} />
   // Без видимых колонок выгружать нечего (ADR 0123, ES10).

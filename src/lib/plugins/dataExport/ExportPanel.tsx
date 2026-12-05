@@ -5,15 +5,14 @@ import { ThemePortal } from '../../ui/theme/portalContainer'
  * эагерная кнопка. `Escape` и клик снаружи закрывают панель, фокус — на кнопку.
  */
 import { useUiComponent } from '../../ui/components'
-import { reportAction, sourceOf } from '../../core/debugActions'
-import { type ReactNode, useId, useRef, useState } from 'react'
+import { useExportPanelModel } from './panelModel'
+import { type ReactNode, useId, useRef } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check } from 'lucide-react'
 
-import { useLocalization } from '../../core/localization'
 import type { Table } from '../../types'
 import { Button as BuiltinButton } from '../../ui/Button'
 import { type TableIcons, useIcons } from '../../ui/icons'
@@ -24,23 +23,12 @@ import { PopupSurface } from '../../ui/Popup/PopupSurface'
 import { Segments } from '../../ui/Segments'
 import type { ButtonStatesProps } from '../../ui/buttonStates'
 import { ToolbarButton } from '../../ui/ToolbarButton'
-import { rowLabel } from './rowLabel'
-import {
-  applyPreset,
-  type Choice,
-  type ExportAxes,
-  exportConfigOf,
-  exportsOnServer,
-  resolveSettings,
-  warnUnusablePresets,
-  whereOf,
-} from '../dataExportModel/settings'
+
+import type { Choice, ExportAxes } from '../dataExportModel/settings'
 import type { ExportSettings } from '../dataExportModel/types'
 
 import styles from './ExportPanel.module.css'
 import { useFinalFocus } from '../../ui/Popup/finalFocus'
-import { dataExportLabels } from './labels'
-import { rowsOf } from '../../core/rowEngine/rows'
 
 export interface ExportPanelProps {
   table: Table<any, any>
@@ -59,9 +47,8 @@ export interface ExportPanelProps {
 
 interface GroupProps {
   label: string
-  choices: Choice<string>[]
+  choices: (Choice<string> & { label: string })[]
   value: string
-  labelOf: (value: string) => ReactNode
   onChange: (value: string) => void
   /** Линия над группой — у всех, кроме первой. */
   divided: boolean
@@ -72,7 +59,6 @@ const FormatGroup = ({
   label,
   choices,
   value,
-  labelOf,
   onChange,
   divided,
 }: GroupProps) => {
@@ -88,7 +74,7 @@ const FormatGroup = ({
         value={value}
         options={choices.map(choice => ({
           value: choice.value,
-          label: labelOf(choice.value),
+          label: choice.label,
           disabled: choice.disabled,
         }))}
         onValueChange={onChange}
@@ -107,7 +93,6 @@ const AxisGroup = ({
   label,
   choices,
   value,
-  labelOf,
   iconOf,
   onChange,
   testId,
@@ -137,7 +122,7 @@ const AxisGroup = ({
             className={styles.item}
             data-value={choice.value}
             icon={iconOf(choice.value)}
-            label={labelOf(choice.value)}
+            label={choice.label}
             end={
               <PopupItemMark>
                 <Radio.Indicator className={styles.check} keepMounted>
@@ -174,51 +159,21 @@ export const ExportPanel = ({
   cancel,
 }: ExportPanelProps) => {
   const Button = useUiComponent('Button', BuiltinButton)
-  const labels = useLocalization()
   const icons = useIcons()
   const DownloadIcon = icons.download
   const triggerRef = useRef<HTMLButtonElement>(null)
   const { popupRef, finalFocus } = useFinalFocus(triggerRef)
-  const config = exportConfigOf(table)!
-  const [chosen, setChosen] = useState<Partial<ExportSettings>>({})
-
-  // Выбор, ставший недоступным (снят выбор строк), заменяется первым доступным.
-  const settings = resolveSettings(axes, chosen)
-  if (!settings) return null
-
-  const choose = (next: ExportSettings) => {
-    reportAction(table, {
-      plugin: 'dataExport',
-      action: 'chooseSettings',
-      detail: next,
-      source: sourceOf(globalThis.event),
-    })
-    setChosen(next)
-  }
-  const isServer = whereOf(table, settings) === 'server'
-
-  // Лента без серверной выгрузки: «все строки» — только загруженные (ADR 0081).
-  const loaded =
-    !exportsOnServer(table) && table.options.partialData
-      ? rowsOf(table, 'core').rows.length
-      : undefined
-
-  const columnLabel = (value: string) =>
-    value === 'all'
-      ? dataExportLabels(labels).exportColumnsAll
-      : dataExportLabels(labels).exportColumnsVisible
-  const formatLabel = (value: string) =>
-    config.formats.find(format => format.id === value)?.label ?? value
-
-  warnUnusablePresets(table, axes, config.presets)
-  const hasPresets = !!config.presets && config.presets.length > 0
-  const hasFormat = axes.formats.length > 1
+  const model = useExportPanelModel(table, axes)
+  if (!model) return null
+  const { labels, settings, choose, isServer, presets } = model
+  const hasPresets = presets.length > 0
+  const hasFormat = model.formats.length > 1
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       <ToolbarButton
         ref={triggerRef}
-        label={dataExportLabels(labels).export}
+        label={labels.export}
         icon={<DownloadIcon width={16} height={16} />}
         pending={pending}
         failed={failed}
@@ -232,7 +187,7 @@ export const ExportPanel = ({
           positioner={<Popover.Positioner side="bottom" align="end" />}
           popup={
             <Popover.Popup
-              aria-label={dataExportLabels(labels).export}
+              aria-label={labels.export}
               ref={popupRef}
               finalFocus={finalFocus}
               data-testid="export-panel"
@@ -243,18 +198,18 @@ export const ExportPanel = ({
           {hasPresets && (
             <PopupGroup
               role="group"
-              aria-label={dataExportLabels(labels).exportPresets}
-              label={dataExportLabels(labels).exportPresets}
+              aria-label={labels.exportPresets}
+              label={labels.exportPresets}
               labelRender={<span aria-hidden />}
             >
-              {config.presets!.map(preset => (
+              {presets.map(preset => (
                 <PopupItem
                   key={preset.id}
                   wrap
                   render={<button type="button" />}
                   className={styles.item}
                   data-testid={`export-preset-${preset.id}`}
-                  onClick={() => choose(applyPreset(axes, settings, preset))}
+                  onClick={() => model.choosePreset(preset.id)}
                   label={preset.label}
                 />
               ))}
@@ -263,20 +218,18 @@ export const ExportPanel = ({
           {hasFormat && (
             <FormatGroup
               divided={hasPresets}
-              label={dataExportLabels(labels).exportFormat}
-              choices={axes.formats}
+              label={labels.exportFormat}
+              choices={model.formats}
               value={settings.format}
-              labelOf={formatLabel}
               onChange={format => choose({ ...settings, format })}
             />
           )}
           <AxisGroup
             divided={hasPresets || hasFormat}
-            label={dataExportLabels(labels).exportRows}
+            label={labels.exportRows}
             testId="export-axis-rows"
-            choices={axes.rows}
+            choices={model.rows}
             value={settings.rows}
-            labelOf={value => rowLabel(labels, value, axes.viewBy, loaded)}
             iconOf={value => {
               const Icon = ROW_ICONS[value as ExportSettings['rows']](icons)
               return <Icon width={16} height={16} />
@@ -287,11 +240,10 @@ export const ExportPanel = ({
           />
           <AxisGroup
             divided
-            label={dataExportLabels(labels).exportColumns}
+            label={labels.exportColumns}
             testId="export-axis-columns"
-            choices={axes.columns}
+            choices={model.columns}
             value={settings.columns}
-            labelOf={columnLabel}
             iconOf={value => {
               const Icon =
                 value === 'all'
@@ -317,7 +269,7 @@ export const ExportPanel = ({
                 onOpenChange(false)
               }}
             >
-              {dataExportLabels(labels).exportRun}
+              {labels.exportRun}
             </Button>
           </PopupFooter>
         </PopupSurface>

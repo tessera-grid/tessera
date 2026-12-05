@@ -146,6 +146,8 @@ export {
   dataExport,
   exportFormats,
   type ExportOptions,
+  type ExportPanelChoice,
+  type ProductExportPanelProps,
   type CsvFormatOptions,
   type XlsxFormatOptions,
   type ExportAllow,

@@ -47,6 +47,7 @@ export default defineConfig({
       '@base-ui/react/checkbox',
       '@mui/material/Tooltip',
       '@mui/material/Select',
+      '@mui/material/Popover',
       '@mui/material/MenuItem',
       '@mui/material/Menu',
       // Кит поповеров и контролов (ADR 0183) рисует элементы примитивов через `useRender`.

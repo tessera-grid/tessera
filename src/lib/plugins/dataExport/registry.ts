@@ -20,9 +20,16 @@ import { dataExportLabels } from './labels'
 
 export const EXPORT_TOOLBAR_GROUP = 'data'
 
-export type ExportOptions = DataExportModelOptions & ToolbarPlacementOption
+import type { ComponentType } from 'react'
+import type { ProductExportPanelProps } from './panelModel'
 
-export const dataExport = definePlugin<ExportOptions>()({
+export type ExportOptions = DataExportModelOptions &
+  ToolbarPlacementOption & {
+    /** Product trigger and settings surface in the export toolbar slot. */
+    components?: { Panel?: ComponentType<ProductExportPanelProps> }
+  }
+
+const buildDataExport = definePlugin<Omit<ExportOptions, 'components'>>()({
   id: 'dataExport',
   labels: [dataExportLabels],
   actions: {
@@ -56,3 +63,10 @@ export const dataExport = definePlugin<ExportOptions>()({
       o.toolbar,
     ),
 })
+
+/** Add the export model and its toolbar widget. */
+export function dataExport({ components, ...options }: ExportOptions = {}) {
+  const entry = buildDataExport(options)
+  if (components?.Panel) entry.views = { Panel: components.Panel }
+  return entry
+}

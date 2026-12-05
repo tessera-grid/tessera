@@ -8,6 +8,10 @@ import {
   pagination,
   usePaginationController,
 } from '../../plugins'
+import {
+  ProductExportTable,
+  onProductExported,
+} from './demos/MaterialExportPanel'
 import { ProductCellMenuTable } from './demos/MaterialCellMenu'
 import { CustomToolbarTable } from './demos/CustomToolbarTable'
 import { NestedSelectTable } from './demos/NestedSelectTable'
@@ -183,6 +187,64 @@ export const WidgetsProductCellMenu: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(body.queryByRole('menu')).toBeNull())
     await waitFor(() => expect(other).toHaveFocus())
+  },
+}
+
+export const WidgetsProductExport: Story = {
+  name: 'Product export panel',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0044/S4',
+    requirements: ['EX35'],
+    controls: { disable: true },
+  },
+  render: () => <ProductExportTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    onProductExported.mockClear()
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const trigger = await canvas.findByRole('button', {
+      name: 'Export',
+    })
+    await userEvent.click(trigger)
+    const panel = () => within(body.getByRole('dialog', { name: 'Export' }))
+    await expect(
+      panel().getByRole('option', { name: 'Selected rows' }),
+    ).toBeDisabled()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+    await userEvent.click(
+      (await canvas.findAllByRole('checkbox', { name: 'Select row' }))[0]!,
+    )
+    await userEvent.click(trigger)
+    const form = panel()
+    await userEvent.selectOptions(
+      form.getByRole('combobox', { name: 'Format' }),
+      'csv',
+    )
+    await userEvent.selectOptions(
+      form.getByRole('combobox', { name: 'Rows' }),
+      'selected',
+    )
+    await userEvent.selectOptions(
+      form.getByRole('combobox', { name: 'Columns' }),
+      'all',
+    )
+    await userEvent.click(form.getByRole('button', { name: 'Export' }))
+    await waitFor(() => expect(onProductExported).toHaveBeenCalledTimes(1))
+    const [request] = onProductExported.mock.calls[0]!
+    await expect(request.settings).toEqual({
+      format: 'csv',
+      rows: 'selected',
+      columns: 'all',
+    })
+    await expect(request.rowCount).toBe(1)
+    await expect(request.columns.map(column => column.id)).toEqual([
+      'name',
+      'city',
+      'team',
+    ])
   },
 }
 
