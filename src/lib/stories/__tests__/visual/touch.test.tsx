@@ -51,6 +51,8 @@ import {
   columnTotals,
 } from '../../../plugins'
 import { columnSizingLabels } from '../../../plugins/columnSizing/labels'
+import { ProductCheckbox } from '../../_shims/ProductCheckbox'
+import { ProductIconButton } from '../../_shims/ProductIconButton'
 import { cellSelectionLabels } from '../../../plugins/cellSelection/labels'
 import type { RowAction } from '../../../core/headerActions'
 import { definePlugin } from '../../../core/definePlugin'
@@ -2522,6 +2524,62 @@ describe('Касание каждой фичи (ADR 0231, TV20–TV27)', () => {
     } finally {
       await touch.realTouchUp().catch(() => undefined)
       await touch.realMouseUp().catch(() => undefined)
+      await screen.unmount()
+    }
+  })
+})
+
+describe('Касание адаптированных контролов (ADR 0243)', () => {
+  interface Team {
+    id: string
+    name: string
+    members?: Team[]
+  }
+  const TEAMS: Team[] = [
+    { id: 'eng', name: 'Engineering', members: [{ id: 'ada', name: 'Ada' }] },
+    { id: 'res', name: 'Research', members: [{ id: 'grace', name: 'Grace' }] },
+  ]
+  const ADAPTERS = { Checkbox: ProductCheckbox, IconButton: ProductIconButton }
+  const selects = vi.fn()
+  function AdaptedGrid() {
+    const table = useCreateTable({
+      columns: [{ id: 'name', accessorKey: 'name', header: 'Name' }],
+      data: TEAMS,
+      getRowId: (row: Team) => row.id,
+      getSubRows: (row: Team) => row.members,
+      plugins: [rowSelection({ onSelectRow: selects }), rowExpanding()],
+    })
+    return <DataGrid table={table} height={280} components={ADAPTERS} />
+  }
+  const adapterIn = (rowId: string, kind: string) =>
+    document.querySelector<HTMLElement>(
+      `${BODY_ROW}[data-row-id='${rowId}'] [data-adapter='${kind}']`,
+    )
+
+  test('DCMP25: касание адаптированных Checkbox и IconButton выполняет команду один раз, цель не меньше 24×24', async () => {
+    const screen = await render(<AdaptedGrid />)
+    try {
+      await waitForGrid()
+      expect(matchMedia('(pointer: coarse)').matches).toBe(true)
+      for (const kind of ['product', 'product-button']) {
+        await expect.poll(() => adapterIn('eng', kind)).toBeTruthy()
+        const rect = adapterIn('eng', kind)!.getBoundingClientRect()
+        expect(rect.width).toBeGreaterThanOrEqual(24)
+        expect(rect.height).toBeGreaterThanOrEqual(24)
+      }
+      selects.mockClear()
+      await tapOn(() => adapterIn('eng', 'product'))
+      await expect
+        .poll(() => (adapterIn('eng', 'product') as HTMLInputElement).checked)
+        .toBe(true)
+      await expect
+        .poll(() => (adapterIn('res', 'product') as HTMLInputElement).checked)
+        .toBe(false)
+      expect(selects).toHaveBeenCalledTimes(1)
+      await tapOn(() => adapterIn('eng', 'product-button'))
+      await expect.poll(() => rowById('ada')).toBeTruthy()
+      expect(rowById('grace')).toBeNull()
+    } finally {
       await screen.unmount()
     }
   })

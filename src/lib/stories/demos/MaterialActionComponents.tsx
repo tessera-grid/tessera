@@ -4,48 +4,65 @@ import CircularProgress from '@mui/material/CircularProgress'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 import type { UiRoleProps } from '../../../ui'
-export const MaterialActionButton = forwardRef<
-  HTMLButtonElement,
-  UiRoleProps['IconButton']
->(function MenuButton(
-  {
-    label,
-    tooltip,
-    active,
-    count,
-    draft,
-    tone,
-    pending,
-    failed,
-    onCancel,
-    children,
-    'data-action-running': running,
-    ...bindings
+const ActionButton = forwardRef<HTMLButtonElement, UiRoleProps['IconButton']>(
+  function MenuButton(
+    {
+      label,
+      tooltip,
+      tooltipSide: _tooltipSide,
+      tooltipWhenDisabled: _tooltipWhenDisabled,
+      variant: _variant,
+      shape: _shape,
+      size: _size,
+      focusableWhenDisabled: _focusableWhenDisabled,
+      render: _render,
+      disabledClassName: _disabledClassName,
+      activeIcon: _activeIcon,
+      indicator: _indicator,
+      indicatorTone: _indicatorTone,
+      cancelLabel,
+      active,
+      count,
+      draft,
+      tone,
+      pending,
+      failed,
+      onCancel,
+      children,
+      'data-action-running': running,
+      ...bindings
+    },
+    ref,
+  ) {
+    return (
+      <IconButton
+        {...bindings}
+        ref={ref}
+        size="small"
+        sx={{ '& > .MuiSvgIcon-root': { minWidth: 20, minHeight: 20 } }}
+        color={failed || tone === 'danger' ? 'error' : 'primary'}
+        aria-label={
+          pending && onCancel ? cancelLabel : (bindings['aria-label'] ?? label)
+        }
+        title={tooltip ?? label}
+        aria-busy={running || pending || undefined}
+        data-active={active || undefined}
+        data-draft={draft || undefined}
+        data-count={count || undefined}
+        onClick={pending && onCancel ? onCancel : bindings.onClick}
+      >
+        {running || pending ? (
+          <CircularProgress size={18} color="inherit" aria-hidden />
+        ) : (
+          children
+        )}
+      </IconButton>
+    )
   },
-  ref,
-) {
-  return (
-    <IconButton
-      {...bindings}
-      ref={ref}
-      size="small"
-      sx={{ '& > .MuiSvgIcon-root': { minWidth: 20, minHeight: 20 } }}
-      color={failed || tone === 'danger' ? 'error' : 'primary'}
-      aria-label={bindings['aria-label'] ?? label}
-      title={tooltip ?? label}
-      aria-busy={running || pending || undefined}
-      data-active={active || undefined}
-      data-draft={draft || undefined}
-      data-count={count || undefined}
-      onClick={pending && onCancel ? onCancel : bindings.onClick}
-    >
-      {running || pending ? (
-        <CircularProgress size={18} color="inherit" aria-hidden />
-      ) : (
-        children
-      )}
-    </IconButton>
-  )
+)
+/** Placeholder before rows arrive: the round 26px small MUI icon button. */
+export const MaterialActionButton = Object.assign(ActionButton, {
+  skeleton: { width: 26, height: 26, radius: '50%' },
 })
 export function MaterialMenuContent({
   icon,

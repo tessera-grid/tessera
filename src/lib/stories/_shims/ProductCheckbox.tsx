@@ -54,5 +54,9 @@ function checkbox(kind: 'product' | 'header') {
   })
 }
 
-export const ProductCheckbox = checkbox('product')
+/** Placeholder of the adapter before rows arrive: the same 24px box and radius. */
+const SKELETON = { width: 24, height: 24, radius: 7 }
+export const ProductCheckbox = Object.assign(checkbox('product'), {
+  skeleton: SKELETON,
+})
 export const ProductHeaderCheckbox = checkbox('header')

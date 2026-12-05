@@ -5,6 +5,7 @@ import {
   type ComponentType,
   type Context,
   type PropsWithChildren,
+  type Ref,
   type ReactNode,
 } from 'react'
 import type { Checkbox } from './Checkbox/Checkbox'
@@ -29,8 +30,23 @@ export interface UiRoleProps {
     end?: ReactNode
   }>
 }
+/** Size and shape of an adapter's loading placeholder; CSS lengths or pixels. */
+export interface UiSkeletonGeometry {
+  width?: number | string
+  height?: number | string
+  radius?: number | string
+}
+/**
+ * Props an adapter receives: the role's props with a ref to the adapter's own focus element
+ * (an `input`, a `button`), so `forwardRef<HTMLInputElement, CheckboxProps>` needs no cast.
+ */
+export type UiAdapterProps<P> = Omit<P, 'ref'> & { ref?: Ref<any> }
+/** An adapter for a role; `skeleton` describes its placeholder before rows exist. */
+export type UiRoleComponent<P> = ComponentType<UiAdapterProps<P>> & {
+  skeleton?: UiSkeletonGeometry
+}
 export type UiComponents = {
-  [K in keyof UiRoleProps]?: ComponentType<UiRoleProps[K]>
+  [K in keyof UiRoleProps]?: UiRoleComponent<UiRoleProps[K]>
 }
 type RoleContexts = { [K in keyof UiRoleProps]: Context<UiComponents[K]> }
 const roles: RoleContexts = {
@@ -41,12 +57,20 @@ const roles: RoleContexts = {
   MenuItemContent: createContext<UiComponents['MenuItemContent']>(undefined),
 }
 
+/** Placeholder geometry of the role's adapter in the current grid, if it declares one. */
+export function useUiRoleSkeleton<K extends keyof UiRoleProps>(
+  key: K,
+): UiSkeletonGeometry | undefined {
+  return useContext<UiComponents[K]>(roles[key])?.skeleton
+}
+
 /** Resolve one role in the current grid, including its React portals. */
 export function useUiComponent<K extends keyof UiRoleProps>(
   key: K,
   fallback: ComponentType<UiRoleProps[K]>,
 ): ComponentType<UiRoleProps[K]> {
-  return useContext<UiComponents[K]>(roles[key]) ?? fallback
+  const adapter = useContext<UiComponents[K]>(roles[key])
+  return (adapter as ComponentType<UiRoleProps[K]> | undefined) ?? fallback
 }
 
 export function UiComponentsProvider({

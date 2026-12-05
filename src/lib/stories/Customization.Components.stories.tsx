@@ -1,4 +1,3 @@
-import { CustomToolbarTable } from './demos/CustomToolbarTable'
 import {
   MaterialActionButton,
   MaterialMenuContent,
@@ -7,13 +6,15 @@ import {
   AsyncRowActionTable,
   requestArchive,
 } from './demos/AsyncRowActionTable'
-import { forwardRef } from 'react'
+import { forwardRef, useMemo, useState } from 'react'
 import MuiIconButton from '@mui/material/IconButton'
 import type { IconButtonProps } from '../../ui'
 import { materialIcons } from './demos/appearanceIcons'
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
-import { DataGrid, useCreateTable } from '../../index'
+import { DataGrid, definePlugin, useCreateTable } from '../../index'
+import { Checkbox as BuiltinCheckbox, useUiComponent } from '../../ui'
+import { ProductIconButton } from './_shims/ProductIconButton'
 import {
   rowSelection,
   columnVisibility,
@@ -23,6 +24,10 @@ import {
   columnSizing,
 } from '../../plugins'
 import { MaterialCheckbox } from './demos/MaterialCheckbox'
+import {
+  ProductCheckbox,
+  ProductHeaderCheckbox,
+} from './_shims/ProductCheckbox'
 
 const columns = [
   { id: 'name', accessorKey: 'name', header: 'Name', size: 220 },
@@ -34,11 +39,7 @@ const data = [
   { name: 'Grace', city: 'New York' },
   { name: 'Emmy', city: 'Erlangen' },
 ]
-interface Args {
-  product: boolean
-}
-
-function Example({ product }: Args) {
+function Example({ product }: { product: boolean }) {
   const table = useCreateTable({
     columns,
     data,
@@ -55,20 +56,185 @@ function Example({ product }: Args) {
   )
 }
 
+type Adapter = 'built-in' | 'neutral' | 'material'
+interface Args {
+  checkbox: Adapter
+  headerCheckbox: 'shared' | 'neutral'
+  iconButton: Exclude<Adapter, 'neutral'>
+  menuItemContent: Exclude<Adapter, 'neutral'>
+  icons: Exclude<Adapter, 'neutral'>
+  enableRowSelection: boolean
+  enableRowExpanding: boolean
+  enableColumnSorting: boolean
+  enableHeaderActionMenu: boolean
+  enableColumnVisibility: boolean
+  narrowColumns: boolean
+  loading: boolean
+}
+
+interface Person {
+  name: string
+  city: string
+  members?: Person[]
+}
+const people: Person[] = [
+  {
+    name: 'Engineering',
+    city: 'London',
+    members: [
+      { name: 'Ada', city: 'London' },
+      { name: 'Annie', city: 'Cleveland' },
+    ],
+  },
+  {
+    name: 'Research',
+    city: 'New York',
+    members: [
+      { name: 'Grace', city: 'New York' },
+      { name: 'Emmy', city: 'Erlangen' },
+    ],
+  },
+]
+const membersOfPerson = (person: Person) => person.members
+const CHECKBOXES = {
+  'built-in': undefined,
+  neutral: ProductCheckbox,
+  material: MaterialCheckbox,
+}
+
+/** Роли карты `components`, плагины и состояние таблицы — каждое контролом. */
+function Playground(args: Args) {
+  const narrow = args.narrowColumns
+  const playgroundColumns = useMemo(
+    () => [
+      {
+        id: 'name',
+        accessorKey: 'name',
+        header: 'Name',
+        size: narrow ? 96 : 240,
+        minSize: 72,
+      },
+      {
+        id: 'city',
+        accessorKey: 'city',
+        header: 'City',
+        size: narrow ? 96 : 200,
+        minSize: 72,
+      },
+    ],
+    [narrow],
+  )
+  const table = useCreateTable({
+    columns: playgroundColumns,
+    data: people,
+    getRowId,
+    getSubRows: membersOfPerson,
+    enableToolbar: args.enableColumnVisibility,
+    loading: args.loading ? 'initial' : false,
+    plugins: [
+      args.enableRowSelection &&
+        rowSelection({
+          components:
+            args.headerCheckbox === 'neutral'
+              ? { HeaderCheckbox: ProductHeaderCheckbox }
+              : undefined,
+        }),
+      args.enableRowExpanding && rowExpanding(),
+      args.enableColumnSorting && columnSorting(),
+      args.enableColumnSorting && columnSizing(),
+      args.enableHeaderActionMenu && headerActionMenu(),
+      args.enableColumnVisibility && columnVisibility(),
+    ].filter(plugin => plugin !== false),
+  })
+  const components = useMemo(
+    () => ({
+      Checkbox: CHECKBOXES[args.checkbox],
+      IconButton:
+        args.iconButton === 'material' ? MaterialActionButton : undefined,
+      MenuItemContent:
+        args.menuItemContent === 'material' ? MaterialMenuContent : undefined,
+    }),
+    [args.checkbox, args.iconButton, args.menuItemContent],
+  )
+  return (
+    <DataGrid
+      table={table}
+      height={320}
+      components={components}
+      icons={args.icons === 'material' ? materialIcons : undefined}
+    />
+  )
+}
+
 const withCanvasPadding: Decorator = Story => (
   <div style={{ padding: 16 }}>
     <Story />
   </div>
 )
 
+const ADAPTERS = ['built-in', 'neutral', 'material'] as const
 const meta = {
   title: 'Tessera/Customization/Components',
   decorators: [withCanvasPadding],
-  globals: { palette: 'mui' },
-  render: args => <Example {...args} />,
-  args: { product: true },
+  render: args => <Playground {...args} />,
+  args: {
+    checkbox: 'material',
+    headerCheckbox: 'shared',
+    iconButton: 'material',
+    menuItemContent: 'material',
+    icons: 'material',
+    enableRowSelection: true,
+    enableRowExpanding: true,
+    enableColumnSorting: true,
+    enableHeaderActionMenu: true,
+    enableColumnVisibility: true,
+    narrowColumns: false,
+    loading: false,
+  },
   argTypes: {
-    product: { name: 'MUI Checkbox', control: 'boolean' },
+    checkbox: {
+      name: 'components.Checkbox',
+      description: 'Checkbox for rows, the header and the columns menu',
+      control: 'inline-radio',
+      options: ADAPTERS,
+    },
+    headerCheckbox: {
+      name: 'rowSelection components.HeaderCheckbox',
+      description: 'Own view of the select-all checkbox over the shared role',
+      control: 'inline-radio',
+      options: ['shared', 'neutral'],
+    },
+    iconButton: {
+      name: 'components.IconButton',
+      description: 'Icon buttons: expanding, sorting, menu triggers',
+      control: 'inline-radio',
+      options: ['built-in', 'material'],
+    },
+    menuItemContent: {
+      name: 'components.MenuItemContent',
+      description: 'Label, icon and hint inside menu items',
+      control: 'inline-radio',
+      options: ['built-in', 'material'],
+    },
+    icons: {
+      name: 'icons',
+      description: 'Icon set of the table',
+      control: 'inline-radio',
+      options: ['built-in', 'material'],
+    },
+    enableRowSelection: { control: 'boolean' },
+    enableRowExpanding: { control: 'boolean' },
+    enableColumnSorting: { control: 'boolean' },
+    enableHeaderActionMenu: { control: 'boolean' },
+    enableColumnVisibility: { control: 'boolean' },
+    narrowColumns: {
+      description: 'Narrow columns move header actions into the menu',
+      control: 'boolean',
+    },
+    loading: {
+      description: 'Initial loading: skeletons of the replaced controls',
+      control: 'boolean',
+    },
   },
 } satisfies Meta<Args>
 export default meta
@@ -77,6 +243,7 @@ export const ComponentsPlayground: Story = { name: 'Playground' }
 
 export const ComponentsSelection: Story = {
   name: 'Selection',
+  globals: { palette: 'mui' },
   parameters: {
     scenario: '0243/S1',
     requirements: ['DCMP2'],
@@ -124,7 +291,7 @@ const teamColumns = [
   { id: 'name', accessorKey: 'name', header: 'Team / Member' },
 ]
 const membersOf = (team: Team) => team.members
-const MaterialExpandButton = forwardRef<HTMLButtonElement, IconButtonProps>(
+const MaterialExpandControl = forwardRef<HTMLButtonElement, IconButtonProps>(
   function MaterialExpandButton(
     {
       label,
@@ -160,6 +327,10 @@ const MaterialExpandButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     )
   },
 )
+/** Placeholder before rows arrive: the round 26px small MUI icon button. */
+const MaterialExpandButton = Object.assign(MaterialExpandControl, {
+  skeleton: { width: 26, height: 26, radius: '50%' },
+})
 function ExpansionTable() {
   const table = useCreateTable({
     data: teams,
@@ -179,6 +350,7 @@ function ExpansionTable() {
 }
 export const ComponentsExpansion: Story = {
   name: 'Expansion',
+  globals: { palette: 'mui' },
   parameters: {
     controls: { disable: true },
     scenario: '0243/S2',
@@ -207,6 +379,7 @@ export const ComponentsExpansion: Story = {
 
 export const ComponentsAsyncRowAction: Story = {
   name: 'Async row action',
+  globals: { palette: 'mui' },
   parameters: {
     controls: { disable: true },
     scenario: '0243/S3',
@@ -278,6 +451,7 @@ function HeaderActionsTable() {
 }
 export const ComponentsHeaderActions: Story = {
   name: 'Header sorting',
+  globals: { palette: 'mui' },
   parameters: {
     controls: { disable: true },
     scenario: '0243/S4',
@@ -322,42 +496,186 @@ export const ComponentsHeaderActions: Story = {
   },
 }
 
-export const ComponentsToolbar: Story = {
-  name: 'Custom toolbar',
-  parameters: { scenario: '0035/S2', controls: { disable: true } },
-  render: () => <CustomToolbarTable />,
+const NEUTRAL = { Checkbox: ProductCheckbox, IconButton: ProductIconButton }
+const NEUTRAL_HEADER = { HeaderCheckbox: ProductHeaderCheckbox }
+function SelectionTable({ header }: { header: boolean }) {
+  const table = useCreateTable({
+    columns,
+    data,
+    getRowId,
+    plugins: [
+      rowSelection({ components: header ? NEUTRAL_HEADER : undefined }),
+    ],
+  })
+  return <DataGrid table={table} height={240} components={NEUTRAL} />
+}
+/** One feature gets its own control over the shared role: the select-all checkbox is replaced, rows keep the shared Checkbox. */
+export const ComponentsHeaderCheckbox: Story = {
+  name: 'Select-all checkbox',
+  parameters: { controls: { disable: true }, scenario: '0243/S11' },
   play: async ({ canvasElement, globals }) => {
     if (!globals.catalog) return
     const canvas = within(canvasElement)
-    const field = await canvas.findByRole('searchbox', {
-      name: 'Search people',
+    await expect(
+      await canvas.findByRole('checkbox', { name: /select all/i }),
+    ).toHaveAttribute('data-adapter', 'header')
+  },
+  render: () => <SelectionTable header />,
+}
+
+const MATERIAL = {
+  Checkbox: MaterialCheckbox,
+  IconButton: MaterialActionButton,
+  MenuItemContent: MaterialMenuContent,
+}
+function InstanceTable({
+  components,
+  title,
+}: {
+  components: typeof NEUTRAL | typeof MATERIAL
+  title: string
+}) {
+  const table = useCreateTable({
+    columns,
+    data,
+    getRowId,
+    plugins: [rowSelection(), columnSorting(), headerActionMenu()],
+  })
+  return (
+    <section aria-label={title} style={{ flex: '1 1 320px' }}>
+      <DataGrid table={table} height={220} components={components} />
+    </section>
+  )
+}
+/** Two tables on one page, each with its own component map, also inside its menus. */
+export const ComponentsTwoInstances: Story = {
+  name: 'Two tables',
+  parameters: { controls: { disable: true }, scenario: '0243/S12' },
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const neutral = within(
+      canvas.getByRole('region', { name: 'Neutral adapters' }),
+    )
+    await expect(
+      (await neutral.findAllByRole('checkbox', { name: 'Select row' }))[0],
+    ).toHaveAttribute('data-adapter', 'product')
+  },
+  render: () => (
+    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+      <InstanceTable components={NEUTRAL} title="Neutral adapters" />
+      <InstanceTable components={MATERIAL} title="Material UI adapters" />
+    </div>
+  ),
+}
+
+/** A plugin author's control: resolves the table's Checkbox role through the public `/ui` entry. */
+const authorOption = definePlugin()({
+  id: 'authorOption',
+  slots: [
+    {
+      id: 'authorOption',
+      slot: 'statusBarSlot',
+      component: function AuthorOption() {
+        const Checkbox = useUiComponent('Checkbox', BuiltinCheckbox)
+        const [checked, setChecked] = useState(false)
+        return (
+          // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
+          <Checkbox
+            checked={checked}
+            label="Show archived"
+            onCheckedChange={next => setChecked(next)}
+          />
+        )
+      },
+    },
+  ],
+})
+function AuthorTable({ adapted }: { adapted: boolean }) {
+  const table = useCreateTable({
+    columns,
+    data,
+    getRowId,
+    enableStatusBar: true,
+    plugins: [authorOption()],
+  })
+  return (
+    <DataGrid
+      table={table}
+      height={200}
+      components={adapted ? NEUTRAL : undefined}
+    />
+  )
+}
+/** The same author plugin in two tables: the built-in checkbox in one, the app's adapter in the other. */
+export const ComponentsPluginAuthor: Story = {
+  name: 'Plugin author',
+  parameters: { controls: { disable: true }, scenario: '0243/S13' },
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const options = await within(canvasElement).findAllByRole('checkbox', {
+      name: 'Show archived',
     })
-    const names = () =>
-      Array.from(
-        canvasElement.querySelectorAll('.data-grid__body-row[data-row-id]'),
-        row => row.getAttribute('data-row-id'),
-      )
-    await userEvent.type(field, 'Engineering')
-    await userEvent.click(canvas.getByRole('button', { name: 'Apply search' }))
+    await expect(options[0]).not.toHaveAttribute('data-adapter')
+    await expect(options[1]).toHaveAttribute('data-adapter', 'product')
+  },
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <AuthorTable adapted={false} />
+      <AuthorTable adapted />
+    </div>
+  ),
+}
+
+function TreeTable({ loading = false }: { loading?: boolean }) {
+  const table = useCreateTable({
+    columns: [{ id: 'name', accessorKey: 'name', header: 'Name' }],
+    data: people,
+    getRowId,
+    getSubRows: membersOfPerson,
+    loading: loading ? 'initial' : false,
+    plugins: [rowSelection(), rowExpanding()],
+  })
+  return <DataGrid table={table} height={260} components={NEUTRAL} />
+}
+/** Adapted checkboxes and expand buttons sized for a finger: a tap runs the command once. */
+export const ComponentsTouchControls: Story = {
+  name: 'Touch',
+  parameters: { controls: { disable: true }, scenario: '0243/S8' },
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const box = (
+      await within(canvasElement).findAllByRole('checkbox', {
+        name: 'Select row',
+      })
+    )[0]!.getBoundingClientRect()
+    await expect(box.width).toBeGreaterThanOrEqual(24)
+    await expect(box.height).toBeGreaterThanOrEqual(24)
+  },
+  render: () => <TreeTable />,
+}
+
+/** Before rows arrive, the selection and expand placeholders take the size and radius of the adapters (`skeleton`). */
+export const ComponentsControlSkeletons: Story = {
+  name: 'Loading placeholders',
+  parameters: { controls: { disable: true }, scenario: '0243/S9' },
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const loading = within(canvasElement).getByRole('region', {
+      name: 'Loading',
+    })
     await waitFor(() =>
-      expect(names()).toEqual(['Grace Hopper', 'Ada Lovelace']),
-    )
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Sort ascending' }),
-    )
-    await waitFor(() =>
-      expect(names()).toEqual(['Ada Lovelace', 'Grace Hopper']),
-    )
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear search' }))
-    await expect(field).toHaveFocus()
-    await waitFor(() =>
-      expect(names()).toEqual(['Ada Lovelace', 'Annie Easley', 'Grace Hopper']),
-    )
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Sort descending' }),
-    )
-    await waitFor(() =>
-      expect(names()).toEqual(['Grace Hopper', 'Annie Easley', 'Ada Lovelace']),
+      expect(loading.querySelector('[data-skeleton]')).not.toBeNull(),
     )
   },
+  render: () => (
+    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+      <section aria-label="Loading" style={{ flex: '1 1 280px' }}>
+        <TreeTable loading />
+      </section>
+      <section aria-label="Loaded" style={{ flex: '1 1 280px' }}>
+        <TreeTable />
+      </section>
+    </div>
+  ),
 }

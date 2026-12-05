@@ -1,7 +1,10 @@
 export {
   useUiComponent,
   type UiComponents,
+  type UiAdapterProps,
+  type UiRoleComponent,
   type UiRoleProps,
+  type UiSkeletonGeometry,
 } from './lib/ui/components'
 export {
   CellButton,

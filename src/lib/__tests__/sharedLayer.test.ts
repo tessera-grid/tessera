@@ -66,6 +66,12 @@ const UI_EXPORTS = [
   'ToolbarButton',
   'ToolbarButtonProps',
   'TooltipSide',
+  'UiAdapterProps',
+  'UiComponents',
+  'UiRoleComponent',
+  'UiRoleProps',
+  'UiSkeletonGeometry',
+  'useUiComponent',
 ]
 
 /** Разбор CSS-времени: суффикс `ms` у значения из стиля. */

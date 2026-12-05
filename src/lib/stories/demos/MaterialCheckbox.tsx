@@ -5,7 +5,7 @@ import CheckBoxOutlineBlank from '@mui/icons-material/CheckBoxOutlineBlank'
 import IndeterminateCheckBox from '@mui/icons-material/IndeterminateCheckBox'
 import type { CheckboxProps } from '../../../ui'
 
-export const MaterialCheckbox = forwardRef<HTMLElement, CheckboxProps>(
+const Control = forwardRef<HTMLElement, CheckboxProps>(
   function MaterialCheckbox(
     {
       checked,
@@ -60,3 +60,8 @@ export const MaterialCheckbox = forwardRef<HTMLElement, CheckboxProps>(
     )
   },
 )
+
+/** Placeholder before rows arrive: the 24px box MUI reserves, drawn as a square. */
+export const MaterialCheckbox = Object.assign(Control, {
+  skeleton: { width: 24, height: 24, radius: 4 },
+})

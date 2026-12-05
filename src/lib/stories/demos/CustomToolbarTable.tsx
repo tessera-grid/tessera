@@ -99,14 +99,14 @@ function SortControls({ table }: ToolbarComponentProps) {
       <ToggleButton
         component={Toolbar.Button}
         value="asc"
-        aria-label="Sort ascending"
+        aria-label="Sort A–Z"
       >
         A–Z
       </ToggleButton>
       <ToggleButton
         component={Toolbar.Button}
         value="desc"
-        aria-label="Sort descending"
+        aria-label="Sort Z–A"
       >
         Z–A
       </ToggleButton>

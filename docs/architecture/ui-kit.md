@@ -319,6 +319,13 @@
   поповером iframe родитель удерживает целиком. Поэтому браузерные тесты снимают последний рендер в
   конце файла (`vitest.setup.ts`, `.storybook/vitest.setup.ts`), а приложению нужен `root.unmount()`
   до удаления iframe. Запись в [«Известных проблемах»](../roadmap.md#известные-проблемы).
+- **Нарушение axe в историях выглядит как `reading 'find'`.** Отчёт addon-a11y печатает
+  `chalk`, который при загрузке читает `navigator.userAgentData.brands`; в Chromium тестов
+  поля нет, и проект `storybook` падает с «Cannot read properties of undefined (reading
+  'find')» вместо описания нарушения. Модуль отчёта грузится раньше файлов настройки, поэтому
+  заплатка в `.storybook/vitest.setup.ts` не помогает. Нарушение показывает `axe.run` в
+  браузерном тесте с той же разметкой (так нашли `label-content-name-mismatch` у тулбара
+  `Custom toolbar`, ADR 0243).
 
 ## 13. Чек-лист нового компонента
 

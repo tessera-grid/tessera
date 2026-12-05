@@ -7,10 +7,37 @@ import {
   getSkeletonCellKind,
 } from '../core/skeletonOptions'
 import { Skeleton } from '../ui/Skeleton'
+import { useUiRoleSkeleton } from '../ui/components'
 import type { Column } from '../types'
 
 const CONTROL_SIZE = 'var(--tsr-comp-skeleton-control-size)'
 const CELL_HEIGHT = 'var(--tsr-comp-skeleton-cell-height)'
+
+/**
+ * Квадрат контрола служебной колонки. Выбор строки рисует роль Checkbox, раскрытие —
+ * IconButton; адаптер роли задаёт размер и скругление статическим `skeleton` (ADR 0243).
+ */
+function ControlSkeleton({
+  role,
+  animation,
+}: {
+  role: 'Checkbox' | 'IconButton'
+  animation: 'wave' | false
+}) {
+  const geometry = useUiRoleSkeleton(role)
+  return (
+    <Skeleton
+      width={geometry?.width ?? CONTROL_SIZE}
+      height={geometry?.height ?? geometry?.width ?? CONTROL_SIZE}
+      animation={animation}
+      style={
+        geometry?.radius !== undefined
+          ? { borderRadius: geometry.radius }
+          : undefined
+      }
+    />
+  )
+}
 
 /** Вид ячейки скелета колонки: `columnDef.skeletonCell` или умолчание. */
 export const skeletonCellKindOf = (column: Column<any, any, unknown>) =>
@@ -28,9 +55,8 @@ export const renderSkeletonCell = (
   const animation = wave && 'wave'
   if (kind === 'control' || kind === 'toggle') {
     return (
-      <Skeleton
-        width={CONTROL_SIZE}
-        height={CONTROL_SIZE}
+      <ControlSkeleton
+        role={kind === 'control' ? 'Checkbox' : 'IconButton'}
         animation={animation}
       />
     )
