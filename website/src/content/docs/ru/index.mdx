@@ -37,7 +37,11 @@ import textLinks from '../../../../../src/lib/ui/TextLink/TextLink.module.css'
 
 <HomeGridDemo locale="ru" mode="gallery" />
 
-<p class={`docs-text-links data-grid-theme ${textLinks.muted}`}><a class={textLinks.link} href="./guides/">Исследуйте больше возможностей</a></p>
+<p class={`docs-text-links data-grid-theme ${textLinks.muted}`}>
+  <a class={textLinks.link} href="./guides/">
+    Исследуйте больше возможностей
+  </a>
+</p>
 
 </section>
 <section class="performance">
@@ -45,9 +49,21 @@ import textLinks from '../../../../../src/lib/ui/TextLink/TextLink.module.css'
 ## Создано для быстрой работы с большими таблицами
 
 <div class="performance-points">
-<PerformancePoint icon="virtualization" title="Не беспокойтесь о количестве колонок и строк">Tessera виртуализирует и оптимизирует отрисовку нескольких тысяч ячеек без падения производительности.</PerformancePoint>
-<PerformancePoint icon="updates" title="Мгновенно реагируйте на изменения">Таблица гранулировано обновляет компоненты и визуально меняет интерфейс в реальном времени так часто, как вам это нужно.</PerformancePoint>
-<PerformancePoint icon="server" title="Нужна масштабируемость?">Перенесите обработку данных на сервер, а интерфейс таблицы подстроится под вас.</PerformancePoint>
+  <PerformancePoint
+    icon="virtualization"
+    title="Не беспокойтесь о количестве колонок и строк"
+  >
+    Tessera виртуализирует и оптимизирует отрисовку нескольких тысяч ячеек без
+    падения производительности.
+  </PerformancePoint>
+  <PerformancePoint icon="updates" title="Мгновенно реагируйте на изменения">
+    Таблица гранулировано обновляет компоненты и визуально меняет интерфейс в
+    реальном времени так часто, как вам это нужно.
+  </PerformancePoint>
+  <PerformancePoint icon="server" title="Нужна масштабируемость?">
+    Перенесите обработку данных на сервер, а интерфейс таблицы подстроится под
+    вас.
+  </PerformancePoint>
 </div>
 
 </section>

@@ -12,7 +12,7 @@ import { useArgs } from 'storybook/preview-api'
 
 const meta = {
   ...dataGridMeta,
-  title: 'Temporary/Appearance showcase',
+  title: 'Tessera/Common/Design system examples',
   tags: ['!autodocs'],
   parameters: { ...dataGridMeta.parameters },
   globals: { palette: 'tessera' },

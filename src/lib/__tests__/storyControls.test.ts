@@ -32,6 +32,8 @@ const WITHOUT_CONTROL: Record<string, string> = {
   paginationModelInitialPagination: 'страница у приложения — своя история',
   columnFilteringColumnFilters: 'фильтры у приложения — своя история',
   columnFilteringInitialColumnFilters: 'фильтры у приложения — своя история',
+  rowSelectionComponents:
+    'компонент приложения, а не данные: роли показывает Customization/Components',
   columnFilteringModelColumnFilters: 'фильтры у приложения — своя история',
   columnFilteringModelInitialColumnFilters:
     'фильтры у приложения — своя история',
@@ -210,6 +212,11 @@ describe('панель Controls историй DataGrid', () => {
 /** Истории с полной панелью Controls. */
 const FULL_PANEL: Record<string, string> = {
   DataGridPlayground: 'песочница грида: все фичи вместе',
+  Tessera: 'сравнение дизайн-систем (ADR 0243): все фичи вместе в штатном виде',
+  MaterialUI:
+    'сравнение дизайн-систем (ADR 0243): все фичи вместе с адаптерами MUI',
+  HeroUI:
+    'сравнение дизайн-систем (ADR 0243): все фичи вместе с адаптерами HeroUI',
 }
 
 interface ArgType {
@@ -238,6 +245,8 @@ const UI_SHOWCASES: Record<string, string> = {
 /** Файлы без `Playground` (SN31): песочнице раздела нечего крутить. */
 const WITHOUT_PLAYGROUND: Record<string, string> = {
   ...UI_SHOWCASES,
+  'Customization.Widgets.stories.tsx':
+    'виджеты приложения без опций таблицы: контроллеры поиска и пагинации — этап 2 ADR 0243',
 }
 
 /** Служебный раздел: песочницы обвязки и истории только для снимков (ADR 0117 §8). */

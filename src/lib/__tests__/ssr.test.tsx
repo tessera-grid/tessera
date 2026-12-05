@@ -14,7 +14,7 @@ const COLD_IMPORT_TIMEOUT = 60_000
 
 describe('Серверный рендер', () => {
   it(
-    'SL5: заданные строки и ячейки скелета видны до измерения таблицы',
+    'SL28: заданные строки и ячейки скелета видны до измерения таблицы',
     async () => {
       const { DataGrid, useCreateTable } = await import('../../index')
       function LoadingTable({

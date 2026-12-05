@@ -20,7 +20,11 @@ export default defineConfig({
   site: SITE,
   base: BASE,
   trailingSlash: 'ignore',
-  markdown: { processor: satteri({ hastPlugins: [relativeApiLinks, externalLinks(SITE)] }) },
+  markdown: {
+    processor: satteri({
+      hastPlugins: [relativeApiLinks, externalLinks(SITE)],
+    }),
+  },
   vite: {
     server: {
       strictPort: true,
