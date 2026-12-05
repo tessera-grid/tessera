@@ -13,6 +13,7 @@ import {
 import type { Checkbox } from './Checkbox/Checkbox'
 import type { IconButton } from './IconButton'
 import type { Button } from './Button'
+import type { SkeletonProps } from './Skeleton/Skeleton'
 import type { Switch } from './Switch'
 
 /** Replaceable presentation roles. Components receive the same target bindings as the built-in control. */
@@ -24,6 +25,8 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Loading placeholder. Forward dimensions, class and style to its root. */
+  Skeleton: SkeletonProps
   /** Refresh indicator, mounted for the grid's timed display interval. Use the label as its accessible name. */
   LinearProgress: { label: string }
   /** Display a status count. Render children as the label to preserve adaptive text and screen reader semantics. */
@@ -77,6 +80,7 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  Skeleton: createContext<UiComponents['Skeleton']>(undefined),
   LinearProgress: createContext<UiComponents['LinearProgress']>(undefined),
   StatusBarCount: createContext<UiComponents['StatusBarCount']>(undefined),
   LoadMoreErrorContent:
@@ -124,7 +128,9 @@ export function UiComponentsProvider({
                   <roles.LinearProgress.Provider
                     value={components?.LinearProgress}
                   >
-                    {children}
+                    <roles.Skeleton.Provider value={components?.Skeleton}>
+                      {children}
+                    </roles.Skeleton.Provider>
                   </roles.LinearProgress.Provider>
                 </roles.StatusBarCount.Provider>
               </roles.LoadMoreErrorContent.Provider>

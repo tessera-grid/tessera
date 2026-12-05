@@ -2,6 +2,7 @@ import { CSSProperties, memo } from 'react'
 
 import clsx from 'clsx'
 
+import { useUiComponent } from '../components'
 import styles from './Skeleton.module.css'
 
 export interface SkeletonProps {
@@ -18,7 +19,7 @@ export const SKELETON_WAVE_ATTRIBUTE = 'data-tsr-skeleton-wave'
 /**
  * A skeleton placeholder for loading data.
  */
-export const Skeleton = memo(
+const StockSkeleton = memo(
   ({ width, height, animation = 'wave', className, style }: SkeletonProps) => (
     <span
       className={clsx(
@@ -32,5 +33,11 @@ export const Skeleton = memo(
     />
   ),
 )
+
+export const Skeleton = memo((props: SkeletonProps) => {
+  const Placeholder = useUiComponent('Skeleton', StockSkeleton)
+  // eslint-disable-next-line react-hooks/static-components -- ADR 0243: роль экземпляра таблицы.
+  return <Placeholder animation="wave" {...props} />
+})
 
 Skeleton.displayName = 'Skeleton'

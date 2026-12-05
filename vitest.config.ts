@@ -48,6 +48,7 @@ export default defineConfig({
       '@mui/material/Alert',
       '@mui/material/Chip',
       '@mui/material/LinearProgress',
+      '@mui/material/Skeleton',
       '@mui/material/Tooltip',
       '@mui/material/Select',
       '@mui/material/Popover',

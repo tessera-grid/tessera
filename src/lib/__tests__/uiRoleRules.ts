@@ -20,6 +20,7 @@ const ROLE_WRAPPERS = new Set([
   'PinButton',
   'RowButton',
   'SimpleCellButton',
+  'Skeleton',
   'SortButton',
   'StatusBarCount',
   'ToolbarButton',

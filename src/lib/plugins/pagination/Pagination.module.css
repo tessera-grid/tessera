@@ -39,6 +39,8 @@
 }
 
 .range {
+  /* Место диапазона сохраняется при смене скелета на текст (ADR 0060, SL29). */
+  min-inline-size: 96px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

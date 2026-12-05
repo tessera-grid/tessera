@@ -26,8 +26,6 @@ const PageSizeSelect = preloadable(() =>
 
 const ICON_SIZE = 16
 const empty = (rowCount: number) => rowCount === 0
-/** Ширина скелета диапазона «1–25 of 1000» на время первой загрузки. */
-const RANGE_SKELETON_WIDTH = 96
 
 export const PaginationControl = ({ table }: StatusBarComponentProps) => {
   const labels = useLocalization()
@@ -98,7 +96,7 @@ export const PaginationControl = ({ table }: StatusBarComponentProps) => {
       <span className={styles.range} data-testid="pagination-range">
         {isSkeletonShown(table) ? (
           <Skeleton
-            width={RANGE_SKELETON_WIDTH}
+            width="100%"
             height="var(--tsr-comp-skeleton-text-height)"
           />
         ) : known ? (

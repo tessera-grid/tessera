@@ -1,3 +1,4 @@
+import { ProductInitialSkeletonTable } from './demos/MaterialInitialSkeleton'
 import { ProductRefreshTable } from './demos/MaterialRefreshProgress'
 import { createHeldServer } from './__mocks__/heldServer'
 import { ProductStatusCountsTable } from './demos/MaterialStatusCounts'
@@ -726,5 +727,60 @@ export const WidgetsProductRefreshProgress: Story = {
     await expect(version('Sessions', '4')).toBeVisible()
     await expect(table).not.toHaveAttribute('aria-busy', 'true')
     await waitFor(() => expect(canvas.queryByRole('progressbar')).toBeNull())
+  },
+}
+
+const initialResponse = createHeldServer()
+export const WidgetsProductInitialSkeleton: Story = {
+  name: 'Product initial skeleton',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0060/S4',
+    requirements: ['SL29'],
+    controls: { disable: true },
+  },
+  beforeEach: () => initialResponse.hold(),
+  render: (_args, { globals }) => (
+    <ProductInitialSkeletonTable
+      waitForResponse={globals.catalog ? initialResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const pagination = await canvas.findByTestId('pagination')
+    const toolbar = await canvas.findByTestId('data-grid-toolbar')
+    const rows = (selector: string) =>
+      Array.from(canvasElement.querySelectorAll(selector))
+    const boxes = (body: Element[]) =>
+      [
+        toolbar,
+        pagination,
+        ...within(pagination).getAllByRole('button'),
+        ...body,
+      ].map(element => {
+        const { x, y, width, height } = element.getBoundingClientRect()
+        return [x, y, width, height].map(Math.round)
+      })
+    const placeholders = () => rows('.data-grid__body-row--skeleton')
+    await waitFor(() => expect(placeholders()).toHaveLength(3))
+    for (const area of [
+      ...placeholders(),
+      canvas.getByTestId('quick-search-skeleton'),
+      canvas.getByTestId('pagination-range'),
+    ]) {
+      await expect(
+        area.querySelector('[data-testid="product-skeleton"]'),
+      ).toBeVisible()
+    }
+    const before = boxes(placeholders())
+    initialResponse.answer(true)
+    await expect(await canvas.findByText('Events')).toBeVisible()
+    await expect(canvas.getByTestId('quick-search')).toBeVisible()
+    await expect(canvas.getByTestId('pagination-range')).toHaveTextContent('4')
+    await expect(canvas.queryAllByTestId('product-skeleton')).toHaveLength(0)
+    await waitFor(() =>
+      expect(boxes(rows('.data-grid__body-row[data-row-id]'))).toEqual(before),
+    )
   },
 }
