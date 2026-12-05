@@ -1,4 +1,4 @@
-import { useTableState } from '../../core/reactivity'
+import { useTableState } from '../reactivity'
 
 /**
  * Открытое меню или панель перерисовываются при любой смене состояния: их пункты и

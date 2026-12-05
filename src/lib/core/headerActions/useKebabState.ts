@@ -3,7 +3,7 @@
 // `actionStatus`, увиденные отказы, имя и тултип кебаба.
 import { useEffect, useState } from 'react'
 
-import { useLocalization } from '../../core/localization'
+import { useLocalization } from '../localization'
 import { useLatest } from '../../util/useLatest'
 import {
   type ActionStatus,
@@ -12,11 +12,8 @@ import {
   kebabLabel,
   kebabStatus,
   markActionErrorsSeen,
-} from '../../core/headerActions'
-import {
-  useActionStatus,
-  useAvailabilityChecks,
-} from '../../core/headerActions'
+} from './index'
+import { useActionStatus, useAvailabilityChecks } from './index'
 
 export interface KebabState {
   /** Доступное имя кебаба. */

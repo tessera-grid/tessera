@@ -7,7 +7,10 @@
 // может отложить этот повтор до следующего рендера кнопки, и тогда она сменится
 // посреди клика.
 import { actionDetailOf, actionOwnerOf } from '../../core/actionOwners'
-import { useState } from 'react'
+import { type ComponentType, useState } from 'react'
+import { usePluginView } from '../../core/pluginViews'
+import { usePanelOpening } from '../../core/headerActions/usePanelOpening'
+import { commonOptionsOf } from '../../core/commonFeature'
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
@@ -26,12 +29,11 @@ import { kebabActive } from './kebabActive'
 import type { ActionMenuProps } from './ActionMenu'
 import type { ActionInlineMenuProps } from './ActionInlineMenu'
 import type { ActionPanelProps } from './ActionPanel'
+import { type PanelButtonState, panelButtonProps } from './usePanelOpening'
 import {
-  type PanelButtonState,
-  panelButtonProps,
-  usePanelOpening,
-} from './usePanelOpening'
-import { type KebabState, useKebabState } from './useKebabState'
+  type KebabState,
+  useKebabState,
+} from '../../core/headerActions/useKebabState'
 
 import styles from '../../ui/Popup/ActionMenu.module.css'
 import { actionLook } from './actionLook'
@@ -186,8 +188,24 @@ const InlinePlaceholder = ({
   )
 }
 
+type MenuProps = Pick<ActionMenuProps, 'actions' | 'context' | 'variant'>
+const RowMenu = (props: MenuProps) => {
+  const Host = usePluginView<ComponentType<MenuProps>>(
+    commonOptionsOf(props.context.table).pluginViews,
+    'rowActionMenu/MenuHost',
+  )
+  // eslint-disable-next-line react-hooks/static-components -- ADR 0246: плагин передаёт стабильный тип компонента.
+  return Host ? <Host {...props} /> : <BuiltinActionMenu {...props} />
+}
+export const ActionMenu = (props: MenuProps) =>
+  props.variant === 'row' ? (
+    <RowMenu {...props} />
+  ) : (
+    <BuiltinActionMenu {...props} />
+  )
+
 /** Кебаб схлопнутых действий слота. Base UI-меню грузится лениво. */
-export const ActionMenu = ({
+const BuiltinActionMenu = ({
   actions,
   context,
   variant = 'cell',

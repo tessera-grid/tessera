@@ -68,6 +68,15 @@ import StoryLink from '../../../../components/StoryLink.astro'
     label="Продуктовый тулбар"
   />
 
+### Своё меню действий строки
+
+Передайте компонент в `rowActionMenu({ mode: 'always', components: { Menu: ProductMenu } })`. Тип его пропсов — `RowActionMenuProps` из `@tessera-grid/tessera/plugins`. Компонент рисует кнопку и список, учитывает `disabled`, вызывает `onClick(event)` выбранного пункта и закрывает меню при `closeOnClick`. Tessera передаёт команды этой строки, их доступность, ожидание и причины отказа.
+
+<StoryLink
+  id="tessera-customization-widgets--widgets-product-row-menu"
+  label="Меню действий строки на MUI"
+/>
+
 ### Select со своим выпадающим списком
 
 В продуктовом разделе «Настроек вида» вызовите `useNestedPopupRef()` из `@tessera-grid/tessera/ui`. Передайте ref поверхности списка в портале. У MUI Select для этого есть `MenuProps={{ slotProps: { paper: { ref } } }}`. Select обрабатывает выбор и первый Escape, возвращая фокус полю. Следующий Escape закрывает «Настройки вида» и возвращает фокус кнопке тулбара.

@@ -267,7 +267,7 @@ export const MODEL_PARITY: ParityBase = {
     same: ['enabled', 'mode', 'threshold', 'slots'],
   },
   rowActionMenu: {
-    same: ['enabled', 'mode', 'threshold'],
+    same: ['enabled', 'mode', 'threshold', 'components'],
   },
   pagination: {
     same: [

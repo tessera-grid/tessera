@@ -4,6 +4,32 @@
  * `useSelector(table.atoms.<slice>)` на уровне компонента.
  */
 import type { MouseEvent, ReactNode, RefObject } from 'react'
+import type { MenuGroupModel } from '../../util/menuModel'
+
+/** Resolved commands and navigation of a collapsed row menu (ADR 0246). */
+export interface RowActionMenuProps {
+  rowId: string
+  label: string
+  open: boolean
+  pending: boolean
+  failed: boolean
+  /** Open or dismiss the current row's menu and its availability session. */
+  onOpenChange: (open: boolean) => void
+  onIntent: () => void
+  onLeave: () => void
+  /** Invoke an enabled item's onClick, then dismiss when its closeOnClick is true. */
+  groups: readonly MenuGroupModel[]
+  section: {
+    title?: string
+    depth: number
+    status: 'loading' | 'done' | 'failed'
+    back: () => boolean
+    retry: () => void
+  }
+  /** A plugin-provided action panel to host in the product surface. */
+  panel: ReactNode
+  initialFocusRef: RefObject<HTMLElement | null>
+}
 
 import type { TableLabels } from '../../core/localization'
 import type { CellComponentProps, HeaderComponentProps } from '../createSlots'

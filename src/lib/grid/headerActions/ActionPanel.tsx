@@ -14,7 +14,7 @@ import { type SlotAction, toneOf } from '../../core/headerActions'
 import { ActionPanelPopup } from './ActionPanelPopup'
 import { useClosingVisible } from './useClosingVisible'
 import { type PanelButtonState, panelButtonProps } from './usePanelOpening'
-import { useStateWhileOpen } from './useStateWhileOpen'
+import { useStateWhileOpen } from '../../core/headerActions/useStateWhileOpen'
 
 import '../../ui/cellControls/buttonVisibility.css'
 import { actionLook } from './actionLook'

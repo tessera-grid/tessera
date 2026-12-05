@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
 import ArchiveOutlined from '@mui/icons-material/ArchiveOutlined'
 import { fn } from 'storybook/test'
 import {
@@ -7,7 +7,11 @@ import {
   useCreateTable,
   type RowAction,
 } from '../../../index'
-import { rowActionMenu, rowActions } from '../../../plugins'
+import {
+  rowActionMenu,
+  rowActions,
+  type RowActionMenuProps,
+} from '../../../plugins'
 import {
   MaterialActionButton,
   MaterialMenuContent,
@@ -55,13 +59,26 @@ const archivePlugin = definePlugin()({
   id: 'archiveRecords',
   slotActions: [archive],
 })
+const persistentArchive = definePlugin()({
+  id: 'archiveRecords',
+  slotActions: [{ ...archive, closeOnSelect: false }],
+})
 const flashDuration = { '--tsr-comp-flash-duration': '4s' } as CSSProperties
-export function AsyncRowActionTable() {
+export function AsyncRowActionTable({
+  menu,
+}: { menu?: ComponentType<RowActionMenuProps> } = {}) {
   const table = useCreateTable({
     columns,
     data: records,
     getRowId,
-    plugins: [archivePlugin(), rowActions(), rowActionMenu({ mode: 'always' })],
+    plugins: [
+      menu ? persistentArchive() : archivePlugin(),
+      rowActions(menu ? { collapsedWidth: 135 } : {}),
+      rowActionMenu({
+        mode: 'always',
+        components: menu ? { Menu: menu } : undefined,
+      }),
+    ],
   })
   return (
     <DataGrid

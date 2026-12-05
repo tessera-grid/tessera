@@ -5,6 +5,11 @@ import { useCreateTable, DataGrid } from '../../index'
 import { pagination, usePaginationController } from '../../plugins'
 import { CustomToolbarTable } from './demos/CustomToolbarTable'
 import { NestedSelectTable } from './demos/NestedSelectTable'
+import {
+  AsyncRowActionTable,
+  requestArchive,
+} from './demos/AsyncRowActionTable'
+import { MaterialRowMenu } from './demos/MaterialRowMenu'
 
 /**
  * Whole widgets of the product: own controls built from the table's public state and
@@ -28,6 +33,40 @@ type Story = StoryObj<typeof meta>
 export const WidgetsPlayground: Story = {
   name: 'Playground',
   render: args => <InlinePaginationDemo {...args} />,
+}
+
+export const WidgetsProductRowMenu: Story = {
+  name: 'Product row action menu',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0246/S1',
+    requirements: ['PRM1'],
+    controls: { disable: true },
+  },
+  render: () => <AsyncRowActionTable menu={MaterialRowMenu} />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    requestArchive.mockClear()
+    const canvas = within(canvasElement)
+    const trigger = await canvas.findByRole('button', { name: /— Ada$/ })
+    const other = await canvas.findByRole('button', { name: /— Grace$/ })
+    await userEvent.click(trigger)
+    const body = within(canvasElement.ownerDocument.body)
+    const menu = within(await body.findByRole('menu'))
+    await userEvent.click(
+      await menu.findByRole('menuitem', { name: /Archive record/ }),
+    )
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-busy', 'true'))
+    await expect(other).toHaveAttribute('aria-busy', 'false')
+    await menu.findByText(
+      /Archive denied: Ada still owns active work/,
+      {},
+      { timeout: 8000 },
+    )
+    await expect(requestArchive).toHaveBeenCalledTimes(1)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+  },
 }
 
 export const WidgetsCustomToolbar: Story = {

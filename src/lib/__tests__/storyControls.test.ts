@@ -34,6 +34,8 @@ const WITHOUT_CONTROL: Record<string, string> = {
   columnFilteringInitialColumnFilters: 'фильтры у приложения — своя история',
   rowSelectionComponents:
     'компонент приложения, а не данные: роли показывает Customization/Components',
+  rowActionMenuComponents:
+    'продуктовое меню показывает сценарий WidgetsProductRowMenu',
   columnFilteringModelColumnFilters: 'фильтры у приложения — своя история',
   columnFilteringModelInitialColumnFilters:
     'фильтры у приложения — своя история',

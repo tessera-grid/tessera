@@ -8,7 +8,8 @@ import { Popover } from '@base-ui/react/popover'
 
 import { useLocalization } from '../../core/localization'
 import { PopupSurface } from '../../ui/Popup/PopupSurface'
-import type { ActionPanelControls, SlotAction } from '../../core/headerActions'
+import type { SlotAction } from '../../core/headerActions'
+import { PanelContent } from '../../core/headerActions/ActionPanelContent'
 
 import styles from '../../grid/headerActions/ActionPanel.module.css'
 import { useFinalFocus } from '../../ui/Popup/finalFocus'
@@ -21,19 +22,6 @@ interface ActionPanelPopupProps {
   anchorRef: RefObject<HTMLElement | null>
   close: () => void
 }
-
-interface PanelContentProps extends ActionPanelControls {
-  panel: NonNullable<SlotAction['panel']>
-  context: unknown
-}
-
-// Своим компонентом: панель получает ref пропом, а не вызовом во время рендера.
-const PanelContent = ({
-  panel,
-  context,
-  close,
-  initialFocusRef,
-}: PanelContentProps) => panel(context, { close, initialFocusRef })
 
 export const ActionPanelPopup = ({
   action,

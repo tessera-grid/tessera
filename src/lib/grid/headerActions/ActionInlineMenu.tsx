@@ -20,7 +20,7 @@ import {
   useAvailabilityChecks,
   useMenuSections,
 } from '../../core/headerActions'
-import { useStateWhileOpen } from './useStateWhileOpen'
+import { useStateWhileOpen } from '../../core/headerActions/useStateWhileOpen'
 
 import '../../ui/cellControls/buttonVisibility.css'
 import { actionLook } from './actionLook'

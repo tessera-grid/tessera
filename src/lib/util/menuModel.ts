@@ -10,16 +10,16 @@ export interface MenuItemModel {
   itemId: string
   icon?: ReactNode
   label: string
-  /** Пункт-раздел: справа шеврон и `hint`, `aria-haspopup`. */
+  /** Opens a nested section. Expose it with aria-haspopup. */
   section: boolean
   hint?: string
-  /** Сочетание в виде платформы и для `aria-keyshortcuts` (ADR 0232, KX14). */
+  /** Keyboard shortcut in platform-specific display and ARIA formats. */
   shortcut?: { text: string; aria: string }
-  /** Вторая строка мелким текстом под подписью: что будет после выбора (ADR 0204, HT5). */
+  /** Secondary text describing what happens on selection. */
   caption?: string
-  /** Тон опасного действия (ADR 0206): пункт красный. */
+  /** Marks an irreversible action for danger styling. */
   tone?: 'danger'
-  /** Флажок меню: пункт с `active`, не закрывающий меню. */
+  /** A checkable menu item that stays open when selected. */
   checkbox: boolean
   active: boolean
   disabled: boolean
@@ -29,7 +29,7 @@ export interface MenuItemModel {
   done: boolean
   locked: boolean
   closeOnClick: boolean
-  /** Полный текст отказа или причины — в тултипе: строка меню не меняет высоту. */
+  /** Full error message or reason the action is blocked. */
   tooltip?: string
   description?: string
   onClick: (event: MouseEvent<HTMLElement>) => void

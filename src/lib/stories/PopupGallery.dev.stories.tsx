@@ -24,7 +24,7 @@ import { useCreateTable } from '../core/useCreateTable'
 import { ActionInlineMenu } from '../grid/headerActions/ActionInlineMenu'
 import { ActionMenu } from '../grid/headerActions/ActionMenu'
 import { ActionPanel } from '../grid/headerActions/ActionPanel'
-import { useKebabState } from '../grid/headerActions/useKebabState'
+import { useKebabState } from '../core/headerActions/useKebabState'
 import { ViewSettingsPopover } from '../grid/ViewSettings/ViewSettingsPopover'
 import { DateEditor } from '../plugins/cellEditing/DateEditor'
 import {
