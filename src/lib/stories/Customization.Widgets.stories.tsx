@@ -1,3 +1,4 @@
+import { ProductViewSettingsTable } from './demos/MaterialViewSettings'
 import { ProductDraftTable, saveDrafts } from './demos/MaterialUnsavedChanges'
 import { ProductHistoryTable } from './demos/MaterialEditHistory'
 import {
@@ -518,5 +519,53 @@ export const WidgetsProductUnsavedChanges: Story = {
       'No unsaved changes',
     )
     await userEvent.keyboard('{Escape}')
+  },
+}
+
+export const WidgetsProductViewSettings: Story = {
+  name: 'Product view settings',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0215/S5',
+    requirements: ['VW23'],
+    controls: { disable: true },
+  },
+  render: () => <ProductViewSettingsTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const trigger = await canvas.findByRole('button', { name: 'View settings' })
+    const open = async () => {
+      await userEvent.click(trigger)
+      return within(await body.findByRole('menu', { name: 'View settings' }))
+    }
+    const close = async () => {
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(trigger).toHaveFocus())
+    }
+    await canvas.findByRole('columnheader', { name: 'Team' })
+    const menu = await open()
+    await expect(
+      menu.getByRole('menuitemcheckbox', { name: 'Name' }),
+    ).toHaveAttribute('aria-disabled', 'true')
+    const team = menu.getByRole('menuitemcheckbox', {
+      name: 'Team',
+      checked: true,
+    })
+    await userEvent.click(team)
+    await expect(team).toHaveAttribute('aria-checked', 'false')
+    await close()
+    await waitFor(() =>
+      expect(canvas.queryByRole('columnheader', { name: 'Team' })).toBeNull(),
+    )
+    await expect(canvas.queryByRole('cell', { name: 'Research' })).toBeNull()
+    const reopened = await open()
+    await userEvent.click(
+      reopened.getByRole('menuitemcheckbox', { name: 'Team', checked: false }),
+    )
+    await close()
+    await canvas.findByRole('columnheader', { name: 'Team' })
+    await canvas.findByRole('cell', { name: 'Research' })
   },
 }
