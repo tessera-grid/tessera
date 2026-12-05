@@ -7,6 +7,7 @@
 import { useId, useRef, useState } from 'react'
 
 import { preloadable } from '../../util/preloadable'
+import { useUiComponent } from '../components'
 import { Tooltip } from '../Tooltip'
 
 import hidden from '../visuallyHidden.module.css'
@@ -22,37 +23,34 @@ export interface CellIssueAction {
   id: string
   label: string
   onSelect: () => void
-  /** Главное действие — справа, кнопка с рамкой. */
+  /** Emphasize the primary action. */
   primary?: boolean
-  /** Тон опасного действия (ADR 0206): безвозвратно теряет данные пользователя. */
+  /** Destructive action that discards user data. */
   tone?: 'danger'
 }
 
-/** Строка тела поповера: подпись и значение («Было», «Стало»). */
+/** A labeled value, such as the original or edited value. */
 export interface CellIssueDetail {
   label: string
   value: string
 }
 
 export interface CellIssueProps {
-  /** Причина — подсказка, поповер и описание кнопки. */
+  /** Reason to display and expose as the accessible description. */
   reason: string
-  /** Доступное имя отметки. */
+  /** Accessible name of the trigger. */
   label: string
-  /** Заголовок поповера; без него — доступное имя. */
+  /** Title of the issue details. Defaults to the trigger label. */
   title?: string
-  /** Тело поповера строками вместо причины. */
+  /** Optional detail rows for the issue presentation. */
   details?: readonly CellIssueDetail[]
-  /** Действия поповера — «Повторить», «Сбросить изменение»; без них — только причина. */
+  /** Available commands, such as retrying or discarding the edit. */
   actions?: readonly CellIssueAction[]
-  /**
-   * `error` — отказ или ошибка: красный треугольник; `draft` — несохранённое изменение
-   * (ADR 0178, §6): треугольник цвета несохранённого.
-   */
+  /** Visual tone for a failure or an unsaved draft. Defaults to error. */
   tone?: 'error' | 'draft'
 }
 
-export const CellIssue = ({
+const BuiltinCellIssue = ({
   reason,
   label,
   title = label,
@@ -109,4 +107,10 @@ export const CellIssue = ({
       )}
     </>
   )
+}
+
+export function CellIssue(props: CellIssueProps) {
+  const Issue = useUiComponent('CellIssue', BuiltinCellIssue)
+  // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип роли задаёт экземпляр таблицы.
+  return <Issue {...props} />
 }

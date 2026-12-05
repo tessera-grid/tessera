@@ -14,6 +14,7 @@ const roleDirOf = (path: string) => ROLE_DIRS.find(dir => path.startsWith(dir))
  */
 const ROLE_WRAPPERS = new Set([
   'CellButton',
+  'CellIssue',
   'ExpandButton',
   'GroupButton',
   'LinearProgress',

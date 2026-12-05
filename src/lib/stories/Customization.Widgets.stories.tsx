@@ -1,3 +1,4 @@
+import { ProductCellIssueTable } from './demos/MaterialCellIssue'
 import { ProductInitialSkeletonTable } from './demos/MaterialInitialSkeleton'
 import { ProductRefreshTable } from './demos/MaterialRefreshProgress'
 import { createHeldServer } from './__mocks__/heldServer'
@@ -782,5 +783,72 @@ export const WidgetsProductInitialSkeleton: Story = {
     await waitFor(() =>
       expect(boxes(rows('.data-grid__body-row[data-row-id]'))).toEqual(before),
     )
+  },
+}
+
+const cellSaveResponse = createHeldServer()
+export const WidgetsProductCellIssue: Story = {
+  name: 'Product cell issue',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0177/S13',
+    requirements: ['OB20'],
+    controls: { disable: true },
+  },
+  beforeEach: () => cellSaveResponse.hold(),
+  render: (_args, { globals }) => (
+    <ProductCellIssueTable
+      waitForResponse={globals.catalog ? cellSaveResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const cell = await canvas.findByRole('cell', { name: /^4/ })
+    const edit = async (value: string) => {
+      await userEvent.hover(cell)
+      await userEvent.click(
+        within(cell).getByRole('button', { name: /edit cell/i }),
+      )
+      const input = await canvas.findByRole('textbox')
+      await userEvent.clear(input)
+      await userEvent.type(input, value + '{Enter}')
+    }
+    await edit('0')
+    cellSaveResponse.answer(true)
+    const issue = await within(cell).findByRole('button', {
+      name: 'Cell error',
+    })
+    const reason = 'Enter a whole number of seats greater than zero.'
+    await expect(issue).toBeVisible()
+    await expect(cell).toHaveAttribute('aria-invalid', 'true')
+    for (
+      let i = 0;
+      i < 10 && canvasElement.ownerDocument.activeElement !== issue;
+      i++
+    )
+      await userEvent.tab()
+    await expect(issue).toHaveFocus()
+    await expect(issue).toHaveAccessibleDescription(reason)
+    await userEvent.keyboard('{Enter}')
+    const dialog = await body.findByRole('dialog', { name: 'Not saved' })
+    await expect(within(dialog).getByText(reason)).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(issue).toHaveFocus())
+    await waitFor(() => expect(body.queryByRole('dialog')).toBeNull())
+    cellSaveResponse.hold()
+    await edit('6')
+    cellSaveResponse.answer(true)
+    await waitFor(() => {
+      expect(cell).not.toHaveAttribute('aria-busy', 'true')
+      expect(within(cell).getByText('6')).toBeVisible()
+    })
+    await waitFor(() =>
+      expect(
+        within(cell).queryByRole('button', { name: 'Cell error' }),
+      ).toBeNull(),
+    )
+    await expect(cell).not.toHaveAttribute('aria-invalid')
   },
 }

@@ -10,6 +10,7 @@ import {
   type Ref,
   type ReactNode,
 } from 'react'
+import type { CellIssueProps } from './CellIssue/CellIssue'
 import type { Checkbox } from './Checkbox/Checkbox'
 import type { IconButton } from './IconButton'
 import type { Button } from './Button'
@@ -25,6 +26,8 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Cell issue trigger and presentation of its reason, details and commands. */
+  CellIssue: CellIssueProps
   /** Loading placeholder. Forward dimensions, class and style to its root. */
   Skeleton: SkeletonProps
   /** Refresh indicator, mounted for the grid's timed display interval. Use the label as its accessible name. */
@@ -80,6 +83,7 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  CellIssue: createContext<UiComponents['CellIssue']>(undefined),
   Skeleton: createContext<UiComponents['Skeleton']>(undefined),
   LinearProgress: createContext<UiComponents['LinearProgress']>(undefined),
   StatusBarCount: createContext<UiComponents['StatusBarCount']>(undefined),
@@ -129,7 +133,9 @@ export function UiComponentsProvider({
                     value={components?.LinearProgress}
                   >
                     <roles.Skeleton.Provider value={components?.Skeleton}>
-                      {children}
+                      <roles.CellIssue.Provider value={components?.CellIssue}>
+                        {children}
+                      </roles.CellIssue.Provider>
                     </roles.Skeleton.Provider>
                   </roles.LinearProgress.Provider>
                 </roles.StatusBarCount.Provider>

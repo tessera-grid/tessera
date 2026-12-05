@@ -1,6 +1,5 @@
 grid/Body.tsx | body | LoadMoreError | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 grid/CellFailureMark.tsx | CellFailureMark | CellInvalid | ui/cellControls/CellInvalid.tsx | 4 | штатное представление до миграции потребителя
-grid/CellFailureMark.tsx | CellFailureMark | CellIssue | ui/CellIssue/CellIssue.tsx | 4 | штатное представление до миграции потребителя
 grid/OverlayBodyRow.tsx | OverlayBodyRow | DragCloud | ui/DragCloud/DragCloud.tsx | 6 | штатное представление до миграции потребителя
 grid/OverlayHeadCell.tsx | OverlayHeadCell | DragCloud | ui/DragCloud/DragCloud.tsx | 6 | штатное представление до миграции потребителя
 grid/Shortcuts/Shortcuts.tsx | Shortcuts | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
@@ -33,7 +32,6 @@ grid/loadError/PendingActionBanner.tsx | PendingActionBanner | Alert | ui/Alert/
 grid/loadError/PendingActionBanner.tsx | PendingActionBanner | Question | ui/Question/Question.tsx | 4 | штатное представление до миграции потребителя
 grid/loadError/TableNoticeBanner.tsx | TableNoticeBanner | Alert | ui/Alert/Alert.tsx | 4 | штатное представление до миграции потребителя
 grid/stubs/EmptyStub.tsx | EmptyStub | Stub | ui/Stub/Stub.tsx | 4 | штатное представление до миграции потребителя
-plugins/cellEditing/CellDraftMark.tsx | DraftIssue | CellIssue | ui/CellIssue/CellIssue.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellEditing/CellEditInput.tsx | CellEditInput | FieldError | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/DateEditor.tsx | DateEditor | Calendar | ui/Calendar/Calendar.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/DateEditor.tsx | DateEditor | TimeField | ui/Calendar/TimeField.tsx | 5 | штатное представление до миграции потребителя
@@ -51,7 +49,6 @@ plugins/cellEditing/OptionEditors.tsx | VirtualOptions | PopupItem | ui/Popup/Po
 plugins/cellEditing/OptionEditors.tsx | VirtualOptions | PopupItemMark | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellEditing/editors.tsx | BooleanEdit | FieldError | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellErrors/CellErrorMark.tsx | CellErrorMark | CellInvalid | ui/cellControls/CellInvalid.tsx | 4 | штатное представление до миграции потребителя
-plugins/cellErrors/CellErrorMark.tsx | CellErrorMark | CellIssue | ui/CellIssue/CellIssue.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellSelection/rangeHandle.tsx | useRangeHandle | FillFrame | ui/FillFrame/FillFrame.tsx | 6 | штатное представление до миграции потребителя
 plugins/cellSelection/rangeHandle.tsx | useRangeHandle | SelectionHandle | ui/SelectionHandle/SelectionHandle.tsx | 6 | штатное представление до миграции потребителя
 plugins/cellSelection/rangeHandle.tsx | useRangeHandle | SelectionHandle | ui/SelectionHandle/SelectionHandle.tsx | 6 | штатное представление до миграции потребителя
@@ -156,7 +153,7 @@ ui/Calendar/TimeField.tsx | TimeField | PopupItemMark | ui/Popup/PopupItem.tsx |
 ui/Calendar/TimeField.tsx | TimeField | PopupItemMark | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
 ui/Calendar/TimeField.tsx | TimeField | PopupItemMark | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
 ui/Calendar/TimeField.tsx | TimeField | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
-ui/CellIssue/CellIssue.tsx | CellIssue | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
+ui/CellIssue/CellIssue.tsx | BuiltinCellIssue | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/CellIssue/CellIssuePopup.tsx | CellIssuePopup | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 ui/CellIssue/CellIssuePopup.tsx | CellIssuePopup | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 ui/Checkbox/Checkbox.tsx | Checkbox | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
