@@ -25,10 +25,10 @@ export interface QuestionProps extends Omit<
   confirmLabel: string
   declineLabel: string
   onConfirm: (event: MouseEvent<HTMLButtonElement>) => void
-  onDecline: (event: MouseEvent<HTMLButtonElement>) => void
-  /** Какое из двух действий теряет данные. */
+  onDecline: () => void
+  /** Which answer discards data. */
   danger: 'confirm' | 'decline'
-  /** Фокус на кнопку при появлении: вопрос встал на место нажатой кнопки. */
+  /** Preferred initial focus when a question replaces the invoking control. */
   focusOnShow?: 'confirm' | 'decline'
 }
 

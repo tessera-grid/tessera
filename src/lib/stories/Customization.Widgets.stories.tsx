@@ -1,4 +1,6 @@
 import { ProductInitialLoadErrorTable } from './demos/MaterialInitialLoadError'
+import { ProductQuestionTable, onBulkCommit } from './demos/MaterialQuestion'
+import { pasteInto } from './__mocks__/cellGestures'
 import { ProductTooltipTable, datasetName } from './demos/MaterialTooltip'
 import { touchPointer } from './__mocks__/touchGuides'
 import { ProductKeyboardShortcutsTable } from './demos/MaterialKeyboardShortcuts'
@@ -66,6 +68,74 @@ type Story = StoryObj<typeof meta>
 export const WidgetsPlayground: Story = {
   name: 'Playground',
   render: args => <InlinePaginationDemo {...args} />,
+}
+
+export const WidgetsProductQuestion: Story = {
+  name: 'Product bulk edit confirmation',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0223/S3',
+    requirements: ['LM13'],
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Paste three lines into the Status column to review the batch before saving.',
+      },
+    },
+  },
+  render: () => <ProductQuestionTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    onBulkCommit.mockClear()
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const rows = ['Events', 'Sessions', 'Accounts', 'Invoices']
+    const status = (dataset: string) =>
+      within(
+        canvas.getByRole('row', { name: new RegExp(dataset) }),
+      ).getAllByRole('gridcell')[1]!
+    await canvas.findByRole('row', { name: /Sessions/ })
+    const values = () =>
+      rows.map(dataset => status(dataset).textContent?.trim())
+    const ask = async () => {
+      const cell = status('Sessions')
+      await userEvent.click(cell)
+      await expect(cell).toHaveFocus()
+      pasteInto(cell, 'Ready\nReview\nPublished')
+      const dialog = within(
+        await body.findByRole('dialog', { name: 'Change 3 cells?' }),
+      )
+      await waitFor(() =>
+        expect(
+          dialog.getByRole('button', { name: "Don't change" }),
+        ).toHaveFocus(),
+      )
+      return dialog
+    }
+    const closed = async () => {
+      await waitFor(() => expect(body.queryByRole('dialog')).toBeNull())
+      await waitFor(() => expect(status('Sessions')).toHaveFocus())
+    }
+    for (const answer of ['cancel', 'escape'] as const) {
+      const dialog = await ask()
+      if (answer === 'escape') await userEvent.keyboard('{Escape}')
+      else
+        await userEvent.click(
+          dialog.getByRole('button', { name: "Don't change" }),
+        )
+      await closed()
+      await expect(values()).toEqual(['Draft', 'Draft', 'Draft', 'Draft'])
+      await expect(onBulkCommit).not.toHaveBeenCalled()
+    }
+    const dialog = await ask()
+    await userEvent.click(dialog.getByRole('button', { name: 'Change' }))
+    await closed()
+    await waitFor(() =>
+      expect(values()).toEqual(['Draft', 'Ready', 'Review', 'Published']),
+    )
+    await expect(onBulkCommit).toHaveBeenCalledTimes(1)
+  },
 }
 
 export const WidgetsProductTooltip: Story = {

@@ -24,7 +24,7 @@ import {
 } from '../../core/serverActions'
 import { Alert } from '../../ui/Alert'
 import { Button as BuiltinButton } from '../../ui/Button'
-import { Question } from '../../ui/Question'
+import { Question as BuiltinQuestion } from '../../ui/Question'
 import { parseDuration } from '../../util/cssTime'
 
 import styles from './LoadError.module.css'
@@ -92,6 +92,7 @@ export const PendingActionBanner = ({
   onCancelled,
 }: PendingActionBannerProps) => {
   const Button = useUiComponent('Button', BuiltinButton)
+  const Question = useUiComponent('Question', BuiltinQuestion)
   const labels = useLocalization()
   const { kind, attempt, name, confirm } = useTableState(
     table as never,
@@ -120,6 +121,7 @@ export const PendingActionBanner = ({
   // крестик отменяет вставку — как «Отмена» плашки.
   if (confirm && !blocked) {
     return (
+      // eslint-disable-next-line react-hooks/static-components -- ADR 0243: the grid supplies the role.
       <Question
         className={clsx('data-grid__pending-action', styles.banner)}
         title={

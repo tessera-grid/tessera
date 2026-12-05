@@ -40,7 +40,7 @@ import {
 import { PopupFooter, PopupPanel } from '../../ui/Popup/PopupPanel'
 import { PopupSurface } from '../../ui/Popup/PopupSurface'
 import { useScrollFade } from '../../ui/Popup/useScrollFade'
-import { Question } from '../../ui/Question'
+import { Question as BuiltinQuestion } from '../../ui/Question'
 import { Stub } from '../../ui/Stub'
 import { ToolbarButton } from '../../ui/ToolbarButton'
 import { useIcons } from '../../ui/icons'
@@ -352,6 +352,7 @@ export const FailureLogPopover = ({
   onOpenChange,
 }: FailureLogPopoverProps) => {
   const Button = useUiComponent('Button', BuiltinButton)
+  const Question = useUiComponent('Question', BuiltinQuestion)
   const labels = useLocalization()
   const icons = useIcons()
   const own = failureLogLabels(labels)
@@ -451,6 +452,7 @@ export const FailureLogPopover = ({
     keepFocus()
   }
   const footer = asking ? (
+    // eslint-disable-next-line react-hooks/static-components -- ADR 0243: the grid supplies the role.
     <Question
       className={styles.question}
       title={own.failureDiscardAllQuestion(edits)}

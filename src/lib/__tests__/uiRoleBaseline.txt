@@ -25,7 +25,6 @@ grid/headerActions/ActionMenuItems.tsx | ActionMenuItems | MenuItems | ui/Popup/
 grid/headerActions/ActionMenuPopup.tsx | ActionMenuPopup | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 grid/headerActions/ActionMenuSections.tsx | ActionMenuSections | MenuSections | ui/Popup/MenuSections.tsx | 4 | штатное представление до миграции потребителя
 grid/headerActions/ActionPanelPopup.tsx | ActionPanelPopup | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
-grid/loadError/PendingActionBanner.tsx | PendingActionBanner | Question | ui/Question/Question.tsx | 4 | штатное представление до миграции потребителя
 grid/stubs/EmptyStub.tsx | EmptyStub | Stub | ui/Stub/Stub.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellEditing/CellEditInput.tsx | CellEditInput | FieldError | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/DateEditor.tsx | DateEditor | Calendar | ui/Calendar/Calendar.tsx | 5 | штатное представление до миграции потребителя
@@ -103,7 +102,6 @@ plugins/failureLog/FailureLogPopover.tsx | FailureEntry | PopupEntry | ui/Popup/
 plugins/failureLog/FailureLogPopover.tsx | FailureLogPopover | PopupLevels | ui/Popup/PopupLevels.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | FailureLogPopover | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | GroupRow | PopupEntry | ui/Popup/PopupEntry.tsx | 4 | штатное представление до миграции потребителя
-plugins/failureLog/FailureLogPopover.tsx | footer | Question | ui/Question/Question.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | level | PopupFooter | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | level | PopupLevelBack | ui/Popup/PopupLevels.tsx | 4 | штатное представление до миграции потребителя
 plugins/failureLog/FailureLogPopover.tsx | level | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { BubbleProps } from './Bubble/Bubble'
+import type { QuestionProps } from './Question/Question'
 import type { StatusIconProps } from './StatusIcon/StatusIcon'
 import type { CellIssueProps } from './CellIssue/CellIssue'
 import type { Checkbox } from './Checkbox/Checkbox'
@@ -21,6 +22,8 @@ import type { Switch } from './Switch'
 
 /** Replaceable presentation roles. Components receive the same target bindings as the built-in control. */
 export interface UiRoleProps {
+  /** Confirmation of a pending action. Submit either answer once and restore focus when closing a modal. */
+  Question: QuestionProps
   /** Tooltip surface for controls and clipped text. Forward the ref, DOM attributes and pointer handlers to its root and render children. */
   Tooltip: ComponentPropsWithRef<'div'>
   Checkbox: ComponentPropsWithRef<typeof Checkbox>
@@ -98,6 +101,7 @@ export type UiComponents = {
 }
 type RoleContexts = { [K in keyof UiRoleProps]: Context<UiComponents[K]> }
 const roles: RoleContexts = {
+  Question: createContext<UiComponents['Question']>(undefined),
   Tooltip: createContext<UiComponents['Tooltip']>(undefined),
   Checkbox: createContext<UiComponents['Checkbox']>(undefined),
   IconButton: createContext<UiComponents['IconButton']>(undefined),
@@ -165,7 +169,11 @@ export function UiComponentsProvider({
                               <roles.Tooltip.Provider
                                 value={components?.Tooltip}
                               >
-                                {children}
+                                <roles.Question.Provider
+                                  value={components?.Question}
+                                >
+                                  {children}
+                                </roles.Question.Provider>
                               </roles.Tooltip.Provider>
                             </roles.Alert.Provider>
                           </roles.Bubble.Provider>
