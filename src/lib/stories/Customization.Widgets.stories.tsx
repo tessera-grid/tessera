@@ -1,3 +1,4 @@
+import { ProductDraftTable, saveDrafts } from './demos/MaterialUnsavedChanges'
 import { ProductHistoryTable } from './demos/MaterialEditHistory'
 import {
   ProductFailureLogTable,
@@ -459,5 +460,63 @@ export const WidgetsProductEditHistory: Story = {
     await canvas.findByText('Design')
     await expect(redo).toHaveAttribute('aria-disabled', 'true')
     await checkEntry('Applied')
+  },
+}
+
+export const WidgetsProductUnsavedChanges: Story = {
+  name: 'Product unsaved changes',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0178/S11',
+    requirements: ['DR58'],
+    controls: { disable: true },
+  },
+  render: () => <ProductDraftTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    saveDrafts.mockClear()
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const edit = async (value: string, next: string) => {
+      const cell = await canvas.findByRole('cell', { name: new RegExp(value) })
+      await userEvent.hover(cell)
+      await userEvent.click(
+        within(cell).getByRole('button', { name: /Edit cell/i }),
+      )
+      const field = await canvas.findByRole('textbox')
+      await userEvent.clear(field)
+      await userEvent.type(field, next + '{Enter}')
+      await canvas.findByRole('cell', { name: new RegExp(next) })
+    }
+    await edit('Research', 'Design')
+    await edit('Engineering', 'Operations')
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Unsaved changes: 2' }),
+    )
+    const panel = within(
+      await body.findByRole('dialog', { name: 'Unsaved changes' }),
+    )
+    const ada = within(await panel.findByRole('group', { name: /Team.*1/i }))
+    const grace = within(await panel.findByRole('group', { name: /Team.*2/i }))
+    await ada.findByText('Research → Design')
+    await grace.findByText('Engineering → Operations')
+    await userEvent.click(ada.getByRole('button', { name: 'Revert' }))
+    await waitFor(() => expect(panel.getAllByRole('group')).toHaveLength(1))
+    await expect(saveDrafts).not.toHaveBeenCalled()
+    await userEvent.click(grace.getByRole('button', { name: 'Apply' }))
+    const trigger = await canvas.findByRole('button', {
+      name: 'Unsaved changes',
+    })
+    await waitFor(() => expect(trigger).toHaveFocus())
+    await canvas.findByRole('cell', { name: /Research/ })
+    await canvas.findByRole('cell', { name: /Operations/ })
+    await expect(saveDrafts.mock.calls).toEqual([
+      [[{ rowId: 'Grace', value: 'Operations' }]],
+    ])
+    await userEvent.click(trigger)
+    await within(await body.findByRole('dialog')).findByText(
+      'No unsaved changes',
+    )
+    await userEvent.keyboard('{Escape}')
   },
 }

@@ -106,7 +106,12 @@ export {
   type ProductFailureLogPanelProps,
   type ProductFailureLogEntry,
 } from './failureLog'
-export { unsavedChanges, type UnsavedChangesOptions } from './unsavedChanges'
+export {
+  unsavedChanges,
+  type UnsavedChangesOptions,
+  type ProductDraftEntry,
+  type ProductUnsavedChangesPanelProps,
+} from './unsavedChanges'
 export {
   editHistory,
   useEditHistory,

@@ -27,7 +27,7 @@ import {
 import { PopupFooter, PopupPanel } from '../../ui/Popup/PopupPanel'
 import { PopupSurface } from '../../ui/Popup/PopupSurface'
 import { announceLabel } from '../../core/announcer'
-import { reportAction, userSourceOf } from '../../core/debugActions'
+import { reportDraftAction as report } from './reportAction'
 import { useLocalization } from '../../core/localization'
 import { useSliceProjection } from '../../core/reactivity'
 import { Bubble } from '../../ui/Bubble'
@@ -61,20 +61,6 @@ export interface UnsavedChangesPopoverProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
-
-/** Действие пульта — в канал действий (ADR 0125). */
-const report = (
-  table: unknown,
-  action: 'show' | 'apply' | 'discard' | 'applyAll' | 'discardAll',
-  draft: Draft | undefined,
-  event: unknown,
-) =>
-  reportAction(table, {
-    plugin: 'unsavedChanges',
-    action,
-    ...(draft ? { detail: { kind: draft.kind, target: draft.target } } : {}),
-    source: userSourceOf(event),
-  })
 
 /** Значение записи: «было → стало»; скринридер читает «Было», «Стало» словами. */
 const ChangeValue = ({ was, now }: { was?: string; now: string }) => {

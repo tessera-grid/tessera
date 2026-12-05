@@ -1,3 +1,10 @@
+import type { ComponentType } from 'react'
+import { commonOptionsOf } from '../../core/commonFeature'
+import { usePluginView } from '../../core/pluginViews'
+import {
+  ProductUnsavedChanges,
+  type ProductUnsavedChangesPanelProps,
+} from './ProductUnsavedChanges'
 /**
  * Кнопка пульта черновиков в тулбаре (ADR 0178, DR11): видна всегда, бабл — число черновиков,
  * которые применимы в этой таблице; без них бабла нет. Поповер — ленивый модуль (ADR 0061).
@@ -26,7 +33,6 @@ const UnsavedChangesPopover = preloadable(() =>
 
 export const UnsavedChangesButton = ({ table }: ToolbarComponentProps) => {
   const labels = useLocalization()
-  const { unsavedChanges: UnsavedChangesIcon } = useIcons()
   const drafted = useSliceProjection(
     table,
     DRAFTS_KEY,
@@ -37,6 +43,31 @@ export const UnsavedChangesButton = ({ table }: ToolbarComponentProps) => {
   )
   // Открытая правка ячейки — тоже несохранённое изменение (ADR 0178, DR18).
   const count = drafted + useOpenDrafts(table)
+  const label = count
+    ? unsavedChangesLabels(labels).unsavedChangesButton(count)
+    : unsavedChangesLabels(labels).unsavedChanges
+  const view = usePluginView<ComponentType<ProductUnsavedChangesPanelProps>>(
+    commonOptionsOf(table).pluginViews,
+    'unsavedChanges/Panel',
+  )
+  return view ? (
+    <ProductUnsavedChanges
+      table={table}
+      view={view}
+      count={count}
+      label={label}
+    />
+  ) : (
+    <BuiltinButton table={table} count={count} label={label} />
+  )
+}
+
+function BuiltinButton({
+  table,
+  count,
+  label,
+}: ToolbarComponentProps & { count: number; label: string }) {
+  const { unsavedChanges: UnsavedChangesIcon } = useIcons()
   const popover = useLazyPopover(
     table,
     UnsavedChangesPopover,
@@ -44,10 +75,6 @@ export const UnsavedChangesButton = ({ table }: ToolbarComponentProps) => {
     true,
     { plugin: 'unsavedChanges' },
   )
-  const label =
-    count > 0
-      ? unsavedChangesLabels(labels).unsavedChangesButton(count)
-      : unsavedChangesLabels(labels).unsavedChanges
   const icon = <UnsavedChangesIcon width={16} height={16} />
   const placeholder = (
     <ToolbarButton
