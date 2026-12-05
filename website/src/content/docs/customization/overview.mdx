@@ -1,10 +1,13 @@
 ---
 title: Customization
+revision: 1
 description: Five levels of customization, from theme tokens to your own widgets.
 sidebar:
   label: Overview
 ---
 
+import { Code } from '@astrojs/starlight/components'
+import components from '../../../../snippets/product-components.tsx?raw'
 import StoryLink from '../../../components/StoryLink.astro'
 
 Pick the level by what you want to control. You can combine levels in one table: for
@@ -15,6 +18,8 @@ example, your app palette, your own checkbox and your own pager.
 The built-in controls fit your product; you need your palette, font and density. Set the
 public CSS variables: color roles, typography, sizes, spacing, radii and shadows. Tessera
 applies them to every element and state.
+
+To keep menus and tooltips in the same palette as one particular table, place a portal host beside the grid inside your theme wrapper. Pass its ref as `portalContainer` to `DataGrid` and scope tokens to `.your-theme .data-grid-theme`. Keep the host outside any scrolling or clipping container.
 
 - <StoryLink id="tessera-customization-theming--playground" label="Theming" />
 - [CSS variables](../css-variables/)
@@ -30,12 +35,7 @@ and action descriptors. The table keeps geometry, virtualization and its built-i
 One product checkbox for rows, the header and the columns menu. Pass your design system's
 components in the `components` prop:
 
-```tsx
-<DataGrid
-  table={table}
-  components={{ Checkbox: ProductCheckbox, IconButton: ProductIconButton }}
-/>
-```
+<Code code={components} lang="tsx" title="ProductGrid.tsx" />
 
 Roles: `Checkbox`, `IconButton`, `Button`, `Switch` and `MenuItemContent`. A missing role
 keeps the built-in control. Tessera passes each adapter its state, accessible name, command,
@@ -44,9 +44,7 @@ Define adapters outside render so the table keeps focus and state.
 
 Give an adapter a static `skeleton` so the loading placeholder matches it:
 
-```tsx
-ProductCheckbox.skeleton = { width: 24, height: 24, radius: 7 }
-```
+`ProductCheckbox.skeleton = { width: 24, height: 24, radius: 7 }`
 
 Plugin authors read the same roles with `useUiComponent(role, fallback)` from
 `@tessera-grid/tessera/ui`.
@@ -61,9 +59,7 @@ Plugin authors read the same roles with `useUiComponent(role, fallback)` from
 One feature needs its own control on top of the shared role. For example, the select-all
 checkbox has its own mixed state:
 
-```tsx
-rowSelection({ components: { HeaderCheckbox: ProductSelectAll } })
-```
+`rowSelection({ components: { HeaderCheckbox: ProductSelectAll } })`
 
 The plugin computes the state and runs the command; your component only draws it.
 
@@ -71,9 +67,12 @@ The plugin computes the state and runs the command; your component only draws it
 
 A pager with a single "Next" button, or view settings in a side panel. You own the layout
 and the interaction inside the widget; Tessera provides the feature's state and commands.
-Today you can build a toolbar from slots; public controllers for search and pagination are
-planned.
+Use `useQuickSearchController(table)` or `usePaginationController(table)` from `@tessera-grid/tessera/plugins`. Each hook exposes `state`, `availability`, `commands` and `status`. For a pager with one button, bind its click to `commands.next` and disable it when `availability.next` is false.
 
+- <StoryLink
+    id="tessera-customization-widgets--components-inline-pagination"
+    label="Inline pagination"
+  />
 - <StoryLink
     id="tessera-customization-widgets--widgets-custom-toolbar"
     label="Custom toolbar"
