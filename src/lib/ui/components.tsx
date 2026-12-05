@@ -24,6 +24,8 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Refresh indicator, mounted for the grid's timed display interval. Use the label as its accessible name. */
+  LinearProgress: { label: string }
   /** Display a status count. Render children as the label to preserve adaptive text and screen reader semantics. */
   StatusBarCount: { full: string; short: string; children: ReactNode }
   /** Contents of a failed data row. Forward retryProps and both handlers to the retry button. */
@@ -75,6 +77,7 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  LinearProgress: createContext<UiComponents['LinearProgress']>(undefined),
   StatusBarCount: createContext<UiComponents['StatusBarCount']>(undefined),
   LoadMoreErrorContent:
     createContext<UiComponents['LoadMoreErrorContent']>(undefined),
@@ -89,12 +92,17 @@ export function useUiRoleSkeleton<K extends keyof UiRoleProps>(
 }
 
 /** Resolve one role in the current grid, including its React portals. */
+export function useOptionalUiComponent<K extends keyof UiRoleProps>(key: K) {
+  const adapter = useContext<UiComponents[K]>(roles[key])
+  return adapter as ComponentType<UiRoleProps[K]> | undefined
+}
+
+/** Resolve a role or use its built-in component. */
 export function useUiComponent<K extends keyof UiRoleProps>(
   key: K,
   fallback: ComponentType<UiRoleProps[K]>,
 ): ComponentType<UiRoleProps[K]> {
-  const adapter = useContext<UiComponents[K]>(roles[key])
-  return (adapter as ComponentType<UiRoleProps[K]> | undefined) ?? fallback
+  return useOptionalUiComponent(key) ?? fallback
 }
 
 export function UiComponentsProvider({
@@ -113,7 +121,11 @@ export function UiComponentsProvider({
                 <roles.StatusBarCount.Provider
                   value={components?.StatusBarCount}
                 >
-                  {children}
+                  <roles.LinearProgress.Provider
+                    value={components?.LinearProgress}
+                  >
+                    {children}
+                  </roles.LinearProgress.Provider>
                 </roles.StatusBarCount.Provider>
               </roles.LoadMoreErrorContent.Provider>
             </roles.MenuItemContent.Provider>

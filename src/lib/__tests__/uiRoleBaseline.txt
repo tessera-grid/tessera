@@ -1,7 +1,6 @@
 grid/Body.tsx | body | LoadMoreError | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 grid/CellFailureMark.tsx | CellFailureMark | CellInvalid | ui/cellControls/CellInvalid.tsx | 4 | штатное представление до миграции потребителя
 grid/CellFailureMark.tsx | CellFailureMark | CellIssue | ui/CellIssue/CellIssue.tsx | 4 | штатное представление до миграции потребителя
-grid/DataGrid.tsx | DataGridView | LinearProgress | ui/LinearProgress/LinearProgress.tsx | 4 | штатное представление до миграции потребителя
 grid/OverlayBodyRow.tsx | OverlayBodyRow | DragCloud | ui/DragCloud/DragCloud.tsx | 6 | штатное представление до миграции потребителя
 grid/OverlayHeadCell.tsx | OverlayHeadCell | DragCloud | ui/DragCloud/DragCloud.tsx | 6 | штатное представление до миграции потребителя
 grid/Shortcuts/Shortcuts.tsx | Shortcuts | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя

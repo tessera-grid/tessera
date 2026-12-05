@@ -1,3 +1,5 @@
+import { ProductRefreshTable } from './demos/MaterialRefreshProgress'
+import { createHeldServer } from './__mocks__/heldServer'
 import { ProductStatusCountsTable } from './demos/MaterialStatusCounts'
 import {
   ProductLoadMoreTable,
@@ -674,5 +676,55 @@ export const WidgetsProductStatusCounts: Story = {
     await waitFor(() =>
       expect(bar).toHaveAttribute('data-status-bar-layout', 'full'),
     )
+  },
+}
+
+const refreshResponse = createHeldServer()
+export const WidgetsProductRefreshProgress: Story = {
+  name: 'Product refresh progress',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0094/S2',
+    requirements: ['GL15'],
+    controls: { disable: true },
+  },
+  render: (_args, { globals }) => (
+    <ProductRefreshTable
+      waitForResponse={globals.catalog ? refreshResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const table = await canvas.findByRole('table')
+    const records = within(table)
+    const version = (name: string, value: string) =>
+      within(records.getByRole('row', { name: new RegExp(name) })).getByRole(
+        'cell',
+        { name: value },
+      )
+    await expect(canvas.queryByRole('progressbar')).toBeNull()
+    refreshResponse.hold()
+    try {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Refresh data' }),
+      )
+      await expect(table).toHaveAttribute('aria-busy', 'true')
+      const progress = await canvas.findByRole('progressbar', {
+        name: 'Loading',
+      })
+      await expect(progress).toBe(
+        canvas.getByTestId('product-refresh-progress'),
+      )
+      await expect(progress).toBeVisible()
+      await expect(version('Events', '7')).toBeVisible()
+      await expect(version('Sessions', '3')).toBeVisible()
+    } finally {
+      refreshResponse.answer(true)
+    }
+    await waitFor(() => expect(version('Events', '8')).toBeVisible())
+    await expect(version('Sessions', '4')).toBeVisible()
+    await expect(table).not.toHaveAttribute('aria-busy', 'true')
+    await waitFor(() => expect(canvas.queryByRole('progressbar')).toBeNull())
   },
 }

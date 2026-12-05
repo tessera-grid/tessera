@@ -47,6 +47,7 @@ export default defineConfig({
       '@base-ui/react/checkbox',
       '@mui/material/Alert',
       '@mui/material/Chip',
+      '@mui/material/LinearProgress',
       '@mui/material/Tooltip',
       '@mui/material/Select',
       '@mui/material/Popover',

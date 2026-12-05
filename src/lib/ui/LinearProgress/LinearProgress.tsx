@@ -3,6 +3,7 @@ import clsx from 'clsx'
 
 import { useIsomorphicLayoutEffect } from '../../util/useIsomorphicLayoutEffect'
 import { useErrorFlash } from '../buttonStates/useErrorFlash'
+import { useOptionalUiComponent } from '../components'
 import { usePresence } from '../usePresence'
 
 import styles from './LinearProgress.module.css'
@@ -24,13 +25,16 @@ interface LinearProgressProps {
  */
 export const LinearProgress = memo(
   ({ label, active = true, errorFlash }: LinearProgressProps) => {
+    const Progress = useOptionalUiComponent('LinearProgress')
     const ref = useRef<HTMLDivElement>(null)
     const phase = useErrorFlash(ref, errorFlash)
     // Повтор начался во время вспышки — красный сразу перетекает в синее свечение.
     const flash = active ? undefined : phase
     const shown = active || flash !== undefined
     // Синее свечение появляется и уходит плавно; под красным — гаснет на вспышку.
-    const glows = usePresence<HTMLDivElement>(active || flash === 'on')
+    const glows = usePresence<HTMLDivElement>(
+      (active && !Progress) || flash === 'on',
+    )
     // Первый кадр слоя — без света: рост идёт переходом от него, и уход посреди роста
     // убывает от текущих значений (LE20).
     const [entering, setEntering] = useState(true)
@@ -55,10 +59,12 @@ export const LinearProgress = memo(
           styles['linear-progress'],
         )}
         data-linear-progress=""
-        role={active ? 'progressbar' : undefined}
-        aria-label={active ? label : undefined}
+        role={active && !Progress ? 'progressbar' : undefined}
+        aria-label={active && !Progress ? label : undefined}
         data-error-flash={flash}
       >
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип берётся из карты компонентов экземпляра. */}
+        {active && Progress && <Progress label={label} />}
         {glows.mounted && (
           <div
             ref={glows.ref}
@@ -83,7 +89,7 @@ export const LinearProgress = memo(
             />
           </div>
         )}
-        {(glows.mounted || shown) && (
+        {(glows.mounted || (active && !Progress) || flash !== undefined) && (
           <div
             className={clsx('data-grid__loader-line', styles.line)}
             data-leaving={(glows.leaving && !flash) || undefined}

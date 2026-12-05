@@ -16,6 +16,7 @@ const ROLE_WRAPPERS = new Set([
   'CellButton',
   'ExpandButton',
   'GroupButton',
+  'LinearProgress',
   'PinButton',
   'RowButton',
   'SimpleCellButton',
@@ -32,7 +33,8 @@ function resolvesRole(declaration: ts.Node): boolean {
     if (
       ts.isCallExpression(node) &&
       ts.isIdentifier(node.expression) &&
-      node.expression.text === 'useUiComponent'
+      (node.expression.text === 'useUiComponent' ||
+        node.expression.text === 'useOptionalUiComponent')
     ) {
       found = true
       return
