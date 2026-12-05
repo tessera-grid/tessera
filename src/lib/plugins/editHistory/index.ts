@@ -7,3 +7,4 @@ export {
   type EditHistoryEntry,
   type EditHistoryState,
 } from './registry'
+export { useEditHistory } from './useEditHistory'

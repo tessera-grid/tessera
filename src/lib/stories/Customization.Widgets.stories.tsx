@@ -1,3 +1,4 @@
+import { ProductHistoryTable } from './demos/MaterialEditHistory'
 import {
   ProductFailureLogTable,
   onJournalArchive,
@@ -409,5 +410,54 @@ export const WidgetsProductFailureLog: Story = {
       await body.findByRole('dialog', { name: 'Error log' }),
     ).findByText('No errors')
     await userEvent.keyboard('{Escape}')
+  },
+}
+
+export const WidgetsProductEditHistory: Story = {
+  name: 'Product edit history',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0222/S14',
+    requirements: ['UD46'],
+    controls: { disable: true },
+  },
+  render: () => <ProductHistoryTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const undo = await canvas.findByRole('button', { name: 'Undo' })
+    const redo = canvas.getByRole('button', { name: 'Redo' })
+    const history = canvas.getByRole('button', { name: 'History' })
+    await expect(undo).toHaveAttribute('aria-disabled', 'true')
+    await expect(redo).toHaveAttribute('aria-disabled', 'true')
+    const cell = await canvas.findByRole('cell', { name: /Research/ })
+    await userEvent.hover(cell)
+    await userEvent.click(
+      within(cell).getByRole('button', { name: /Edit cell/i }),
+    )
+    const field = await canvas.findByRole('textbox')
+    await userEvent.clear(field)
+    await userEvent.type(field, 'Design{Enter}')
+    await canvas.findByText('Design')
+    const checkEntry = async (state: 'Applied' | 'Undone') => {
+      await userEvent.click(history)
+      const dialog = within(
+        await body.findByRole('dialog', { name: 'Edit history' }),
+      )
+      const row = await dialog.findByRole('listitem')
+      await expect(row).toHaveTextContent(state)
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(history).toHaveFocus())
+    }
+    await checkEntry('Applied')
+    await userEvent.click(undo)
+    await canvas.findByText('Research')
+    await expect(undo).toHaveAttribute('aria-disabled', 'true')
+    await checkEntry('Undone')
+    await userEvent.click(redo)
+    await canvas.findByText('Design')
+    await expect(redo).toHaveAttribute('aria-disabled', 'true')
+    await checkEntry('Applied')
   },
 }

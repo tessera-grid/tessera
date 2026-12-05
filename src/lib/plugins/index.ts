@@ -109,6 +109,7 @@ export {
 export { unsavedChanges, type UnsavedChangesOptions } from './unsavedChanges'
 export {
   editHistory,
+  useEditHistory,
   type EditHistoryOptions,
   type AppHistoryEntry,
   type EditHistoryChange,

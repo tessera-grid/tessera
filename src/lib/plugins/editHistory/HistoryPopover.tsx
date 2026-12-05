@@ -10,10 +10,8 @@ import { type KeyboardEvent, useRef, useState } from 'react'
 
 import { Popover } from '@base-ui/react/popover'
 
-import { pluginStateKey } from '../../core/definePlugin'
-import { DRAFTS_KEY } from '../../core/drafts/drafts'
+import { useHistoryUpdates } from './useEditHistory'
 import { useLocalization } from '../../core/localization'
-import { useSlice } from '../../core/reactivity'
 import { Bubble } from '../../ui/Bubble'
 import { useIcons } from '../../ui/icons'
 import { PopupItem } from '../../ui/Popup/PopupItem'
@@ -28,7 +26,6 @@ import { useVirtualizer } from '../../../vendor/tanstack-virtual/react-virtual'
 import {
   type EditHistoryApplied,
   type EditHistoryEntry,
-  ID,
   historyOf,
   rewind,
 } from './history'
@@ -190,8 +187,7 @@ const HistoryList = ({ table }: { table: unknown }) => {
   const own = editHistoryLabels(labels)
   // Срез будит список; записи с подписями — из стека истории. Черновики будят пометку
   // неприменённого (§14).
-  useSlice(table as never, pluginStateKey(ID) as never)
-  useSlice(table as never, DRAFTS_KEY as never)
+  useHistoryUpdates(table)
   const { entries, position, applied } = historyOf(table, labels)
   const locale = (table as { options: { locale?: string } }).options.locale
   const items: Item[] = []
