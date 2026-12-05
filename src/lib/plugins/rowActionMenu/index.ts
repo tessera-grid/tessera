@@ -6,7 +6,7 @@ import { definePlugin } from '../../core/definePlugin'
 import { noSlotActionsReason } from '../../core/pluginDiagnostics'
 import type { ComponentType } from 'react'
 import type { RowActionMenuProps } from '../../core/headerActions/types'
-import { ProductRowMenuHost } from './ProductRowMenu'
+import { ProductRowMenuHost } from '../../shared/ProductActionMenu'
 
 export interface RowActionMenuOptions {
   /** Replace the trigger and popup of the collapsed row menu together. */

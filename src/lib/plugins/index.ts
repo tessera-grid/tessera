@@ -75,7 +75,10 @@ export {
   type HeaderActionMenuOptions,
 } from './headerActionMenu'
 export { rowActionMenu, type RowActionMenuOptions } from './rowActionMenu'
-export type { RowActionMenuProps } from '../core/headerActions/types'
+export type {
+  RowActionMenuProps,
+  HeaderActionMenuProps,
+} from '../core/headerActions/types'
 export type { MenuGroupModel, MenuItemModel } from '../util/menuModel'
 export { pagination, type PaginationOptions } from './pagination'
 export { paginationModel, type PaginationModelOptions } from './paginationModel'

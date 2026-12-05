@@ -3,11 +3,16 @@
  * вносит фичи/слота — лишь объявляет `actionMenu` для слотов заголовка; зона действий
  * грида решает подачу (инлайн/кебаб) поверх дескрипторов SlotAction.
  */
+import type { ComponentType } from 'react'
+import type { HeaderActionMenuProps } from '../../core/headerActions/types'
+import { ProductHeaderMenuHost } from '../../shared/ProductActionMenu'
 import { definePlugin } from '../../core/definePlugin'
 import type { HeaderActionSlot } from '../../core/headerActions'
 import { menuSlotsOf, noSlotActionsReason } from '../../core/pluginDiagnostics'
 
 export interface HeaderActionMenuOptions {
+  /** Replace the trigger and popup of the collapsed header menu together. */
+  components?: { Menu?: ComponentType<HeaderActionMenuProps> }
   enabled?: boolean
   /** `auto` — by threshold; `always` — always. `auto` by default. */
   mode?: 'auto' | 'always'
@@ -22,7 +27,9 @@ export const DEFAULT_HEADER_ACTION_MENU = {
   threshold: 3,
 } as const satisfies HeaderActionMenuOptions
 
-export const headerActionMenu = definePlugin<HeaderActionMenuOptions>()({
+const buildHeaderActionMenu = definePlugin<
+  Omit<HeaderActionMenuOptions, 'components'>
+>()({
   id: 'headerActionMenu',
   diagnose: table =>
     noSlotActionsReason(
@@ -36,3 +43,14 @@ export const headerActionMenu = definePlugin<HeaderActionMenuOptions>()({
     slots: o.slots ?? ['rightHeaderSlot'],
   }),
 })
+
+/** Collapse header actions, optionally presenting them with product components. */
+export function headerActionMenu({
+  components,
+  ...options
+}: HeaderActionMenuOptions = {}) {
+  const entry = buildHeaderActionMenu(options)
+  if (components?.Menu)
+    entry.views = { Menu: components.Menu, MenuHost: ProductHeaderMenuHost }
+  return entry
+}

@@ -6,10 +6,21 @@ import ListItemText from '@mui/material/ListItemText'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import CircularProgress from '@mui/material/CircularProgress'
 import ExpandMore from '@mui/icons-material/ExpandMore'
-import type { RowActionMenuProps } from '../../../plugins'
+import type {
+  HeaderActionMenuProps,
+  RowActionMenuProps,
+} from '../../../plugins'
 
-export function MaterialRowMenu({
-  rowId,
+export function MaterialRowMenu(props: RowActionMenuProps) {
+  return <MaterialActionMenu {...props} owner={props.rowId} />
+}
+
+export function MaterialHeaderMenu(props: HeaderActionMenuProps) {
+  return <MaterialActionMenu {...props} owner={props.columnId} />
+}
+
+function MaterialActionMenu({
+  owner,
   open,
   onOpenChange,
   onIntent,
@@ -20,7 +31,7 @@ export function MaterialRowMenu({
   failed,
   section,
   panel,
-}: RowActionMenuProps) {
+}: Omit<RowActionMenuProps, 'rowId'> & { owner: string }) {
   const anchor = useRef<HTMLButtonElement>(null)
   const id = useId()
   return (
@@ -30,7 +41,7 @@ export function MaterialRowMenu({
         id={id}
         size="small"
         variant="outlined"
-        aria-label={'Actions · ' + label + ' — ' + rowId}
+        aria-label={'Actions · ' + label + ' — ' + owner}
         aria-haspopup="menu"
         aria-expanded={open}
         color={failed ? 'error' : 'primary'}
@@ -63,6 +74,8 @@ export function MaterialRowMenu({
               <MenuItem
                 key={group.key + '/' + item.key}
                 disabled={item.disabled}
+                selected={item.active}
+                aria-current={item.active || undefined}
                 aria-busy={item.pending}
                 onFocus={item.preload}
                 onPointerEnter={item.preload}

@@ -2,14 +2,19 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import { useCreateTable, DataGrid } from '../../index'
-import { pagination, usePaginationController } from '../../plugins'
+import {
+  columnSorting,
+  headerActionMenu,
+  pagination,
+  usePaginationController,
+} from '../../plugins'
 import { CustomToolbarTable } from './demos/CustomToolbarTable'
 import { NestedSelectTable } from './demos/NestedSelectTable'
 import {
   AsyncRowActionTable,
   requestArchive,
 } from './demos/AsyncRowActionTable'
-import { MaterialRowMenu } from './demos/MaterialRowMenu'
+import { MaterialHeaderMenu, MaterialRowMenu } from './demos/MaterialRowMenu'
 
 /**
  * Whole widgets of the product: own controls built from the table's public state and
@@ -65,6 +70,71 @@ export const WidgetsProductRowMenu: Story = {
     )
     await expect(requestArchive).toHaveBeenCalledTimes(1)
     await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+  },
+}
+
+function ProductHeaderMenuTable() {
+  const table = useCreateTable({
+    columns,
+    data: people,
+    getRowId: row => row.id,
+    plugins: [
+      columnSorting(),
+      headerActionMenu({
+        mode: 'always',
+        components: { Menu: MaterialHeaderMenu },
+      }),
+    ],
+  })
+  return <DataGrid table={table} height={240} />
+}
+
+export const WidgetsProductHeaderMenu: Story = {
+  name: 'Product column action menu',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0246/S2',
+    requirements: ['PRM3'],
+    controls: { disable: true },
+  },
+  render: () => <ProductHeaderMenuTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const header = await canvas.findByRole('columnheader', { name: /Name/ })
+    const trigger = within(header).getByRole('button', {
+      name: /Column options/,
+    })
+    await userEvent.click(trigger)
+    const first = within(await body.findByRole('menu'))
+    const descending = await first.findByRole('menuitem', {
+      name: 'Sort descending',
+    })
+    await expect(descending).not.toHaveAttribute('aria-current')
+    await userEvent.click(descending)
+    await waitFor(() => expect(body.queryByRole('menu')).toBeNull())
+    await waitFor(() =>
+      expect(header).toHaveAttribute('aria-sort', 'descending'),
+    )
+    await expect(
+      canvas
+        .getAllByRole('cell', {
+          name: /Ada Lovelace|Annie Easley|Grace Hopper/,
+        })
+        .map(cell => cell.textContent),
+    ).toEqual(['Grace Hopper', 'Annie Easley', 'Ada Lovelace'])
+    await userEvent.click(trigger)
+    const reopened = within(await body.findByRole('menu'))
+    await expect(
+      await reopened.findByRole('menuitem', { name: 'Sort descending' }),
+    ).toHaveAttribute('aria-current', 'true')
+    await expect(
+      reopened.getByRole('menuitem', { name: 'Sort ascending' }),
+    ).not.toHaveAttribute('aria-current')
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body.queryByRole('menu')).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
   },
 }

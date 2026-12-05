@@ -189,17 +189,20 @@ const InlinePlaceholder = ({
 }
 
 type MenuProps = Pick<ActionMenuProps, 'actions' | 'context' | 'variant'>
-const RowMenu = (props: MenuProps) => {
+const PluginActionMenu = (props: MenuProps) => {
   const Host = usePluginView<ComponentType<MenuProps>>(
     commonOptionsOf(props.context.table).pluginViews,
-    'rowActionMenu/MenuHost',
+    props.variant === 'row'
+      ? 'rowActionMenu/MenuHost'
+      : 'headerActionMenu/MenuHost',
   )
   // eslint-disable-next-line react-hooks/static-components -- ADR 0246: плагин передаёт стабильный тип компонента.
   return Host ? <Host {...props} /> : <BuiltinActionMenu {...props} />
 }
+
 export const ActionMenu = (props: MenuProps) =>
-  props.variant === 'row' ? (
-    <RowMenu {...props} />
+  props.variant === 'row' || props.context.header ? (
+    <PluginActionMenu {...props} />
   ) : (
     <BuiltinActionMenu {...props} />
   )

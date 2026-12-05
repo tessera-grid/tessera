@@ -6,14 +6,13 @@
 import type { MouseEvent, ReactNode, RefObject } from 'react'
 import type { MenuGroupModel } from '../../util/menuModel'
 
-/** Resolved commands and navigation of a collapsed row menu (ADR 0246). */
-export interface RowActionMenuProps {
-  rowId: string
+/** Resolved commands and navigation of a collapsed action menu (ADR 0246). */
+interface ProductActionMenuProps {
   label: string
   open: boolean
   pending: boolean
   failed: boolean
-  /** Open or dismiss the current row's menu and its availability session. */
+  /** Open or dismiss the current menu and its availability session. */
   onOpenChange: (open: boolean) => void
   onIntent: () => void
   onLeave: () => void
@@ -29,6 +28,16 @@ export interface RowActionMenuProps {
   /** A plugin-provided action panel to host in the product surface. */
   panel: ReactNode
   initialFocusRef: RefObject<HTMLElement | null>
+}
+
+/** Product menu for the actions of one row. */
+export interface RowActionMenuProps extends ProductActionMenuProps {
+  rowId: string
+}
+
+/** Product menu for the actions of one column header. */
+export interface HeaderActionMenuProps extends ProductActionMenuProps {
+  columnId: string
 }
 
 import type { TableLabels } from '../../core/localization'
