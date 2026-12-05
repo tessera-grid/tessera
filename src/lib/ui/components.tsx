@@ -5,6 +5,8 @@ import {
   type ComponentType,
   type Context,
   type PropsWithChildren,
+  type KeyboardEventHandler,
+  type MouseEventHandler,
   type Ref,
   type ReactNode,
 } from 'react'
@@ -22,6 +24,16 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Contents of a failed data row. Forward retryProps and both handlers to the retry button. */
+  LoadMoreErrorContent: {
+    title: string
+    reason?: string
+    retryLabel: string
+    onRetry: MouseEventHandler<HTMLButtonElement>
+    onRetryKeyDown?: KeyboardEventHandler<HTMLButtonElement>
+    /** Grid navigation attributes for the focusable retry button. */
+    retryProps?: Record<string, string>
+  }
   MenuItemContent: PropsWithChildren<{
     icon?: ReactNode
     label?: ReactNode
@@ -61,6 +73,8 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  LoadMoreErrorContent:
+    createContext<UiComponents['LoadMoreErrorContent']>(undefined),
   MenuItemContent: createContext<UiComponents['MenuItemContent']>(undefined),
 }
 
@@ -90,7 +104,11 @@ export function UiComponentsProvider({
         <roles.Button.Provider value={components?.Button}>
           <roles.Switch.Provider value={components?.Switch}>
             <roles.MenuItemContent.Provider value={components?.MenuItemContent}>
-              {children}
+              <roles.LoadMoreErrorContent.Provider
+                value={components?.LoadMoreErrorContent}
+              >
+                {children}
+              </roles.LoadMoreErrorContent.Provider>
             </roles.MenuItemContent.Provider>
           </roles.Switch.Provider>
         </roles.Button.Provider>

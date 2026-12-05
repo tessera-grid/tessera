@@ -1,3 +1,7 @@
+import {
+  ProductLoadMoreTable,
+  requestNextPage,
+} from './demos/MaterialLoadMoreError'
 import { ProductViewSettingsTable } from './demos/MaterialViewSettings'
 import { ProductDraftTable, saveDrafts } from './demos/MaterialUnsavedChanges'
 import { ProductHistoryTable } from './demos/MaterialEditHistory'
@@ -567,5 +571,50 @@ export const WidgetsProductViewSettings: Story = {
     await close()
     await canvas.findByRole('columnheader', { name: 'Team' })
     await canvas.findByRole('cell', { name: 'Research' })
+  },
+}
+
+export const WidgetsProductLoadMoreError: Story = {
+  name: 'Product load error and retry',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0081/S4',
+    requirements: ['IS21'],
+    controls: { disable: true },
+  },
+  beforeEach: () => {
+    requestNextPage.mockClear()
+  },
+  render: () => <ProductLoadMoreTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const alert = within(await canvas.findByRole('alert'))
+    await alert.findByText('The next page is temporarily unavailable.')
+    const original = await canvas.findByRole('gridcell', {
+      name: 'Ada Lovelace',
+    })
+    const priorCalls = requestNextPage.mock.calls.length
+    await expect(requestNextPage).toHaveBeenLastCalledWith(2)
+    const lastCell = canvas.getByRole('gridcell', { name: 'Grace Hopper' })
+    const retry = alert.getByRole('button', { name: 'Retry' })
+    await userEvent.click(lastCell)
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(retry).toHaveFocus())
+    await userEvent.keyboard('{ArrowUp}')
+    await waitFor(() => expect(lastCell).toHaveFocus())
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    await expect(original).toBeVisible()
+    await canvas.findByRole('gridcell', { name: 'Mary Jackson' })
+    for (const name of [
+      'Ada Lovelace',
+      'Grace Hopper',
+      'Annie Easley',
+      'Mary Jackson',
+    ]) {
+      await expect(canvas.getAllByRole('gridcell', { name })).toHaveLength(1)
+    }
+    await expect(canvas.queryByRole('alert')).toBeNull()
+    await expect(requestNextPage.mock.calls.slice(priorCalls)).toEqual([[2]])
   },
 }

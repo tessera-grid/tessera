@@ -3,11 +3,9 @@
  * конце таблицы, серверная модель — на месте отказавшего блока. Блок — по центру видимой
  * ширины области прокрутки.
  */
-import { useUiComponent } from '../components'
+import { useUiComponent, type UiRoleProps } from '../components'
 import {
   type CSSProperties,
-  type KeyboardEventHandler,
-  type MouseEventHandler,
   type Ref,
   useEffect,
   useRef,
@@ -21,14 +19,7 @@ import { assignRef } from '../assignRef'
 
 import styles from './LoadMoreError.module.css'
 
-export interface LoadMoreErrorProps {
-  title: string
-  reason?: string
-  retryLabel: string
-  onRetry: MouseEventHandler<HTMLButtonElement>
-  onRetryKeyDown?: KeyboardEventHandler<HTMLButtonElement>
-  /** Атрибуты кнопки повтора: метка клавиатурной навигации. */
-  retryProps?: Record<string, string>
+export type LoadMoreErrorProps = UiRoleProps['LoadMoreErrorContent'] & {
   ariaRowIndex?: number
   colSpan?: number
   /** Ячейка — `gridcell` под клавиатурной навигацией. */
@@ -50,15 +41,7 @@ export const LoadErrorBlock = ({
   onRetryKeyDown,
   retryProps,
   testId,
-}: Pick<
-  LoadMoreErrorProps,
-  | 'title'
-  | 'reason'
-  | 'retryLabel'
-  | 'onRetry'
-  | 'onRetryKeyDown'
-  | 'retryProps'
-> & { testId?: string }) => {
+}: UiRoleProps['LoadMoreErrorContent'] & { testId?: string }) => {
   const Button = useUiComponent('Button', BuiltinButton)
   const { loadMoreFailed: FailedIcon, retry: RetryIcon } = useIcons()
   return (
@@ -111,6 +94,7 @@ export const LoadMoreError = ({
   className,
   testId,
 }: LoadMoreErrorProps) => {
+  const Content = useUiComponent('LoadMoreErrorContent', LoadErrorBlock)
   const ownRef = useRef<HTMLDivElement>(null)
 
   // Блок ошибки — по центру видимой ширины области прокрутки, а не всей таблицы.
@@ -153,7 +137,8 @@ export const LoadMoreError = ({
             : undefined
         }
       >
-        <LoadErrorBlock
+        {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип берётся из карты компонентов экземпляра. */}
+        <Content
           title={title}
           reason={reason}
           retryLabel={retryLabel}

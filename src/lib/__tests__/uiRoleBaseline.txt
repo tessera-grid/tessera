@@ -181,7 +181,6 @@ ui/IconButton/IconButton.tsx | IconButton | Tooltip | ui/Tooltip/Tooltip.tsx | 4
 ui/IconButton/IconButton.tsx | SimpleIconButton | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/IconButton/IconButton.tsx | button | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 ui/LoadMoreError/LoadMoreError.tsx | LoadErrorBlock | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
-ui/LoadMoreError/LoadMoreError.tsx | LoadMoreError | LoadErrorBlock | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 ui/Popup/HandleMenuPopup.tsx | HandleMenuPopup | MenuSections | ui/Popup/MenuSections.tsx | 4 | штатное представление до миграции потребителя
 ui/Popup/HandleMenuPopup.tsx | HandleMenuPopup | PopupGroup | ui/Popup/PopupGroup.tsx | 4 | штатное представление до миграции потребителя
 ui/Popup/HandleMenuPopup.tsx | HandleMenuPopup | PopupGroup | ui/Popup/PopupGroup.tsx | 4 | штатное представление до миграции потребителя
