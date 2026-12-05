@@ -541,7 +541,7 @@ export const WidgetsProductViewSettings: Story = {
   globals: { palette: 'mui' },
   parameters: {
     scenario: '0215/S5',
-    requirements: ['VW23'],
+    requirements: ['VW23', 'VW24'],
     controls: { disable: true },
   },
   render: () => <ProductViewSettingsTable />,
@@ -560,6 +560,17 @@ export const WidgetsProductViewSettings: Story = {
     }
     await canvas.findByRole('columnheader', { name: 'Team' })
     const menu = await open()
+    const visibleSections = () =>
+      menu.getAllByRole('menuitem').map(item => item.getAttribute('aria-label'))
+    await expect(visibleSections()).toEqual(['Sorting', 'Columns', 'Search'])
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Search' }))
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: /Clear search/ }),
+    )
+    await waitFor(() =>
+      expect(visibleSections()).toEqual(['Sorting', 'Columns']),
+    )
+    await userEvent.click(menu.getByRole('menuitem', { name: 'Columns' }))
     await expect(
       menu.getByRole('menuitemcheckbox', { name: 'Name' }),
     ).toHaveAttribute('aria-disabled', 'true')
@@ -575,8 +586,12 @@ export const WidgetsProductViewSettings: Story = {
     )
     await expect(canvas.queryByRole('cell', { name: 'Research' })).toBeNull()
     const reopened = await open()
+    await userEvent.click(reopened.getByRole('menuitem', { name: 'Columns' }))
     await userEvent.click(
-      reopened.getByRole('menuitemcheckbox', { name: 'Team', checked: false }),
+      await body.findByRole('menuitemcheckbox', {
+        name: 'Team',
+        checked: false,
+      }),
     )
     await close()
     await canvas.findByRole('columnheader', { name: 'Team' })

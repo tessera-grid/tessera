@@ -72,6 +72,7 @@ export type { RowSource, RowWindow } from './lib/core/rowSource'
 
 // Реактивность: подписки на состояние идут через атомы TanStack Store.
 export { useSlice, useTableState } from './lib/core/reactivity'
+export { useVisibleViewSettingsSections } from './lib/core/useVisibleViewSettingsSections'
 
 // Запись плагина, которую задаёт автор (ADR 0164).
 export type { TablePlugin } from './lib/core/features'
@@ -183,6 +184,7 @@ export {
 
 export {
   type TableLabels,
+  useLocalization,
   type LabelDictionary,
   type LabelSet,
   type PluginLabels,

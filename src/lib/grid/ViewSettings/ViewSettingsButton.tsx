@@ -6,13 +6,9 @@
 import type { ToolbarComponentProps } from '../../core/createSlots'
 import { useLazyPopover } from '../../core/lazyOpening'
 import { useLocalization } from '../../core/localization'
-import { useTableState } from '../../core/reactivity'
+import { useVisibleViewSettingsSections } from '../../core/useVisibleViewSettingsSections'
 import { showColumnControlSkeleton } from '../../core/skeletonOptions'
 import { dataColumnsOf } from '../../core/stubs'
-import {
-  shownViewSettingsSections,
-  viewSettingsSectionsOf,
-} from '../../core/viewSettings'
 import { useIcons } from '../../ui/icons'
 import { ToolbarButton, ToolbarSkeleton } from '../../ui/ToolbarButton'
 import { preloadable } from '../../util/preloadable'
@@ -21,19 +17,10 @@ const ViewSettingsPopover = preloadable(() =>
   import('./ViewSettingsPopover').then(module => module.ViewSettingsPopover),
 )
 
-/** Срезы, на которые подписаны разделы: кнопку будят только они (VW11). */
-const slicesOf = (table: unknown) => [
-  ...new Set(viewSettingsSectionsOf(table).flatMap(section => section.slices)),
-]
-
 export const ViewSettingsButton = ({ table }: ToolbarComponentProps) => {
   const labels = useLocalization()
   const { viewSettings: ViewIcon } = useIcons()
-  const slices = slicesOf(table)
-  useTableState(table, state =>
-    slices.map(slice => (state as unknown as Record<string, unknown>)[slice]),
-  )
-  const active = shownViewSettingsSections(table).filter(section =>
+  const active = useVisibleViewSettingsSections(table).filter(section =>
     section.active(table),
   ).length
   const label =

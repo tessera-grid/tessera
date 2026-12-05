@@ -90,10 +90,10 @@ export const viewSettingsSectionsOf = (
 }
 
 /** Видимые разделы: строки первого уровня. */
-export const shownViewSettingsSections = (table: unknown) =>
-  viewSettingsSectionsOf(table).filter(
-    section => section.visible?.(table) ?? true,
-  )
+export const shownViewSettingsSections = (
+  table: unknown,
+  sections = viewSettingsSectionsOf(table),
+) => sections.filter(section => section.visible?.(table) ?? true)
 
 /** Кнопка «Настройки вида» есть: есть разделы, тулбар не запрещён, место не снято (VW1). */
 export const viewSettingsShown = (table: unknown) => {
