@@ -1,3 +1,4 @@
+import { ProductFilterStatusTable } from './demos/MaterialFilterStatus'
 import { ProductCellIssueTable } from './demos/MaterialCellIssue'
 import { ProductInitialSkeletonTable } from './demos/MaterialInitialSkeleton'
 import { ProductRefreshTable } from './demos/MaterialRefreshProgress'
@@ -850,5 +851,55 @@ export const WidgetsProductCellIssue: Story = {
       ).toBeNull(),
     )
     await expect(cell).not.toHaveAttribute('aria-invalid')
+  },
+}
+
+export const WidgetsProductFilterStatus: Story = {
+  name: 'Product filter status',
+  globals: { palette: 'mui' },
+  parameters: {
+    scenario: '0116/S2',
+    requirements: ['SA21'],
+    controls: { disable: true },
+  },
+  render: () => <ProductFilterStatusTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const header = await canvas.findByRole('columnheader', { name: /Name/ })
+    const openFilter = async () => {
+      await userEvent.hover(header)
+      await userEvent.click(
+        within(header).getByRole('button', { name: /filter/i }),
+      )
+      return within(await body.findByTestId('filter-panel'))
+    }
+    const panel = await openFilter()
+    await userEvent.type(await panel.findByTestId('filter-value'), 'Alice')
+    await userEvent.click(panel.getByTestId('filter-apply'))
+    const reason = 'The filter service is unavailable.'
+    const indicator = await panel.findByRole('img', { name: reason })
+    await expect(indicator).toBeVisible()
+    await expect(
+      within(indicator).getByTestId('ReportProblemIcon'),
+    ).toBeVisible()
+    await userEvent.hover(indicator)
+    await expect(
+      await body.findByRole('tooltip', { name: reason }),
+    ).toBeVisible()
+    await userEvent.unhover(indicator)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body.queryByTestId('filter-panel')).toBeNull())
+    await expect(canvas.getByText('Bob 1')).toBeVisible()
+    await userEvent.click(canvas.getByTestId('load-error-retry'))
+    await waitFor(() => expect(canvas.queryByText('Bob 1')).toBeNull())
+    await expect(canvas.getByText('Alice 0')).toBeVisible()
+    await expect(canvas.getByText('Alice 7')).toBeVisible()
+    const applied = await openFilter()
+    await expect(await applied.findByTestId('filter-value')).toHaveValue(
+      'Alice',
+    )
+    await expect(applied.queryByTestId('filter-failure')).toBeNull()
   },
 }

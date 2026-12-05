@@ -4,19 +4,20 @@
  */
 import type { ReactNode } from 'react'
 
+import { useUiComponent } from '../components'
 import { Tooltip } from '../Tooltip'
 
 import styles from './StatusIcon.module.css'
 
 export interface StatusIconProps {
-  /** Причина: доступное имя и тултип. */
+  /** Reason displayed in the tooltip and exposed as the accessible name. */
   reason: string
   icon: ReactNode
   tone?: 'error' | 'neutral'
   'data-testid'?: string
 }
 
-export const StatusIcon = ({
+const BuiltinStatusIcon = ({
   reason,
   icon,
   tone = 'error',
@@ -35,3 +36,9 @@ export const StatusIcon = ({
     </span>
   </Tooltip>
 )
+
+export function StatusIcon(props: StatusIconProps) {
+  const Indicator = useUiComponent('StatusIcon', BuiltinStatusIcon)
+  // eslint-disable-next-line react-hooks/static-components -- ADR 0243: роль задаёт экземпляр таблицы.
+  return <Indicator {...props} />
+}

@@ -11,7 +11,6 @@ grid/ViewSettings/ViewSettingsButton.tsx | ViewSettingsButton | ToolbarSkeleton 
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | Bubble | ui/Bubble/Bubble.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | PopupEntry | ui/Popup/PopupEntry.tsx | 4 | штатное представление до миграции потребителя
-grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | StatusIcon | ui/StatusIcon/StatusIcon.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionPanel | LoadErrorBlock | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionPanel | PopupSkeletonRows | ui/Popup/PopupSkeletonRows.tsx | 4 | штатное представление до миграции потребителя
@@ -59,7 +58,6 @@ plugins/columnFiltering/DateFilterPanel.tsx | DateFilterPanel | PopupPanel | ui/
 plugins/columnFiltering/DateFilterPanel.tsx | DateFilterPanel | Radio | ui/Radio/Radio.tsx | 5 | штатное представление до миграции потребителя
 plugins/columnFiltering/DateFilterPanel.tsx | timeField | TimeField | ui/Calendar/TimeField.tsx | 5 | штатное представление до миграции потребителя
 plugins/columnFiltering/FilterFailure.tsx | FilterFailure | PopupFooter | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
-plugins/columnFiltering/FilterFailure.tsx | mark | StatusIcon | ui/StatusIcon/StatusIcon.tsx | 4 | штатное представление до миграции потребителя
 plugins/columnFiltering/FilterPanel.tsx | BooleanPanel | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
 plugins/columnFiltering/FilterPanel.tsx | BooleanPanel | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 plugins/columnFiltering/FilterPanel.tsx | BooleanPanel | Radio | ui/Radio/Radio.tsx | 5 | штатное представление до миграции потребителя
@@ -193,7 +191,7 @@ ui/Popup/PopupPanel.tsx | PopupPanel | PopupFooter | ui/Popup/PopupPanel.tsx | 4
 ui/Popup/PopupPanel.tsx | PopupPanel | PopupLevelTitle | ui/Popup/PopupLevels.tsx | 4 | штатное представление до миграции потребителя
 ui/Question/Question.tsx | Question | Alert | ui/Alert/Alert.tsx | 4 | штатное представление до миграции потребителя
 ui/Segments/Segments.tsx | Segments | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
-ui/StatusIcon/StatusIcon.tsx | StatusIcon | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
+ui/StatusIcon/StatusIcon.tsx | BuiltinStatusIcon | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Stub/Stub.tsx | Stub | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/buttonStates/useButtonStates.ts | useButtonStates | PendingArc | ui/buttonStates/PendingArc.tsx | 4 | штатное представление до миграции потребителя
 ui/buttonStates/useButtonStates.ts | usePendingControl | PendingArc | ui/buttonStates/PendingArc.tsx | 4 | штатное представление до миграции потребителя

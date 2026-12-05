@@ -46,6 +46,7 @@ export default defineConfig({
       '@base-ui/react/combobox',
       '@base-ui/react/checkbox',
       '@mui/material/Alert',
+      '@mui/material/Box',
       '@mui/material/Chip',
       '@mui/material/LinearProgress',
       '@mui/material/Skeleton',

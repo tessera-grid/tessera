@@ -10,6 +10,7 @@ import {
   type Ref,
   type ReactNode,
 } from 'react'
+import type { StatusIconProps } from './StatusIcon/StatusIcon'
 import type { CellIssueProps } from './CellIssue/CellIssue'
 import type { Checkbox } from './Checkbox/Checkbox'
 import type { IconButton } from './IconButton'
@@ -26,6 +27,8 @@ export interface UiRoleProps {
   }
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
+  /** Focusable status indicator named by its reason. */
+  StatusIcon: StatusIconProps
   /** Cell issue trigger and presentation of its reason, details and commands. */
   CellIssue: CellIssueProps
   /** Loading placeholder. Forward dimensions, class and style to its root. */
@@ -83,6 +86,7 @@ const roles: RoleContexts = {
   IconButton: createContext<UiComponents['IconButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
+  StatusIcon: createContext<UiComponents['StatusIcon']>(undefined),
   CellIssue: createContext<UiComponents['CellIssue']>(undefined),
   Skeleton: createContext<UiComponents['Skeleton']>(undefined),
   LinearProgress: createContext<UiComponents['LinearProgress']>(undefined),
@@ -134,7 +138,11 @@ export function UiComponentsProvider({
                   >
                     <roles.Skeleton.Provider value={components?.Skeleton}>
                       <roles.CellIssue.Provider value={components?.CellIssue}>
-                        {children}
+                        <roles.StatusIcon.Provider
+                          value={components?.StatusIcon}
+                        >
+                          {children}
+                        </roles.StatusIcon.Provider>
                       </roles.CellIssue.Provider>
                     </roles.Skeleton.Provider>
                   </roles.LinearProgress.Provider>

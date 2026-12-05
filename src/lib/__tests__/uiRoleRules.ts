@@ -24,6 +24,7 @@ const ROLE_WRAPPERS = new Set([
   'Skeleton',
   'SortButton',
   'StatusBarCount',
+  'StatusIcon',
   'ToolbarButton',
 ])
 
