@@ -41,6 +41,7 @@ interface MenuSectionsProps<TAction> {
   sections: MenuSectionsModel<TAction>
   /** Подпись строки «назад» к разделу выше. */
   backLabel: string
+  panelFocus?: RefObject<HTMLElement | null>
   /** Подпись строки отказа загрузки раздела. */
   failedLabel: string
   onBack: (event: MouseEvent<HTMLElement>) => void
@@ -53,6 +54,7 @@ const SKELETON_ROWS = 3
 export const MenuSections = <TAction,>({
   sections,
   backLabel,
+  panelFocus,
   failedLabel,
   onBack,
   children,
@@ -71,6 +73,7 @@ export const MenuSections = <TAction,>({
     if (!direction) return
     const current = levelRef.current
     const target =
+      panelFocus?.current ||
       (returnTo &&
         current?.querySelector<HTMLElement>(
           `[data-action-id="${CSS.escape(returnTo)}"]`,
@@ -78,13 +81,13 @@ export const MenuSections = <TAction,>({
       current?.querySelector<HTMLElement>(
         ':is([role="menuitem"], [role="menuitemcheckbox"]):not([data-menu-back])',
       ) ||
-      current?.querySelector<HTMLElement>('[role="menuitem"]')
+      current?.querySelector<HTMLElement>('[data-menu-back]')
     // Кадром позже: Base UI после смены списка подсвечивает пункт по прежнему номеру.
     const frame = requestAnimationFrame(() =>
       target?.focus({ preventScroll: true }),
     )
     return () => cancelAnimationFrame(frame)
-  }, [levelKey, direction, returnTo, levelRef, loaded])
+  }, [levelKey, direction, returnTo, levelRef, panelFocus, level.items.status])
 
   const error = level.items.status === 'failed' ? level.items.error : undefined
   const errorText = error === undefined ? undefined : rejectionText(error)
@@ -110,7 +113,13 @@ export const MenuSections = <TAction,>({
         {depth > 0 && (
           <PopupItem
             wrap
-            render={<Menu.Item closeOnClick={false} onClick={onBack} />}
+            render={
+              panelFocus ? (
+                <button type="button" onClick={onBack} />
+              ) : (
+                <Menu.Item closeOnClick={false} onClick={onBack} />
+              )
+            }
             className={levelStyles.heading}
             aria-label={backLabel}
             data-menu-back=""
@@ -118,33 +127,35 @@ export const MenuSections = <TAction,>({
             label={level.title}
           />
         )}
-        {level.items.status === 'loading' && (
-          <PopupSkeletonRows count={SKELETON_ROWS} data-menu-skeleton="" />
-        )}
-        {level.items.status === 'failed' && (
-          <>
-            <Tooltip title={errorText} side="right">
-              <PopupItem
-                wrap
-                render={
-                  <Menu.Item closeOnClick={false} onClick={sections.retry} />
-                }
-                aria-describedby={errorText ? errorId : undefined}
-                data-has-tooltip={errorText ? '' : undefined}
-                data-section-failed=""
-                icon={null}
-                label={failedLabel}
-                end={<PopupItemMark status="failed" />}
-              />
-            </Tooltip>
-            {errorText && (
-              <span id={errorId} hidden>
-                {errorText}
-              </span>
-            )}
-          </>
-        )}
-        {loaded && children(loaded, level.closeOnSelect)}
+        <div data-popup-scroller="">
+          {level.items.status === 'loading' && (
+            <PopupSkeletonRows count={SKELETON_ROWS} data-menu-skeleton="" />
+          )}
+          {level.items.status === 'failed' && (
+            <>
+              <Tooltip title={errorText} side="right">
+                <PopupItem
+                  wrap
+                  render={
+                    <Menu.Item closeOnClick={false} onClick={sections.retry} />
+                  }
+                  aria-describedby={errorText ? errorId : undefined}
+                  data-has-tooltip={errorText ? '' : undefined}
+                  data-section-failed=""
+                  icon={null}
+                  label={failedLabel}
+                  end={<PopupItemMark status="failed" />}
+                />
+              </Tooltip>
+              {errorText && (
+                <span id={errorId} hidden>
+                  {errorText}
+                </span>
+              )}
+            </>
+          )}
+          {loaded && children(loaded, level.closeOnSelect)}
+        </div>
       </div>
     </div>
   )

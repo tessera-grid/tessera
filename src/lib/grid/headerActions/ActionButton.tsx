@@ -7,7 +7,7 @@
 import clsx from 'clsx'
 
 import { useLocalization } from '../../core/localization'
-import { keyboardShortcut, shortcutTitle } from '../../core/keyboardShortcut'
+import { availableShortcut } from '../../core/keyboardShortcut'
 import { logWarn } from '../../util/logger'
 import { useUiComponent } from '../../ui/components'
 import { IconButton as BuiltinIconButton } from '../../ui/IconButton'
@@ -64,6 +64,7 @@ export const ActionButton = ({
     labels,
   )
 
+  const shortcut = availableShortcut(context.table, labels, action.shortcut)
   const button = (
     // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип кнопки берётся из карты экземпляра.
     <IconButton
@@ -78,17 +79,9 @@ export const ActionButton = ({
       disabled={disabled}
       aria-disabled={disabled}
       label={label}
-      tooltip={
-        action.shortcut
-          ? shortcutTitle(context.table, labels, label, action.shortcut)
-          : undefined
-      }
+      tooltip={shortcut ? `${label} · ${shortcut.text}` : undefined}
       aria-label={ariaLabel}
-      aria-keyshortcuts={
-        action.shortcut
-          ? keyboardShortcut(context.table, labels, action.shortcut).aria
-          : undefined
-      }
+      aria-keyshortcuts={shortcut?.aria}
       data-action-id={action.id}
     >
       {action.icon(context)}

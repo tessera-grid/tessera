@@ -116,7 +116,11 @@ const CalendarDropdown = ({
           }
           popup={<Select.Popup />}
         >
-          <Select.List ref={scrollerRef} className={styles.dropdownList}>
+          <Select.List
+            data-popup-scroller=""
+            ref={scrollerRef}
+            className={styles.dropdownList}
+          >
             {options.map(option => (
               <PopupItem
                 key={option.value}

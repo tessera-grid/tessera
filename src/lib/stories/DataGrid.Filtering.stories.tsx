@@ -394,7 +394,7 @@ const searchOnServer = async (root: HTMLElement, signal: AbortSignal) => {
   if (!ready()) await search(root, SEARCH, ready, signal)
 }
 
-/** Пользователь скрывает колонку возраста в разделе «Колонки» «Настроек вида». */
+/** Пользователь скрывает колонку возраста в разделе «Колонки» «Настроек». */
 const hideAge = async (root: HTMLElement, signal: AbortSignal) => {
   const ageBox = () =>
     document.querySelector<HTMLElement>(
@@ -1334,8 +1334,8 @@ const LOOKUP: readonly DemoStoryStep[] = [
   },
   {
     title: {
-      ru: 'Пользователь открыл фильтры в «Настройках вида»',
-      en: 'The user opened filters in the view settings',
+      ru: 'Пользователь открыл фильтры в «Настройках»',
+      en: 'The user opened filters in the settings',
     },
     hint: {
       ru: 'Менеджер в разделе фильтров назван по имени, а не по коду.',

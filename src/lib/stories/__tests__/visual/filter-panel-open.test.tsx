@@ -103,8 +103,12 @@ describe('Фильтр колонки — первое открытие', () => 
       .not.toBeNull()
 
     expect(watch.flat).toEqual([])
+    expect(document.querySelector('[data-menu-back]')).toBeNull()
     await userEvent.keyboard('{Escape}')
     await expect.poll(panel).toBeNull()
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(headCell('created').querySelector('.column-filter__button'))
   })
 
   test('FL39: первое открытие фильтра пунктом кебаба показывает поповер сразу с панелью: ни пустого поповера, ни заглушки загрузки', async () => {
@@ -132,7 +136,16 @@ describe('Фильтр колонки — первое открытие', () => 
       .not.toBeNull()
 
     expect(watch.flat).toEqual([])
+    const back = document.querySelector<HTMLElement>(
+      '[data-menu-level="1"] [data-menu-back]',
+    )!
+    expect(back).toBeTruthy()
+    await humanClick(back)
+    await expect.poll(() => document.activeElement === item()).toBe(true)
+    await userEvent.keyboard('{Enter}')
+    await expect.poll(panel).not.toBeNull()
     await userEvent.keyboard('{Escape}')
     await expect.poll(panel).toBeNull()
+    await expect.poll(() => document.activeElement === item()).toBe(true)
   })
 })

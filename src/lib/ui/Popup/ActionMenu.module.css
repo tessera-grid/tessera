@@ -4,8 +4,8 @@
 
 /* Меню действий (ADR 0024): поверхность — `PopupSurface`, пункты и группы — `PopupItem`, `PopupGroup`. */
 .popup {
-  min-width: 180px;
-  max-width: min(var(--tsr-comp-popup-max-width), calc(100vw - 16px));
+  --_popup-min-width: 180px;
+  --_popup-max-width: var(--tsr-comp-popup-max-width);
 }
 
 /* Разделы меню (ADR 0079): окно следует размеру уровня переходом. */
@@ -23,9 +23,15 @@
   flex-direction: column;
   width: max-content;
   max-width: calc(
-    var(--tsr-comp-popup-max-width) - 2 * var(--tsr-comp-popup-padding)
+    var(--_surface-max-width) - 2 * var(--tsr-comp-popup-surface-padding)
   );
-  min-width: calc(180px - 2 * var(--tsr-comp-popup-padding));
+  min-width: calc(
+    min(
+        var(--tsr-comp-popup-surface-min-width, 180px),
+        var(--_surface-max-width)
+      ) -
+      2 * var(--tsr-comp-popup-surface-padding)
+  );
 }
 
 .ghostHost {

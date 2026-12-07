@@ -19,6 +19,8 @@ export interface PopupNavItemProps extends Omit<
 > {
   icon?: ReactNode
   label: ReactNode
+  /** Secondary line under the label. */
+  caption?: ReactNode
   /** Короткое значение справа. */
   value?: string
   /** Перехода нет: без шеврона и нажатия. */
@@ -30,9 +32,18 @@ export interface PopupNavItemProps extends Omit<
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
+export const PopupNavValue = ({ value }: { value: string }) => (
+  <Tooltip title={value} overflowOnly>
+    <span className={styles.value} data-popup-nav-value="">
+      <span className={styles.valueText}>{value}</span>
+    </span>
+  </Tooltip>
+)
+
 export const PopupNavItem = ({
   icon,
   label,
+  caption,
   value,
   disabled = false,
   chevron = true,
@@ -49,19 +60,14 @@ export const PopupNavItem = ({
     className={clsx(styles.nav, className)}
     icon={icon}
     label={label}
+    caption={caption}
     aria-disabled={disabled || undefined}
     data-disabled={disabled || undefined}
     data-popup-nav-item=""
     onClick={disabled ? undefined : onClick}
     end={chevron && !disabled ? <PopupItemMark status="submenu" /> : undefined}
   >
-    {value !== undefined && (
-      <Tooltip title={value} overflowOnly>
-        <span className={styles.value} data-popup-nav-value="">
-          <span className={styles.valueText}>{value}</span>
-        </span>
-      </Tooltip>
-    )}
+    {value !== undefined && <PopupNavValue value={value} />}
     {children}
   </PopupItem>
 )

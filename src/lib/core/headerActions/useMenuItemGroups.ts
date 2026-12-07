@@ -7,7 +7,7 @@ import { actionDetailOf, actionOwnerOf } from '../actionOwners'
 import { cancelSourceOf } from '../cancellation'
 import { type DebugActionSource, reportAction, sourceOf } from '../debugActions'
 import { useLocalization } from '../localization'
-import { keyboardShortcut } from '../keyboardShortcut'
+import { availableShortcut } from '../keyboardShortcut'
 import {
   type Availability,
   type AvailabilityCheck,
@@ -113,7 +113,14 @@ export const useMenuItemGroups = ({
                 runMenuAction(action, context, event as never)
       const onKeyDown = sections
         ? (event: KeyboardEvent<HTMLElement>) => {
-            if (event.key === 'ArrowRight' && section) {
+            if (
+              event.key === 'ArrowRight' &&
+              withPanel &&
+              slotAction.panelInMenu
+            ) {
+              event.preventDefault()
+              onOpenPanel!(slotAction)
+            } else if (event.key === 'ArrowRight' && section) {
               event.preventDefault()
               sections.enter(action, 'keyboard')
             } else if (event.key === 'ArrowLeft' && sections.back('keyboard')) {
@@ -150,13 +157,11 @@ export const useMenuItemGroups = ({
       // У раздела подсказка — значение перед шевроном, у пункта — вторая строка (ADR 0204, HT5).
       const hint = section ? action.hint?.(context, labels) : undefined
       const caption = section ? undefined : action.hint?.(context, labels)
-      const shortcut = action.shortcut
-        ? keyboardShortcut(
-            (context as { table?: unknown }).table,
-            labels,
-            action.shortcut,
-          )
-        : undefined
+      const shortcut = availableShortcut(
+        (context as { table?: unknown }).table,
+        labels,
+        action.shortcut,
+      )
 
       return {
         key: action.id,
@@ -170,7 +175,7 @@ export const useMenuItemGroups = ({
           // Одиночный пункт: доступность — итог сессии; разворот `menuItems` — свои
           // признаки. Ждущий пункт доступен: его выбор отменяет действие (ADR 0153, §3).
           label: running ? labels.cancelAction(item.label) : item.label,
-          section,
+          section: withPanel && slotAction.panelInMenu ? 'dialog' : section,
           hint,
           shortcut,
           caption,

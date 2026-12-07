@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { type CSSProperties, useCallback, useRef, useState } from 'react'
 
 /**
  * Ширина триггера списка Select, снятая при открытии: попап получает `min-width` с
@@ -18,5 +18,8 @@ export const useTriggerWidth = () => {
     if (open) setWidth(trigger.current?.offsetWidth)
   }, [])
 
-  return { setTrigger, onOpenChange, minWidth: width }
+  const popupStyle = width
+    ? ({ '--_popup-min-width': `${width}px` } as CSSProperties)
+    : undefined
+  return { setTrigger, onOpenChange, minWidth: width, popupStyle }
 }

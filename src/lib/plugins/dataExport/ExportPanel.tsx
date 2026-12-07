@@ -195,69 +195,71 @@ export const ExportPanel = ({
           }
           className={styles.popup}
         >
-          {hasPresets && (
-            <PopupGroup
-              role="group"
-              aria-label={labels.exportPresets}
-              label={labels.exportPresets}
-              labelRender={<span aria-hidden />}
-            >
-              {presets.map(preset => (
-                <PopupItem
-                  key={preset.id}
-                  wrap
-                  render={<button type="button" />}
-                  className={styles.item}
-                  data-testid={`export-preset-${preset.id}`}
-                  onClick={() => model.choosePreset(preset.id)}
-                  label={preset.label}
-                />
-              ))}
-            </PopupGroup>
-          )}
-          {hasFormat && (
-            <FormatGroup
-              divided={hasPresets}
-              label={labels.exportFormat}
-              choices={model.formats}
-              value={settings.format}
-              onChange={format => choose({ ...settings, format })}
+          <div data-popup-scroller="">
+            {hasPresets && (
+              <PopupGroup
+                role="group"
+                aria-label={labels.exportPresets}
+                label={labels.exportPresets}
+                labelRender={<span aria-hidden />}
+              >
+                {presets.map(preset => (
+                  <PopupItem
+                    key={preset.id}
+                    wrap
+                    render={<button type="button" />}
+                    className={styles.item}
+                    data-testid={`export-preset-${preset.id}`}
+                    onClick={() => model.choosePreset(preset.id)}
+                    label={preset.label}
+                  />
+                ))}
+              </PopupGroup>
+            )}
+            {hasFormat && (
+              <FormatGroup
+                divided={hasPresets}
+                label={labels.exportFormat}
+                choices={model.formats}
+                value={settings.format}
+                onChange={format => choose({ ...settings, format })}
+              />
+            )}
+            <AxisGroup
+              divided={hasPresets || hasFormat}
+              label={labels.exportRows}
+              testId="export-axis-rows"
+              choices={model.rows}
+              value={settings.rows}
+              iconOf={value => {
+                const Icon = ROW_ICONS[value as ExportSettings['rows']](icons)
+                return <Icon width={16} height={16} />
+              }}
+              onChange={rows =>
+                choose({ ...settings, rows: rows as ExportSettings['rows'] })
+              }
             />
-          )}
-          <AxisGroup
-            divided={hasPresets || hasFormat}
-            label={labels.exportRows}
-            testId="export-axis-rows"
-            choices={model.rows}
-            value={settings.rows}
-            iconOf={value => {
-              const Icon = ROW_ICONS[value as ExportSettings['rows']](icons)
-              return <Icon width={16} height={16} />
-            }}
-            onChange={rows =>
-              choose({ ...settings, rows: rows as ExportSettings['rows'] })
-            }
-          />
-          <AxisGroup
-            divided
-            label={labels.exportColumns}
-            testId="export-axis-columns"
-            choices={model.columns}
-            value={settings.columns}
-            iconOf={value => {
-              const Icon =
-                value === 'all'
-                  ? icons.exportColumnsAll
-                  : icons.exportColumnsVisible
-              return <Icon width={16} height={16} />
-            }}
-            onChange={columns =>
-              choose({
-                ...settings,
-                columns: columns as ExportSettings['columns'],
-              })
-            }
-          />
+            <AxisGroup
+              divided
+              label={labels.exportColumns}
+              testId="export-axis-columns"
+              choices={model.columns}
+              value={settings.columns}
+              iconOf={value => {
+                const Icon =
+                  value === 'all'
+                    ? icons.exportColumnsAll
+                    : icons.exportColumnsVisible
+                return <Icon width={16} height={16} />
+              }}
+              onChange={columns =>
+                choose({
+                  ...settings,
+                  columns: columns as ExportSettings['columns'],
+                })
+              }
+            />
+          </div>
           <PopupFooter>
             {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
             <Button

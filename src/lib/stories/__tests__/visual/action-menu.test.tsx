@@ -131,7 +131,7 @@ describe('Action menu — header', () => {
     ).toBe(0)
   })
 
-  test('AM13: пункт меню исполняет действие — пиннинг из меню закрепляет столбец, label реактивен', async () => {
+  test('AM13: пункт меню исполняет действие — пиннинг из меню закрепляет столбец, выбор отмечен галочкой', async () => {
     // `always`: включённое действие остаётся в меню (ADR 0156), подпись пункта видна.
     const { container } = await renderHeaderMenu({
       headerActionMenuMode: 'always',
@@ -154,10 +154,14 @@ describe('Action menu — header', () => {
       .poll(() => pinnedCell()?.getAttribute('data-cell-pinned'))
       .toBe('left')
 
-    // Переоткрываем меню того же столбца — подпись стала «Unpin column».
+    // Переоткрываем меню того же столбца — та же подпись отмечена галочкой.
     await userEvent.click(pinnedCell()!.querySelector<HTMLElement>(KEBAB)!)
     await expect
-      .poll(() => menuItemByText(columnPinningLabels(tableLabels).unpin))
+      .poll(() =>
+        menuItemByText(columnPinningLabels(tableLabels).pin)?.querySelector(
+          '[data-popup-item-mark="checked"]',
+        ),
+      )
       .toBeTruthy()
 
     await closeMenu()

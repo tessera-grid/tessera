@@ -30,6 +30,7 @@
   align-items: center;
   min-width: 0;
   max-width: 55%;
+  font-size: var(--tsr-comp-popup-font-size);
   margin-inline-start: auto;
   color: var(--tsr-comp-control-color);
 }

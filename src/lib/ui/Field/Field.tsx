@@ -92,6 +92,7 @@ export const SearchField = ({
   return (
     <div
       className={clsx(styles.search, className)}
+      data-search-field=""
       data-icon={icon ? '' : undefined}
       data-buttons={buttons || undefined}
     >

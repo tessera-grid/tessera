@@ -442,7 +442,11 @@ describe('dataExport — вид панели (ADR 0074)', () => {
   const PRESETS = [
     { id: 'everything', label: 'Everything', rows: 'all' as const },
   ]
-  const groups = () => [...panel()!.children] as HTMLElement[]
+  const groups = () => [
+    ...panel()!.querySelectorAll<HTMLElement>(
+      ':scope > [data-popup-scroller] > *, :scope > [data-popup-footer]',
+    ),
+  ]
   const items = (axis: string) => [
     ...panel()!.querySelectorAll<HTMLElement>(
       `[data-testid="export-axis-${axis}"] [role="radio"]`,
@@ -482,6 +486,19 @@ describe('dataExport — вид панели (ADR 0074)', () => {
     const format = panel()!.querySelector('[data-testid="export-axis-format"]')!
     expect(format.querySelector('[role="radiogroup"]')).not.toBeNull()
     expect(format.querySelectorAll('[role="radio"]')).toHaveLength(2)
+    const surface = panel()!
+    surface.style.setProperty('--tsr-comp-popup-surface-max-height', '220px')
+    const options = surface.querySelector<HTMLElement>('[data-popup-scroller]')!
+    const button = surface.querySelector<HTMLElement>(
+      '[data-testid="export-run"]',
+    )!
+    const top = button.getBoundingClientRect().top
+    options.scrollTop = options.scrollHeight
+    expect(options.scrollTop).toBeGreaterThan(0)
+    expect(button.getBoundingClientRect().top).toBe(top)
+    expect(button.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      surface.getBoundingClientRect().bottom,
+    )
   })
 
   test('EP2: группы как в меню действий — подпись и разделитель, без фона; левые края подписей, иконок и сегментов совпадают', async () => {

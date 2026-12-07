@@ -75,7 +75,7 @@ export const HeaderMenuPlayground: StoryObj<StoryProps> = {
     enableColumnSorting: true,
     enableRowGrouping: true,
     enableColumnSizing: true,
-    dataCount: 60,
+    dataCount: 150,
     containerHeight: '400',
     height: '300',
     maxHeight: '300',
@@ -370,8 +370,8 @@ const ACTIVE: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Пользователь скрыл колонку', en: 'The user hid a column' },
     hint: {
-      ru: 'Число на кнопке «Настройки вида» выросло: теперь включены сортировка, фильтр и скрытые колонки.',
-      en: 'The number on the “View settings” button went up: sorting, a filter, and hidden columns are now on.',
+      ru: 'Число на кнопке «Настройки» выросло: теперь включены сортировка, фильтр и скрытые колонки.',
+      en: 'The number on the “Settings” button went up: sorting, a filter, and hidden columns are now on.',
     },
     enter: withActions(SORT_TWO, FILTER_AGE, HIDE_VISITS),
     states: ['head.activeIndicator'],

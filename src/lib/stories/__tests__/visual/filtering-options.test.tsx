@@ -1,8 +1,8 @@
 import axe from 'axe-core'
 
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 
 import type { ColumnOption } from '../../../core/columnOptions'
 import type { DataMode } from '../../../core/dataMode'
@@ -264,6 +264,70 @@ const chooseOperator = async (operator: string) => {
 }
 
 describe('Фильтр вариантов — панель', () => {
+  test.each([3, 60])(
+    'PK42: высота списка и поиск при числе пунктов %i',
+    async count => {
+      const viewport = { width: innerWidth, height: innerHeight }
+      await page.viewport(1024, 600)
+      onTestFinished(() => page.viewport(viewport.width, viewport.height))
+      const statusOptions = Array.from({ length: count }, (_, i) => ({
+        value: String(i),
+        label: String(i),
+      }))
+      await render(<Grid columns={columnsWith({ statusOptions })} />)
+      await waitForGrid()
+      await openFilter('status')
+      const list = byTestId('filter-options')!
+      const row = option('0')!
+      const input = search()!
+      const popup = list.closest<HTMLElement>('[role="dialog"]')!
+      await expect
+        .poll(() => popup.getAnimations({ subtree: true }).length)
+        .toBe(0)
+      if (count === 3) {
+        expect(list.clientHeight).toBeCloseTo(row.offsetHeight * count, 0)
+      } else {
+        expect(list.clientHeight / popup.offsetHeight).toBeGreaterThanOrEqual(
+          0.6,
+        )
+        expect(list.clientHeight).toBeGreaterThanOrEqual(row.offsetHeight * 5)
+      }
+      popup.style.setProperty('--tsr-comp-popup-surface-min-width', '360px')
+      expect(popup.offsetWidth).toBe(360)
+      popup.style.removeProperty('--tsr-comp-popup-surface-min-width')
+      popup.style.setProperty('--tsr-comp-popup-surface-max-width', '280px')
+      expect(popup.offsetWidth).toBe(280)
+      if (count === 60) {
+        popup.style.setProperty('--tsr-comp-popup-surface-max-height', '300px')
+        await expect.poll(() => popup.offsetHeight).toBe(300)
+        const footer = popup.querySelector<HTMLElement>('[data-popup-footer]')!
+        expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+          popup.getBoundingClientRect().bottom,
+        )
+        const searchTop = input.getBoundingClientRect().top
+        list.scrollTop = list.scrollHeight
+        expect(list.scrollTop).toBeGreaterThan(0)
+        expect(input.getBoundingClientRect().top).toBe(searchTop)
+        list.scrollTop = 0
+      } else {
+        popup.style.setProperty('--tsr-comp-popup-surface-min-height', '300px')
+        expect(popup.offsetHeight).toBe(300)
+        expect(list.clientHeight).toBe(row.offsetHeight * count)
+      }
+      const height = popup.offsetHeight
+      await userEvent.fill(input, '2')
+      await expect
+        .poll(() => option('2')?.querySelector('mark')?.textContent)
+        .toBe('2')
+      await userEvent.fill(input, 'no matching item')
+      await expect.poll(() => row.isConnected).toBe(false)
+      expect(popup.offsetHeight).toBe(height)
+      await userEvent.clear(input)
+      await expect.poll(() => option('0')).not.toBeNull()
+      expect(popup.offsetHeight).toBe(height)
+    },
+  )
+
   test('SF1: типы select и multiSelect и loadOptions колонки или типа дают колонке фильтр вариантов; панель — чек-лист', async () => {
     const first = await render(<Grid />)
     await waitForGrid()
@@ -713,8 +777,10 @@ describe('Фильтр вариантов — подписи и вид', () => {
     expect(search()!.getAttribute('aria-label')).toBe('Найти значение')
     expect(byTestId('filter-select-all')!.textContent).toBe('Выбрать все')
     expect(byTestId('filter-clear-selection')!.textContent).toBe('Снять')
+    const fullHeight = panel()!.offsetHeight
     await userEvent.fill(search()!, 'zzz')
     await expect.poll(() => panel()!.textContent).toContain('Нет значений')
+    expect(panel()!.offsetHeight).toBe(fullHeight)
     const clear = panel()!.querySelector('[aria-label="Очистить"]')!
     expect(clear.querySelector('[data-testid="custom-clear"]')).not.toBeNull()
   })

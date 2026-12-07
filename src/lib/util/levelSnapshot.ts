@@ -19,6 +19,7 @@ export const snapshotLevel = (
   })
   ghost.removeAttribute('data-menu-level')
   ghost.removeAttribute('data-popup-level')
+  ghost.setAttribute('data-popup-level-snapshot', '')
   ghost.setAttribute('aria-hidden', 'true')
   ghost.setAttribute('inert', '')
   ghost.className =
@@ -26,7 +27,16 @@ export const snapshotLevel = (
       ? host.dataset.leaveForward
       : host.dataset.leaveBack) ?? ''
   ghost.style.width = `${current.offsetWidth}px`
+  ghost.style.maxWidth = 'none'
+  ghost.style.height = `${current.offsetHeight}px`
   host.replaceChildren(ghost)
+  // cloneNode копирует разметку, но не позицию прокрутки. Восстанавливаем её до первого кадра.
+  const scrollAreas = '[data-popup-search-results], [data-popup-scroller]'
+  const copies = ghost.querySelectorAll<HTMLElement>(scrollAreas)
+  current.querySelectorAll<HTMLElement>(scrollAreas).forEach((area, index) => {
+    copies[index]!.scrollTop = area.scrollTop
+    copies[index]!.scrollLeft = area.scrollLeft
+  })
   void Promise.all(
     ghost.getAnimations().map(animation => animation.finished),
   ).then(

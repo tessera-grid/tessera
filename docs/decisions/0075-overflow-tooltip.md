@@ -107,7 +107,7 @@
 | S3  | Пользователь читает полный текст с клавиатуры: фокус показывает подсказку, Escape прячет                                             | OT4           | `LongTextKeyboard`     |
 | S4  | Продуктовая подсказка у кнопки и обрезанной ячейки                                                                                   | OT12          | WidgetsProductTooltip  |
 
-S4 — в Customization/Widgets. Остальные истории — в `src/lib/stories/DataGrid.Core.LongText.stories.tsx`
+S4 — в Customization/Components. Остальные истории — в `src/lib/stories/DataGrid.Core.LongText.stories.tsx`
 (`Tessera/DataGrid/Core/Long text`, общий раздел ADR 0075 и ADR 0083).
 
 ## План внедрения

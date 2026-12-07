@@ -71,6 +71,10 @@ export const ActionMenu = ({
     opening.request(
       action,
       () => {
+        if (action.panelInMenu) {
+          sections.enter(action)
+          return
+        }
         panelTakesFocus.current = true
         setPanelAction(action)
         onOpenChange(false)
@@ -113,6 +117,7 @@ export const ActionMenu = ({
           pending={opening.pending}
           failed={opening.failed}
           data-action-menu={variant}
+          data-action-panel-open={panelOpen || undefined}
           data-action-running={kebab.running || undefined}
           onPointerEnter={kebab.intent}
           onFocus={kebab.intent}

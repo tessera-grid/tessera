@@ -4,10 +4,10 @@
  * загрузок открытого меню. Без DOM — модель для `useMenuSections`.
  */
 import { actionOwnerOf, setActionOwner } from '../actionOwners'
-import { declareSectionActions } from '../actions'
+import { declareSectionActions, menuActionLabel } from '../actions'
 import type { TableLabels } from '../localization'
 import { rememberSectionSlot } from './sectionSlots'
-import type { MenuAction } from './types'
+import type { MenuAction, SlotAction } from './types'
 
 export type SectionItems =
   | { status: 'loading' }
@@ -127,6 +127,7 @@ export const loadSection = (
 }
 
 export interface MenuLevelView {
+  panel?: SlotAction['panel']
   /** Действие, чей раздел открыт; у корня — нет. */
   owner?: MenuAction
   title?: string
@@ -152,7 +153,18 @@ export const resolveMenuLevel = (
   for (const id of path) {
     if (level.items.status !== 'done') break
     const owner = level.items.items.find(action => action.id === id)
-    if (!owner?.submenu) break
+    if (!owner) break
+    const action = owner as SlotAction
+    if (action.panelInMenu && action.panel) {
+      return {
+        owner,
+        panel: action.panel,
+        title: menuActionLabel(action, ctx, labels),
+        path: [...level.path, id],
+        items: { status: 'done', items: [] },
+      }
+    }
+    if (!owner.submenu) break
     const nextPath = [...level.path, id]
     const section = owner.submenu(ctx, labels)
     level = {

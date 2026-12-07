@@ -16,7 +16,7 @@ import {
   resolveMenuLevel,
   sectionKey,
 } from './menuSections'
-import type { MenuAction } from './types'
+import type { MenuAction, SlotAction } from './types'
 
 export type SectionDirection = 'forward' | 'back'
 
@@ -58,7 +58,8 @@ export const useMenuSections = (
 
   /** Вход в раздел — сразу; асинхронный раздел до ответа показывает скелет. */
   const enter = (owner: MenuAction, source: DebugActionSource = 'pointer') => {
-    if (!owner.submenu) return
+    const panel = (owner as SlotAction).panelInMenu
+    if (!owner.submenu && !panel) return
     reportAction((context as { table?: unknown }).table, {
       plugin: actionOwnerOf(owner),
       action: 'enterSection',
@@ -66,15 +67,17 @@ export const useMenuSections = (
       source,
     })
     const next = enterSection(level.path, owner.id)
-    const { items } = owner.submenu(context, labels)
-    if (Array.isArray(items)) onSectionItems?.(items)
-    loadSection(owner, sectionKey(next), context, labels, loads)
+    if (owner.submenu) {
+      const { items } = owner.submenu(context, labels)
+      if (Array.isArray(items)) onSectionItems?.(items)
+      loadSection(owner, sectionKey(next), context, labels, loads)
+    }
     snapshot('forward')
     setOrigins([...origins.slice(0, level.path.length), owner.id])
     setDirection('forward')
     setPath(next)
     const table = (context as { table?: unknown }).table
-    if (table) {
+    if (table && owner.submenu) {
       const { title } = owner.submenu(context, labels)
       announceLabel(table, all => all.announceMenuSection(title))
     }

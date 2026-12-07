@@ -79,7 +79,7 @@ const MenuItem = ({
       onPointerEnter={item.preload}
       onFocus={item.preload}
       onKeyDown={item.onKeyDown}
-      aria-haspopup={item.section ? 'menu' : undefined}
+      aria-haspopup={item.section === true ? 'menu' : item.section || undefined}
       // Только у флажка: `role={undefined}` перебил бы роль menuitem от Base UI.
       {...(item.checkbox && {
         role: 'menuitemcheckbox',

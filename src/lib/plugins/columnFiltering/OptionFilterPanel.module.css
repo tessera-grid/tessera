@@ -1,10 +1,12 @@
 /* Фильтр вариантов (ADR 0048): ширина панели и массовые действия над списком кита `Checklist`. */
 .panel {
+  composes: checklistPanel from '../../ui/Popup/Popup.module.css';
   /* Панель лежит в поверхности с полями: ширина поповера — вместе с ними. */
   width: calc(
-    var(--tsr-comp-column-menu-width) - var(--tsr-comp-popup-padding) * 2
+    var(--tsr-comp-column-menu-width) - var(--tsr-comp-popup-surface-padding) *
+      2
   );
-  max-width: calc(100vw - 16px - var(--tsr-comp-popup-padding) * 2);
+  max-width: calc(100vw - 16px - var(--tsr-comp-popup-surface-padding) * 2);
 }
 
 .bulk {

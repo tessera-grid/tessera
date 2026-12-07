@@ -9,8 +9,27 @@
 }
 
 .popup {
+  --_search-ring-space: max(0px, calc(var(--tsr-comp-focus-ring-width) - 1px));
   box-sizing: border-box;
-  padding: var(--tsr-comp-popup-padding);
+  --_surface-max-width: min(
+    var(
+      --tsr-comp-popup-surface-max-width,
+      max(
+        var(--tsr-comp-popup-surface-min-width, 0px),
+        var(--_popup-max-width, 100vw)
+      )
+    ),
+    calc(100vw - 16px)
+  );
+  min-width: min(
+    var(--tsr-comp-popup-surface-min-width, var(--_popup-min-width, 0px)),
+    var(--_surface-max-width)
+  );
+  max-width: var(--_surface-max-width);
+  min-height: var(--tsr-comp-popup-surface-min-height);
+  max-height: var(--tsr-comp-popup-surface-max-height);
+  overflow-y: auto;
+  padding: var(--tsr-comp-popup-surface-padding);
   background-color: var(--tsr-comp-popup-bg);
   color: var(--tsr-comp-popup-color);
   /* Без рамки: поверхность отделяет тень (и в тёмной теме — более светлый фон);
@@ -23,7 +42,13 @@
   outline: var(--tsr-comp-popup-outline);
   outline-offset: -1px;
   transform-origin: var(--transform-origin);
-  transition: var(--tsr-comp-tooltip-transition);
+  transition:
+    var(--tsr-comp-tooltip-transition),
+    width var(--tsr-comp-motion-duration) var(--tsr-comp-motion-easing);
+}
+
+.settingsWidth {
+  width: var(--tsr-comp-column-menu-width);
 }
 
 /*
@@ -84,6 +109,105 @@
   min-width: 0;
 }
 
+/* Верхний предел, а не заданная высота: короткий список занимает ровно своё место.
+ * Девять строк оставляют длинному списку место рядом с поиском и массовыми действиями.
+ * На совсем низком экране оставляем место для этих контролов и краёв поверхности. */
+.checklistPanel {
+  --_popup-results-height: min(
+    var(--tsr-comp-column-menu-max-height),
+    max(35vh, calc(9 * var(--tsr-comp-popup-item-min-height))),
+    max(0px, calc(100dvh - 6 * var(--tsr-comp-popup-item-min-height)))
+  );
+}
+
+/* Одна область для выдачи, ожидания и пустого состояния: поиск не двигает якорь. */
+[data-popup-search-results] {
+  --_results-size: var(
+    --_popup-results-height,
+    min(35vh, var(--tsr-comp-column-menu-max-height))
+  );
+  max-block-size: var(--_results-size);
+  block-size: var(--_search-initial-size, auto);
+  overflow-y: auto;
+}
+
+/* Передаём ограничение высоты через уровни панели до списка. Соседние
+ * элементы (поиск, заголовок, подвал) сохраняют свою высоту. */
+.popup:has(:is([data-popup-search-results], [data-popup-scroller])),
+.popup
+  :where(:has(:is([data-popup-search-results], [data-popup-scroller]))):not(
+    [data-popup-level-snapshot],
+    [data-popup-level-snapshot] *
+  ) {
+  display: flex;
+  flex-direction: column;
+}
+
+.popup :where(:has(:is([data-popup-search-results], [data-popup-scroller]))) {
+  min-block-size: 0;
+}
+
+.popup :where([data-popup-scroller], [data-popup-search-results]) {
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.popup :where([data-popup-level], [data-popup-levels], .panel, .fieldStack) {
+  max-inline-size: 100%;
+}
+
+.popup
+  :where(
+    [data-search-field],
+    [data-popup-footer],
+    [data-popup-level-back],
+    [data-popup-level-title]
+  ) {
+  flex-shrink: 0;
+}
+
+.popup [data-popup-levels],
+.popup [data-menu-sections] {
+  display: block;
+}
+
+/* Flex measures the live content and passes the remaining space below the search field to the list. */
+.popup [data-popup-levels='content'] {
+  display: flex;
+  flex-direction: column;
+}
+
+.popup [data-popup-level],
+.popup [data-menu-level] {
+  max-block-size: calc(
+    var(--tsr-comp-popup-surface-max-height) - 2 *
+      var(--tsr-comp-popup-surface-padding)
+  );
+}
+
+/* Когда над окном уровня расположен поиск, пределом служит оставшееся
+ * этому окну место. Без ограничения высоты уровень измеряется по содержимому. */
+.popup [data-popup-level]:has(> [data-popup-search-results]) {
+  max-block-size: min(
+    100%,
+    calc(
+      var(--tsr-comp-popup-surface-max-height) - 2 *
+        var(--tsr-comp-popup-surface-padding)
+    )
+  );
+}
+
+.fieldStack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Одно расстояние и до списка, и до сообщения о пустом результате. */
+:is(.popup, .panel) [data-search-field] + *,
+.fieldStack > * + * {
+  margin-block-start: calc(var(--tsr-comp-popup-padding) * 2);
+}
+
 .cardsScroll {
   composes: scrollFade;
   overflow-y: auto;
@@ -101,6 +225,19 @@
 .popup[data-ending-style] {
   opacity: 0;
   transform: scale(0.97);
+}
+
+/* При открытии через navigation поверхность может монтироваться уже открытой. */
+@keyframes openFromSource {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.popup[data-open][data-navigation-entry] {
+  animation: openFromSource var(--tsr-comp-motion-duration)
+    var(--tsr-comp-motion-easing);
 }
 
 /*

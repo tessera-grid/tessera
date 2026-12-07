@@ -197,6 +197,8 @@ export interface SlotAction<
    * content (for the kebab — at its button), `onSelect` is not called.
    */
   panel?: (ctx: TCtx, controls: ActionPanelControls) => ReactNode
+  /** Open the panel as a navigable level when entered from the kebab menu. */
+  panelInMenu?: boolean
   /**
    * Loads the `panel` content (lazy modules): the popover opens after it, and loading starts
    * already on hover and focus of the button.

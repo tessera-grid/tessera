@@ -59,8 +59,8 @@
  * поповера-панели, как у пульта черновиков и журнала отказов (ADR 0017, PP11–PP13; DR38).
  */
 .popup {
-  min-width: min(var(--tsr-comp-popup-min-width), calc(100vw - 16px));
-  max-width: var(--tsr-comp-popup-max-width);
+  --_popup-min-width: var(--tsr-comp-popup-min-width);
+  --_popup-max-width: var(--tsr-comp-popup-max-width);
   overflow-wrap: anywhere;
 }
 

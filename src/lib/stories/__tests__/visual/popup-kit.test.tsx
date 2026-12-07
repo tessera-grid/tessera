@@ -146,11 +146,17 @@ describe('Раскладка поповера-панели (ADR 0183, PK33)', ()
     settle()
     const surface = count()!.closest<HTMLElement>('[role="dialog"]')!
     const field = surface.querySelector('input')!
-    expect(box(field).left - box(surface).left).toBeCloseTo(p, 0)
-    // Раздел «Настроек вида»: над полем — строка «назад», от неё — двойное поле (ADR 0215).
+    const search = field.closest('[data-search-field]')!
+    const ring = Math.max(0, px(surface, '--tsr-comp-focus-ring-width') - 1)
+    expect(box(search).left - box(surface).left).toBeCloseTo(p, 0)
+    expect(box(field).left - box(search).left).toBeCloseTo(ring, 0)
+    // Раздел «Настроек»: над полем — строка «назад», от неё — двойное поле (ADR 0215).
     const back = surface.querySelector('[data-popup-level-back]')!
     expect(box(back).top - box(surface).top).toBeCloseTo(p, 0)
-    expect(box(field).top - box(back).bottom).toBeCloseTo(p * 2, 0)
+    expect(box(search).top - box(back).bottom).toBeCloseTo(p * 2, 0)
+    expect(
+      box(search.nextElementSibling!).top - box(search).bottom,
+    ).toBeCloseTo(p * 2, 0)
     const item = surface.querySelector('[role="checkbox"]')!.closest('label')!
     expect(box(item).left - box(surface).left).toBeCloseTo(p, 0)
     expect(box(surface).right - box(item).right).toBeCloseTo(p, 0)
@@ -315,7 +321,7 @@ describe('Блоки поповера', () => {
     }
   })
 
-  test('PK28: условие в разделе «Фильтр» «Настроек вида» — запись с точкой, колонкой, кнопкой снятия и условием; у раздела — строка «назад»', async () => {
+  test('PK28: условие в разделе «Фильтр» «Настроек» — запись с точкой, колонкой, кнопкой снятия и условием; у раздела — строка «назад»', async () => {
     await opened('view')
     const section = () => viewSettingsSectionOpen('filter')
     await expect.poll(section).not.toBeNull()

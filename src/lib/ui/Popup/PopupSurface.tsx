@@ -5,6 +5,7 @@
  */
 import {
   cloneElement,
+  type FormEvent,
   type ReactElement,
   type ReactNode,
   useContext,
@@ -29,6 +30,27 @@ export interface PopupSurfaceProps {
   children?: ReactNode
 }
 
+/** Снимаем размер полного списка перед тем, как обработчик поля отфильтрует данные. */
+const preserveSearchSize = (event: FormEvent<HTMLElement>) => {
+  const target = event.target
+  const surface = event.currentTarget
+  if (
+    !(target instanceof HTMLInputElement) ||
+    !target.closest('[data-search-field]') ||
+    target.closest(`.${styles.popup}`) !== surface
+  )
+    return
+  const results = surface.querySelector<HTMLElement>(
+    '[data-popup-search-results]:not([data-popup-level-snapshot] *)',
+  )
+  if (results && !results.style.getPropertyValue('--_search-initial-size')) {
+    results.style.setProperty(
+      '--_search-initial-size',
+      getComputedStyle(results).blockSize,
+    )
+  }
+}
+
 export const PopupSurface = ({
   positioner,
   popup,
@@ -51,6 +73,7 @@ export const PopupSurface = ({
     render: popup,
     props: {
       className: clsx(themeClass, styles.popup, className),
+      onInputCapture: preserveSearchSize,
       children,
     },
   })

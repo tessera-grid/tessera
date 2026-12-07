@@ -55,6 +55,10 @@
 /* Колонки часов, минут и половины суток — прокручиваются по отдельности. */
 .columns {
   display: flex;
+  max-height: calc(
+    var(--tsr-comp-popup-surface-max-height) - 2 *
+      var(--tsr-comp-popup-surface-padding)
+  );
   gap: var(--tsr-comp-popup-padding);
 }
 

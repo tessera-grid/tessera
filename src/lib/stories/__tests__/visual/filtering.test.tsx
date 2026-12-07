@@ -304,7 +304,7 @@ describe('Фильтрация — фильтры колонок', () => {
 const searchInput = () =>
   document.querySelector<HTMLInputElement>('[data-testid="quick-search"]')
 const settingsButton = () => viewSettingsButton(document)
-/** Раздел «Фильтр» «Настроек вида» (ADR 0215) и его уровни — условия колонок. */
+/** Раздел «Фильтр» «Настроек» (ADR 0215) и его уровни — условия колонок. */
 const filterSection = () => viewSettingsSectionOpen('filter')
 const filterLevels = () => [
   ...(filterSection()?.querySelectorAll<HTMLElement>(
@@ -318,7 +318,7 @@ const sectionReset = () =>
 const filterRowValue = () =>
   viewSettingsRow('filter')?.querySelector('[data-popup-nav-value]')
     ?.textContent ?? null
-/** Сбросить фильтры кнопкой раздела «Фильтр» и закрыть «Настройки вида». */
+/** Сбросить фильтры кнопкой раздела «Фильтр» и закрыть «Настройки». */
 const resetFiltersFromSettings = async () => {
   await openSettingsSection('filter', { click: humanClick })
   await humanClick(sectionReset()!)
@@ -394,7 +394,7 @@ describe('Фильтрация — тулбар и нижняя панель', (
     expect(searchInput()).toBeNull()
   })
 
-  test('FL12: раздел «Фильтр» «Настроек вида»: без фильтров — «нет» и не открывается, с фильтрами — их число; в разделе — фильтры со снятием каждого и «Сбросить фильтры»', async () => {
+  test('FL12: раздел «Фильтр» «Настроек»: без фильтров — «нет» и не открывается, с фильтрами — их число; в разделе — фильтры со снятием каждого и «Сбросить фильтры»', async () => {
     await renderFiltering(TOOLBAR)
     await openSettings({ click: humanClick })
     expect(filterRowValue()).toBe(tableLabels.viewSettingsNone)
@@ -550,12 +550,24 @@ describe('Фильтрация — тулбар и нижняя панель', (
 
     await userEvent.type(input, 'paris')
     await expect.poll(rowIds).toEqual(['0', '5', '10'])
+    const marks = (column: string) =>
+      [
+        ...document.querySelectorAll(
+          `.data-grid__body-cell[data-column-id="${column}"] mark`,
+        ),
+      ].map(mark => mark.textContent)
+    expect(marks('city')).toEqual(['Paris', 'Paris', 'Paris'])
+    await userEvent.fill(input, 'AR')
+    await expect.poll(() => marks('city')).toEqual(['ar', 'ar', 'ar'])
+    await userEvent.fill(input, '25')
+    await expect.poll(() => marks('age')).toContain('25')
     expect(clear()!.getAttribute('aria-label')).toBe(
       optionsLabels(tableLabels).clearSearch,
     )
     await humanClick(clear()!)
     await expect.poll(rowIds).toEqual(ALL)
     expect(searchInput()!.value).toBe('')
+    expect(document.querySelector('.data-grid__body-cell mark')).toBeNull()
     expect(clear()).toBeNull()
   })
 

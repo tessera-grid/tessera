@@ -5,6 +5,7 @@
  */
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 
+import { SearchMatch } from '../Field/SearchMatch'
 import { useVirtualizer } from '../../../vendor/tanstack-virtual/react-virtual'
 import { useUiComponent } from '../components'
 import { Checkbox as DefaultCheckbox } from '../Checkbox/Checkbox'
@@ -35,6 +36,7 @@ export interface ChecklistProps<V> {
   onToggle: (value: V, checked: boolean) => void
   /** Доступное имя группы флажков. */
   label: string
+  query?: string
   busy?: boolean
   /** Счётчики строк по значению — у фильтра. */
   counts?: ReadonlyMap<unknown, number>
@@ -47,6 +49,7 @@ export const Checklist = <V,>({
   isSelected,
   onToggle,
   label,
+  query = '',
   busy,
   counts,
   testId,
@@ -137,7 +140,7 @@ export const Checklist = <V,>({
                 />
                 <Tooltip title={option.label} overflowOnly>
                   <span className={styles.label} data-option-label="">
-                    {option.label}
+                    <SearchMatch text={option.label} query={query} />
                   </span>
                 </Tooltip>
                 {counts && (

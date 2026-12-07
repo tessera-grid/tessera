@@ -55,6 +55,7 @@ export const filterHeaderAction: HeaderAction = {
   className: () => 'column-filter__button',
   // Действие с панелью: выбор открывает поповер, а не вызывает обработчик.
   onSelect: () => {},
+  panelInMenu: true,
   // Поповер открывается сразу с содержимым: панель и модуль её типа грузятся заранее.
   preload: ({ column }) =>
     Promise.all([

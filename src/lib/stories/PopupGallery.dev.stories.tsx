@@ -322,7 +322,7 @@ const Editor = ({
 }
 
 /**
- * «Настройки вида»: первый уровень или раздел — раздел открывается нажатием на его строку, как у
+ * «Настройки»: первый уровень или раздел — раздел открывается нажатием на его строку, как у
  * пользователя: снаружи поповер раздел не открывает. Поповер находим по его кнопке в ячейке.
  */
 const ViewSettingsAt = ({
@@ -351,7 +351,7 @@ const ViewSettingsAt = ({
     <div ref={ref}>
       <ViewSettingsPopover
         table={table}
-        label="View settings"
+        label="Settings"
         icon={<span />}
         count={3}
         open
@@ -459,26 +459,26 @@ const GridPopups = () => {
         {/* Точку меню заменяет якорь ячейки — её подпись. */}
         <ContextMenu table={table} x={0} y={0} />
       </Cell>
-      <Cell title={{ ru: 'Настройки вида', en: 'View settings' }} height={260}>
+      <Cell title={{ ru: 'Настройки', en: 'Settings' }} height={260}>
         <ViewSettingsAt table={table} />
       </Cell>
       <Cell
-        title={{ ru: 'Настройки вида: фильтры', en: 'View settings: filters' }}
+        title={{ ru: 'Настройки: фильтры', en: 'Settings: filters' }}
         height={300}
       >
         <ViewSettingsAt table={table} section="filter" />
       </Cell>
       <Cell
         title={{
-          ru: 'Настройки вида: сортировка',
-          en: 'View settings: sorting',
+          ru: 'Настройки: сортировка',
+          en: 'Settings: sorting',
         }}
         height={260}
       >
         <ViewSettingsAt table={table} section="sorting" />
       </Cell>
       <Cell
-        title={{ ru: 'Настройки вида: колонки', en: 'View settings: columns' }}
+        title={{ ru: 'Настройки: колонки', en: 'Settings: columns' }}
         height={480}
       >
         <ViewSettingsAt table={table} section="columns" />

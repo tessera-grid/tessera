@@ -45,6 +45,7 @@ export const ActionMenuPopup = ({
         positioner={<Menu.Positioner side="bottom" align="end" />}
         popup={
           <Menu.Popup
+            role={sections?.level.panel ? 'dialog' : 'menu'}
             ref={popupRef}
             finalFocus={finalFocus}
             aria-label={

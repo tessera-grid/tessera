@@ -1,7 +1,6 @@
 /* Пульт черновиков (ADR 0178, §8): поповер с черновиками плоским списком облачков (DR42). */
 .popup {
   width: var(--tsr-comp-popup-max-width);
-  max-width: calc(100vw - 16px);
 }
 
 .scroller {

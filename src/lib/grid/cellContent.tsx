@@ -7,6 +7,7 @@ import { alignOf, isNumericBase } from '../core/dataTypeFormat'
 import type { TableLabels } from '../core/localization'
 import type { Cell, Column } from '../types'
 import { CheckboxView } from '../ui/Checkbox/CheckboxView'
+import { SearchMatch } from '../ui/Field/SearchMatch'
 
 export const renderCellContent = (
   cell: Cell<any, any, unknown>,
@@ -14,6 +15,7 @@ export const renderCellContent = (
   value: unknown = cell.getValue(),
   /** `value` — не значение строки: его же видит рендерер ячейки (ADR 0186, §3). */
   overridden = false,
+  search?: string,
 ) => {
   const { column } = cell
   if (
@@ -39,8 +41,14 @@ export const renderCellContent = (
       }
     : base
   // Ячейка ядра — функция форматирования без хуков: вызов, а не компонент на ячейку (ADR 0208).
-  if (column.columnDef.cell === defaultCell)
-    return defaultCell(context as never)
+  if (column.columnDef.cell === defaultCell) {
+    const text = defaultCell(context as never)
+    return search && text && column.getCanGlobalFilter?.() ? (
+      <SearchMatch text={text} query={search} />
+    ) : (
+      text
+    )
+  }
   return flexRender(column.columnDef.cell, context)
 }
 

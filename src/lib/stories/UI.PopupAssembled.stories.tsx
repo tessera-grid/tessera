@@ -323,10 +323,10 @@ const POPUPS: readonly AssembledPopup[] = [
   },
   {
     id: 'view',
-    title: { ru: 'Настройки вида', en: 'View settings' },
+    title: { ru: 'Настройки', en: 'Settings' },
     hint: {
-      ru: 'Приложение задало фильтр, пользователь открыл настройки вида и раздел фильтров. Панель собрана из поверхности, строки возврата, записей условий и кнопки сброса внизу.',
-      en: 'The app set a filter, and the user opened the view settings and then the filters section. The panel is assembled from a surface, a back row, condition entries and a reset button at the bottom.',
+      ru: 'Приложение задало фильтр, пользователь открыл настройки и раздел фильтров. Панель собрана из поверхности, строки возврата, записей условий и кнопки сброса внизу.',
+      en: 'The app set a filter, and the user opened the settings and then the filters section. The panel is assembled from a surface, a back row, condition entries and a reset button at the bottom.',
     },
     sources: ['grid/ViewSettings/ViewSettingsPopover'],
     shown: () =>
@@ -379,8 +379,8 @@ const POPUPS: readonly AssembledPopup[] = [
     id: 'columns',
     title: { ru: 'Выбор колонок', en: 'Column picker' },
     hint: {
-      ru: 'Пользователь открыл раздел колонок в настройках вида. Панель собрана из поверхности, заголовка со счётчиком, поля поиска и дерева пунктов с флажками.',
-      en: 'The user opened the columns section in the view settings. The panel is assembled from a surface, a title with a counter, a search field and a tree of items with checkboxes.',
+      ru: 'Пользователь открыл раздел колонок в настройках. Панель собрана из поверхности, заголовка со счётчиком, поля поиска и дерева пунктов с флажками.',
+      en: 'The user opened the columns section in the settings. The panel is assembled from a surface, a title with a counter, a search field and a tree of items with checkboxes.',
     },
     sources: [],
     states: ['overlay.columns'],
@@ -530,8 +530,8 @@ const POPUPS: readonly AssembledPopup[] = [
     id: 'shortcuts',
     title: { ru: 'Сочетания клавиш', en: 'Keyboard shortcuts' },
     hint: {
-      ru: 'Пользователь открыл сводку сочетаний из настроек вида. Панель собрана из поверхности, заголовка, поля поиска и записей действий.',
-      en: 'The user opened the keyboard shortcuts from view settings. The panel is assembled from a surface, a title, a search field and action entries.',
+      ru: 'Пользователь открыл сводку сочетаний из настроек. Панель собрана из поверхности, заголовка, поля поиска и записей действий.',
+      en: 'The user opened the keyboard shortcuts from settings. The panel is assembled from a surface, a title, a search field and action entries.',
     },
     sources: ['grid/Shortcuts/Shortcuts'],
     states: ['overlay.shortcuts'],

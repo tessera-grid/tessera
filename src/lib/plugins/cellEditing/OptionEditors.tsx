@@ -7,7 +7,6 @@ import { ThemePortal } from '../../ui/theme/portalContainer'
  * Модуль ленивый — грузится при первой правке варианта.
  */
 import {
-  type CSSProperties,
   type RefObject,
   useCallback,
   useEffect,
@@ -25,10 +24,12 @@ import { objectKeyOf, objectLabelOf } from '../../core/dataTypeFormat'
 import { readPluginHooks } from '../../core/definePlugin'
 import { useLocalization } from '../../core/localization'
 import type { RowSource } from '../../core/rowSource'
+import { SearchMatch } from '../../ui/Field/SearchMatch'
 import { optionsLabels } from '../../shared/options/labels'
 import { useLoadedOptions } from '../../shared/options/useLoadedOptions'
 import { Checklist, ChecklistStatus } from '../../ui/Checklist/Checklist'
 import { Field, SearchField } from '../../ui/Field/Field'
+import { PopupSearchResults } from '../../ui/Popup/PopupSearchResults'
 import { PopupItem, PopupItemMark } from '../../ui/Popup/PopupItem'
 import { PopupSurface } from '../../ui/Popup/PopupSurface'
 import { useCloseOnGridScroll } from '../../ui/Popup/useCloseOnGridScroll'
@@ -156,7 +157,9 @@ type Virtualizer = ReturnType<typeof useVirtualizer<HTMLDivElement, Element>>
 
 const VirtualOptions = ({
   virtualizerRef,
+  query,
 }: {
+  query: string
   virtualizerRef: RefObject<Virtualizer | null>
 }) => {
   const items = Combobox.useFilteredItems<ColumnOption>()
@@ -184,7 +187,6 @@ const VirtualOptions = ({
       ref={onScrollRef}
       className={styles.scroller}
       data-popup-scroller=""
-      style={{ '--_total': `${total}px` } as CSSProperties}
     >
       <div
         role="presentation"
@@ -212,7 +214,9 @@ const VirtualOptions = ({
                 />
               }
             >
-              <span className={styles.label}>{item.label}</span>
+              <span className={styles.label}>
+                <SearchMatch text={item.label} query={query} />
+              </span>
             </PopupItem>
           )
         })}
@@ -339,18 +343,22 @@ export const SelectEditor = (props: CellEditorProps) => {
                 data-testid="edit-select"
               />
             </SearchField>
-            {status && (
-              <ChecklistStatus
-                status={status}
-                onRetry={loaded?.retry}
-                reason={loaded?.status === 'error' ? loaded.reason : undefined}
-                labels={editStatusLabels(labels)}
-                retryTestId="edit-options-retry"
-              />
-            )}
-            <Combobox.List>
-              <VirtualOptions virtualizerRef={virtualizerRef} />
-            </Combobox.List>
+            <PopupSearchResults>
+              {status && (
+                <ChecklistStatus
+                  status={status}
+                  onRetry={loaded?.retry}
+                  reason={
+                    loaded?.status === 'error' ? loaded.reason : undefined
+                  }
+                  labels={editStatusLabels(labels)}
+                  retryTestId="edit-options-retry"
+                />
+              )}
+              <Combobox.List>
+                <VirtualOptions query={query} virtualizerRef={virtualizerRef} />
+              </Combobox.List>
+            </PopupSearchResults>
             <ClearValue onClear={() => props.commit(null)} />
           </PopupSurface>
         </ThemePortal>
@@ -419,25 +427,28 @@ export const MultiSelectEditor = (props: CellEditorProps) => {
             data-testid="edit-options-search"
           />
         </SearchField>
-        {status ? (
-          <ChecklistStatus
-            status={status}
-            onRetry={loaded?.retry}
-            reason={loaded?.status === 'error' ? loaded.reason : undefined}
-            labels={editStatusLabels(labels)}
-            retryTestId="edit-options-retry"
-          />
-        ) : (
-          <Checklist
-            id={listId}
-            options={options}
-            isSelected={option => selected.includes(option)}
-            onToggle={toggle}
-            label={label}
-            busy={loaded?.status === 'loading'}
-            testId="edit-options"
-          />
-        )}
+        <PopupSearchResults>
+          {status ? (
+            <ChecklistStatus
+              status={status}
+              onRetry={loaded?.retry}
+              reason={loaded?.status === 'error' ? loaded.reason : undefined}
+              labels={editStatusLabels(labels)}
+              retryTestId="edit-options-retry"
+            />
+          ) : (
+            <Checklist
+              query={query}
+              id={listId}
+              options={options}
+              isSelected={option => selected.includes(option)}
+              onToggle={toggle}
+              label={label}
+              busy={loaded?.status === 'loading'}
+              testId="edit-options"
+            />
+          )}
+        </PopupSearchResults>
         <ClearValue onClear={() => commit([])} />
       </div>
     </EditPopover>

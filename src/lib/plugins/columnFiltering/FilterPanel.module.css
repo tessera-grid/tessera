@@ -3,9 +3,7 @@
  * подвалом `PopupPanel` (ADR 0183, PK2).
  */
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--tsr-comp-popup-padding) * 2);
+  composes: fieldStack from '../../ui/Popup/Popup.module.css';
 }
 
 .range {

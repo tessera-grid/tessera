@@ -341,7 +341,7 @@ describe('редакторы вариантов (ADR 0175)', () => {
     await expect.poll(() => itemOf('active')).not.toBeNull()
     await userEvent.type(field()!, 'arch')
     await expect.poll(() => itemOf('active')).toBeNull()
-    expect(itemOf('archived')).not.toBeNull()
+    expect(itemOf('archived')?.querySelector('mark')?.textContent).toBe('Arch')
     await userEvent.keyboard('{Enter}')
     await expect.poll(field).toBeNull()
     expect(onCellEdit).toHaveBeenLastCalledWith(
@@ -424,6 +424,10 @@ describe('редакторы вариантов (ADR 0175)', () => {
     await humanClick(box('sale')!)
     await userEvent.type(search(), 'ec')
     await expect.poll(() => box('sale')).toBeNull()
+    expect(
+      box('eco')?.closest('[data-option-index]')?.querySelector('mark')
+        ?.textContent,
+    ).toBe('Ec')
     await humanClick(box('eco')!)
     await userEvent.keyboard('{Enter}')
     await expect.poll(multi).toBeNull()
@@ -825,8 +829,11 @@ describe('редакторы вариантов (ADR 0175)', () => {
     await openEdit('status')
     await expect.poll(field).not.toBeNull()
     expect(clearSearch()).toBeNull()
+    await expect.poll(() => itemOf('active')).not.toBeNull()
+    const selectHeight = popup()!.offsetHeight
     await userEvent.type(field()!, 'arch')
     await expect.poll(() => itemOf('active')).toBeNull()
+    expect(popup()!.offsetHeight).toBe(selectHeight)
     expect(clearSearch()).toHaveAttribute(
       'aria-label',
       optionsLabels(tableLabels).clearSearch,
@@ -843,8 +850,13 @@ describe('редакторы вариантов (ADR 0175)', () => {
         '[data-testid="edit-options-search"]',
       )
     await expect.poll(search).not.toBeNull()
+    const multi = search()!.closest<HTMLElement>(
+      '[data-testid="edit-multiselect"]',
+    )!
+    const multiHeight = multi.offsetHeight
     await userEvent.type(search()!, 'ec')
     await expect.poll(() => clearSearch()).not.toBeNull()
+    expect(multi.offsetHeight).toBe(multiHeight)
     await humanClick(clearSearch()!)
     expect(search()!.value).toBe('')
     await expect

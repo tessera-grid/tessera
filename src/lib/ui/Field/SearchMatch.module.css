@@ -1,0 +1,12 @@
+.match {
+  background: transparent;
+  color: var(--tsr-comp-search-match-color);
+}
+
+@media (forced-colors: active) {
+  .match {
+    forced-color-adjust: preserve-parent-color;
+    color: inherit;
+    text-decoration: underline;
+  }
+}

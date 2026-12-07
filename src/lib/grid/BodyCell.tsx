@@ -67,6 +67,7 @@ import { KEYBOARD_NAVIGATION } from '../core/keyboardNavigation/model'
 
 /** Срезы, которые читает выбор ячейки (ADR 0195, §1); прочие её не будят. */
 const CELL_SLICES = [
+  'globalFilter',
   'columnPinning',
   'columnSizing',
   'columnOrder',
@@ -81,6 +82,7 @@ const CELL_SLICES = [
 interface TableBodyCellProps {
   cell: Cell<any, any, unknown>
   rowIndex: number
+  rowOdd?: boolean
   firstRow?: boolean
   lastRow?: boolean
   leftCellSlot?: RegisterSlotParams<any>[]
@@ -106,6 +108,7 @@ export const BodyCell = memo(
   ({
     cell,
     rowIndex,
+    rowOdd = rowIndex % 2 !== 0,
     firstRow = cell.row.getIsFirstRow(),
     lastRow = cell.row.getIsLastRow(),
     leftCellSlot,
@@ -152,6 +155,7 @@ export const BodyCell = memo(
       window,
     }
     const {
+      search,
       cellHighlight,
       columnHighlight,
       cellFlash,
@@ -173,6 +177,8 @@ export const BodyCell = memo(
           failures?: Failures
         }
         return {
+          search:
+            typeof s.globalFilter === 'string' ? s.globalFilter : undefined,
           columnPinning: s.columnPinning,
           columnSizing: needsColumnSizing ? s.columnSizing : undefined,
           columnOrder: s.columnOrder,
@@ -304,7 +310,7 @@ export const BodyCell = memo(
         )
       }
 
-      const content = renderCellContent(cell, labels, value, overridden)
+      const content = renderCellContent(cell, labels, value, overridden, search)
 
       // Сервисная колонка — контент без подписи; пустая подпись не рисуется.
       if (isActionsColumn) return content
@@ -329,6 +335,7 @@ export const BodyCell = memo(
       cell,
       value,
       overridden,
+      search,
       groupCount,
       labels,
       isActionsColumn,
@@ -380,8 +387,8 @@ export const BodyCell = memo(
         data-column-id={cell.column.id}
         {...alignAttrs(cell.column)}
         data-cell-pinned={pinnedSideToDom(isPinnedColumn)}
-        data-cell-odd-left-pinned={isStartPinned && rowIndex % 2 !== 0}
-        data-cell-odd-right-pinned={isEndPinned && rowIndex % 2 !== 0}
+        data-cell-odd-left-pinned={isStartPinned && rowOdd}
+        data-cell-odd-right-pinned={isEndPinned && rowOdd}
         data-cell-last-left-pinned={isLastStartPinnedColumn}
         data-cell-last-right-pinned={isLastEndPinnedColumn}
         data-cell-first-right-pinned={isFirstEndPinnedColumn}

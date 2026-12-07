@@ -36,7 +36,7 @@ export const PageSizeSelect = ({
   const {
     setTrigger,
     onOpenChange: measureTrigger,
-    minWidth,
+    popupStyle,
   } = useTriggerWidth()
   return (
     <Select.Root
@@ -75,9 +75,9 @@ export const PageSizeSelect = ({
               alignItemWithTrigger={false}
             />
           }
-          popup={<Select.Popup style={{ minWidth }} />}
+          popup={<Select.Popup style={popupStyle} />}
         >
-          <Select.List>
+          <Select.List data-popup-scroller="">
             {pageSizes.map(size => (
               <PopupItem
                 key={size}

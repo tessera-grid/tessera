@@ -11,7 +11,7 @@ export interface MenuItemModel {
   icon?: ReactNode
   label: string
   /** Opens a nested section. Expose it with aria-haspopup. */
-  section: boolean
+  section: boolean | 'dialog'
   hint?: string
   /** Keyboard shortcut in platform-specific display and ARIA formats. */
   shortcut?: { text: string; aria: string }

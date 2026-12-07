@@ -422,7 +422,7 @@ describe('Длинный текст', () => {
     await expect.poll(tooltipShown(LONG_OPTION)).toBe(true)
   })
 
-  test('TX5: раздел «Фильтр» «Настроек вида» — условие не больше двух строк с многоточием, полный текст в тултипе', async () => {
+  test('TX5: раздел «Фильтр» «Настроек» — условие не больше двух строк с многоточием, полный текст в тултипе', async () => {
     await mount()
     table.setColumnFilters([
       {

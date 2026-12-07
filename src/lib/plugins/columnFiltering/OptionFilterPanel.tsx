@@ -11,6 +11,7 @@ import { optionLabelOf, type OptionValue } from '../../core/columnOptions'
 import { optionsLabels } from '../../shared/options/labels'
 import { Checklist, ChecklistStatus } from '../../ui/Checklist/Checklist'
 import { Field, SearchField } from '../../ui/Field/Field'
+import { PopupSearchResults } from '../../ui/Popup/PopupSearchResults'
 import { PopupPanel } from '../../ui/Popup/PopupPanel'
 import { useLoadedOptions } from '../../shared/options/useLoadedOptions'
 import { setColumnFilterByUser } from '../../shared/filtering/filtering'
@@ -262,32 +263,35 @@ export const OptionFilterPanel = ({
                 {columnFilteringLabels(labels).filterClearSelection}
               </Button>
             </div>
-            {loaded?.status === 'error' ? (
-              <ChecklistStatus
-                status="error"
-                onRetry={loaded.retry}
-                reason={loaded.reason}
-                labels={statusLabels}
-                retryTestId="filter-options-retry"
-              />
-            ) : options.length === 0 ? (
-              <ChecklistStatus
-                status={busy ? 'loading' : 'empty'}
-                labels={statusLabels}
-                retryTestId="filter-options-retry"
-              />
-            ) : (
-              <Checklist
-                id={listId}
-                options={options}
-                isSelected={isSelected}
-                onToggle={toggle}
-                label={header}
-                busy={busy}
-                counts={counts}
-                testId="filter-options"
-              />
-            )}
+            <PopupSearchResults>
+              {loaded?.status === 'error' ? (
+                <ChecklistStatus
+                  status="error"
+                  onRetry={loaded.retry}
+                  reason={loaded.reason}
+                  labels={statusLabels}
+                  retryTestId="filter-options-retry"
+                />
+              ) : options.length === 0 ? (
+                <ChecklistStatus
+                  status={busy ? 'loading' : 'empty'}
+                  labels={statusLabels}
+                  retryTestId="filter-options-retry"
+                />
+              ) : (
+                <Checklist
+                  query={query}
+                  id={listId}
+                  options={options}
+                  isSelected={isSelected}
+                  onToggle={toggle}
+                  label={header}
+                  busy={busy}
+                  counts={counts}
+                  testId="filter-options"
+                />
+              )}
+            </PopupSearchResults>
           </>
         )}
       </div>

@@ -42,13 +42,14 @@ export const useFitToLevel = (
   wrapRef: RefObject<HTMLDivElement | null>,
   levelRef: RefObject<HTMLDivElement | null>,
   levelKey: string,
+  sizing: 'both' | 'height' | 'content' = 'both',
 ) =>
   useIsomorphicLayoutEffect(() => {
     const wrap = wrapRef.current
     const current = levelRef.current
-    if (!wrap || !current) return
+    if (!wrap || !current || sizing === 'content') return
     const fit = () => {
-      wrap.style.width = `${current.offsetWidth}px`
+      if (sizing === 'both') wrap.style.width = `${current.offsetWidth}px`
       wrap.style.height = `${current.offsetHeight}px`
     }
     fit()
@@ -64,7 +65,7 @@ export const useFitToLevel = (
       observer.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [levelKey, levelRef, wrapRef])
+  }, [sizing, levelKey, levelRef, wrapRef])
 
 export interface PopupLevelsState {
   levelRef: RefObject<HTMLDivElement | null>
@@ -97,6 +98,8 @@ interface PopupLevelsProps {
   levelKey: string
   /** Ширина и раскладка уровня. */
   className?: string
+  /** Use natural flex sizing for a scrollable level below fixed controls. */
+  sizing?: 'both' | 'height' | 'content'
   children: ReactNode
 }
 
@@ -104,13 +107,18 @@ export const PopupLevels = ({
   levels,
   levelKey,
   className,
+  sizing,
   children,
 }: PopupLevelsProps) => {
   const { levelRef, ghostRef, direction, settle } = levels
   const wrapRef = useRef<HTMLDivElement>(null)
-  useFitToLevel(wrapRef, levelRef, levelKey)
+  useFitToLevel(wrapRef, levelRef, levelKey, sizing)
   return (
-    <div ref={wrapRef} className={menuStyles.sections} data-popup-levels="">
+    <div
+      ref={wrapRef}
+      className={menuStyles.sections}
+      data-popup-levels={sizing ?? 'both'}
+    >
       <div
         ref={ghostRef}
         className={menuStyles.ghostHost}

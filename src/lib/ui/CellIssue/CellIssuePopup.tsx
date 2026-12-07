@@ -105,7 +105,11 @@ const CellIssuePopup = ({
             }
           >
             {details && details.length > 0 ? (
-              <dl className={styles.details} data-popup-text="">
+              <dl
+                className={styles.details}
+                data-popup-text=""
+                data-popup-scroller=""
+              >
                 {details.map(detail => (
                   <div key={detail.label} className={styles.detail}>
                     <dt>{detail.label}</dt>
@@ -114,7 +118,11 @@ const CellIssuePopup = ({
                 ))}
               </dl>
             ) : (
-              <p className={styles.reason} data-popup-text="">
+              <p
+                className={styles.reason}
+                data-popup-text=""
+                data-popup-scroller=""
+              >
                 {reason}
               </p>
             )}

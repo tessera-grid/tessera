@@ -70,6 +70,7 @@ const KebabPlaceholder = ({
   variant,
   open,
   onOpen,
+  onTouchContact,
   loading,
   activeCount,
   active,
@@ -81,6 +82,7 @@ const KebabPlaceholder = ({
   active: boolean | undefined
   open: boolean
   onOpen: () => void
+  onTouchContact: (held: boolean) => void
   loading: PanelButtonState
   kebab: KebabState
 }) => {
@@ -97,6 +99,10 @@ const KebabPlaceholder = ({
       aria-expanded={open}
       data-action-menu={variant}
       data-action-running={kebab.running || undefined}
+      onPointerDownCapture={event => {
+        if (event.pointerType === 'touch') onTouchContact(true)
+      }}
+      onPointerCancel={() => onTouchContact(false)}
       onClick={onOpen}
       onPointerLeave={kebab.leave}
       active={active}
@@ -248,18 +254,24 @@ const BuiltinActionMenu = ({
       kebab.leave()
     },
   }
+  // Keep the touched DOM node until the compatibility click, even if the menu chunk arrives during a long press.
+  const [touchContact, setTouchContact] = useState(false)
   const placeholder = (
     <KebabPlaceholder
       variant={variant}
       activeCount={activeCount}
       active={kebabActive(actions, activeCount)}
       open={menu.open}
-      onOpen={() => kebab.openChange(true)}
+      onTouchContact={setTouchContact}
+      onOpen={() => {
+        setTouchContact(false)
+        kebab.openChange(true)
+      }}
       loading={loading}
       kebab={kebab}
     />
   )
-  if (!menu.ready) return placeholder
+  if (!menu.ready || touchContact) return placeholder
 
   return (
     <ActionMenuImpl.Component

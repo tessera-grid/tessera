@@ -534,12 +534,12 @@ describe('Фильтр дат — вид', () => {
     expect(panel()!.textContent).toContain('Сегодня')
   })
 
-  test('DF16: раздел «Фильтр» «Настроек вида» показывает дату через Intl.DateTimeFormat (локаль dateLocale, пояс timeZone), пресет — подписью', async () => {
+  test('DF16: раздел «Фильтр» «Настроек» показывает дату через Intl.DateTimeFormat (локаль dateLocale, пояс timeZone), пресет — подписью', async () => {
     const item = (columnId: string) =>
       summary()!.querySelector<HTMLElement>(
         `[data-view-settings-level="${columnId}"]`,
       )!.textContent
-    // Раздел «Фильтр» «Настроек вида» (ADR 0215).
+    // Раздел «Фильтр» «Настроек» (ADR 0215).
     const openSummary = () =>
       openSettingsSection('filter', { click: humanClick })
 
