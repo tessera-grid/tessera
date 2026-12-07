@@ -2,6 +2,8 @@
 import { defineLabels } from '../../core/localization'
 
 export interface ColumnSortingLabels {
+  shortcutSort: string
+  shortcutMultiSort: string
   /** Tooltip "sort ascending" */
   sortAscending: string
   /** Tooltip "sort descending" */
@@ -37,6 +39,9 @@ export interface ColumnSortingLabels {
 export const columnSortingLabels = defineLabels<ColumnSortingLabels>()(
   'columnSorting',
   {
+    shortcutSort: 'Cycle the sort order for the focused column header',
+    shortcutMultiSort:
+      'Sort by this column as well, keeping the other sort levels',
     sortAscending: 'Sort ascending',
     sortDescending: 'Sort descending',
     clearSort: 'Clear sorting',

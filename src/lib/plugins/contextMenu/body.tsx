@@ -11,11 +11,14 @@ import { contextMenuLabels } from './labels'
 export const contextMenuBody: BodyContributions = {
   keys: {
     id: 'contextMenu',
-    shortcuts: [
+    getShortcuts: table => [
       {
         combo: 'Shift+F10',
+        alternatives: table.options.enableKeyboardNavigation
+          ? ['ContextMenu', 'Mod+Shift+Enter']
+          : ['ContextMenu'],
         section: 'menu',
-        label: labels => contextMenuLabels(labels).contextMenu,
+        label: labels => contextMenuLabels(labels).shortcutOpen,
       },
     ],
   },

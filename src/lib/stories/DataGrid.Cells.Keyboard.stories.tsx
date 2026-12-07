@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { mod } from './__mocks__/platformKeys'
+import { getData } from './__mocks__/data'
 import { Meta, StoryObj } from '@storybook/react'
 import { expect } from 'storybook/test'
 import type { StoryProps } from './DataGridStory.types'
@@ -721,12 +722,12 @@ export const KeyboardHints: StoryObj<StoryProps> = {
   },
 }
 
-const platformValue = (root: ParentNode) =>
-  root
-    .querySelector(
-      '.data-grid__body-row[data-index="0"] [data-column-id="age"]',
-    )
-    ?.textContent?.trim()
+const firstAgeCell = (root: ParentNode) =>
+  root.querySelector<HTMLElement>(
+    '.data-grid__body-row[data-index="0"] [data-column-id="age"]',
+  )
+const firstAgeValue = (root: ParentNode) =>
+  firstAgeCell(root)?.textContent?.trim()
 
 const PLATFORM: readonly DemoStoryStep[] = [
   {
@@ -754,7 +755,7 @@ const PLATFORM: readonly DemoStoryStep[] = [
         else if (inHead(active)) press(root, 'ArrowDown')
         else if (active.dataset.columnId !== 'age') press(root, 'ArrowRight')
         else {
-          root.dataset.platformOriginal = platformValue(root)
+          root.dataset.platformOriginal = firstAgeValue(root)
           press(root, 'Enter')
         }
       },
@@ -771,7 +772,7 @@ const PLATFORM: readonly DemoStoryStep[] = [
     enter: untilDone(
       root =>
         !!root.dataset.platformOriginal &&
-        platformValue(root) === root.dataset.platformOriginal &&
+        firstAgeValue(root) === root.dataset.platformOriginal &&
         !!focusedActive(root),
       root => {
         const input = root.querySelector<HTMLInputElement>(
@@ -867,34 +868,58 @@ export const KeyboardPlatform: StoryObj<StoryProps> = {
   },
 }
 
+const shortcutRows = getData(20, 'nested').map((row, index) =>
+  index === 0 ? { ...row, firstName: 'Ada', age: 32 } : row,
+)
+
 const SHORTCUTS: readonly DemoStoryStep[] = [
   {
-    title: { ru: 'Сводка текущей таблицы', en: 'Shortcuts for this table' },
+    title: {
+      ru: 'Как узнать сочетание для отмены правки?',
+      en: 'How do I find the shortcut for Undo?',
+    },
     hint: {
-      ru: 'Сводка собирается из включённых возможностей таблицы. Пользователь открывает её сочетанием платформы.',
-      en: 'The sheet is built from the enabled table features. The user opens it with the platform shortcut.',
+      ru: 'В первой строке у Ады в колонке Age стоит 32. Изменим значение на 42, найдём в справке сочетание для отмены и вернём 32.',
+      en: 'Ada’s Age is 32 in the first row. Change it to 42, look up the Undo shortcut, and use it to restore 32.',
     },
   },
   {
-    title: { ru: 'Фокус на исходной ячейке', en: 'Focus on the source cell' },
+    title: {
+      ru: 'Изменить возраст Ады с 32 на 42',
+      en: 'Change Ada’s age from 32 to 42',
+    },
     keyboard: true,
     states: ['body.focus'],
     hint: {
-      ru: 'Перед открытием сводки фокус стоит на ячейке таблицы. К ней вернётся Escape.',
-      en: 'Before the sheet opens, focus is on a table cell. Escape will return to it.',
+      ru: 'Enter открывает редактор в колонке Age. Введите 42 и сохраните нажатием Enter.',
+      en: 'Press Enter in the Age cell, type 42, and press Enter again to save.',
     },
     enter: untilDone(
-      root => !!focusedActive(root),
-      root => tabIn(root),
+      root =>
+        firstAgeValue(root) === '42' &&
+        focusedActive(root) === firstAgeCell(root),
+      root => {
+        const cell = firstAgeCell(root)
+        if (!cell) return
+        const input = cell.querySelector('input')
+        if (input) {
+          if (input.value !== '42') typeInto(input, '42')
+          else keyOn(input, 'Enter')
+        } else if (document.activeElement !== cell) cell.focus()
+        else if (firstAgeValue(root) !== '42') press(root, 'Enter')
+      },
     ),
   },
   {
-    title: { ru: 'Открыть сочетанием', en: 'Open with a shortcut' },
+    title: {
+      ru: 'Открыть справку в настройках',
+      en: 'Open shortcuts in Settings',
+    },
     keyboard: true,
     states: ['overlay.shortcuts'],
     hint: {
-      ru: 'Cmd+/ или Ctrl+/ открывает список по разделам. Поиск уже в фокусе.',
-      en: 'Cmd+/ or Ctrl+/ opens the grouped list. Search is already focused.',
+      ru: 'Ctrl+/ (⌘/ на Mac) открывает раздел у кнопки «Настройки». Откройте раздел со счётчиком или найдите действие сразу во всех разделах.',
+      en: 'Ctrl+/ (⌘/ on Mac) opens keyboard shortcuts at the Settings button. Open a section to see its shortcuts, or search across all sections.',
     },
     enter: untilDone(
       () =>
@@ -904,21 +929,26 @@ const SHORTCUTS: readonly DemoStoryStep[] = [
     ),
   },
   {
-    title: { ru: 'Найти действие', en: 'Find an action' },
+    title: { ru: 'Найти команду отмены', en: 'Find the Undo command' },
     keyboard: true,
     states: ['overlay.shortcuts'],
     hint: {
-      ru: 'Поиск по названию оставляет только подходящие действия и их сочетания.',
-      en: 'Searching by name leaves only matching actions and their shortcuts.',
+      ru: 'Введите название команды отмены в поиск. Рядом с ней указано Ctrl+Z (⌘Z на Mac).',
+      en: 'Search for Undo. Its shortcut is Ctrl+Z (⌘Z on Mac).',
     },
     enter: untilDone(
       () =>
-        !shortcutsList()?.textContent?.includes('Copy') &&
+        !!shortcutsSheet()?.querySelector('input')?.value &&
         document.activeElement === shortcutsSheet()?.querySelector('input'),
       root => {
         const input = shortcutsSheet()?.querySelector('input')
-        if (input) typeInto(input, 'Undo')
-        else if (focusedActive(root)) press(root, '/', mod())
+        if (input) {
+          const label = root
+            .querySelector('[data-testid="undo-button"]')
+            ?.getAttribute('aria-label')
+            ?.split(':')[0]
+          if (label) typeInto(input, label)
+        } else if (focusedActive(root)) press(root, '/', mod())
         else tabIn(root)
       },
     ),
@@ -940,6 +970,27 @@ const SHORTCUTS: readonly DemoStoryStep[] = [
       await pollUntil(() => !shortcutsSheet() && !!focusedActive(root), signal)
     }),
   },
+  {
+    title: {
+      ru: 'Отменить правку и вернуть 32',
+      en: 'Undo the edit and restore 32',
+    },
+    keyboard: true,
+    states: ['body.focus'],
+    hint: {
+      ru: 'Ctrl+Z (⌘Z на Mac) отменяет сохранённую правку. В ячейке Age у Ады снова 32.',
+      en: 'Press Ctrl+Z (⌘Z on Mac) to undo the saved edit. Ada’s Age reads 32 again.',
+    },
+    enter: untilDone(
+      root =>
+        firstAgeValue(root) === '32' &&
+        focusedActive(root) === firstAgeCell(root),
+      root => {
+        firstAgeCell(root)?.focus()
+        if (firstAgeValue(root) === '42') press(root, 'z', mod())
+      },
+    ),
+  },
 ]
 
 /** ADR 0232, S5: сводка сочетаний открывается, фильтруется и возвращает фокус. */
@@ -950,6 +1001,7 @@ export const KeyboardShortcutsSheet: StoryObj<StoryProps> = {
     <DemoStory
       title={{ ru: 'Сочетания клавиш', en: 'Keyboard shortcuts' }}
       steps={SHORTCUTS}
+      atomicSteps
       args={guideArgs(
         {
           enableKeyboardNavigation: true,
@@ -957,8 +1009,13 @@ export const KeyboardShortcutsSheet: StoryObj<StoryProps> = {
           enableContextMenu: true,
           enableRowSelection: true,
           enableEditHistory: true,
+          enableCellEditing: true,
+          enableColumnSorting: true,
+          enableColumnDragging: true,
+          enableRowDragging: true,
+          enableRowExpanding: true,
+          dataOverride: shortcutRows,
           columnCount: 6,
-          dataCount: 20,
           height: '360',
         },
         args,
@@ -969,11 +1026,14 @@ export const KeyboardShortcutsSheet: StoryObj<StoryProps> = {
     if (globals.catalog !== true) return
     await step(SHORTCUTS[0]!.title.ru, async () => {
       await waitForRows(canvasElement)
+      expect(shortcutsSheet()).toBeNull()
+      expect(firstAgeValue(canvasElement)).toBe('32')
     })
     await step(SHORTCUTS[1]!.title.ru, async () => {
       await guideNext(canvasElement)
       await waitForRows(canvasElement)
-      await until(() => expect(focusedActive(canvasElement)).not.toBeNull())
+      await until(() => expect(firstAgeValue(canvasElement)).toBe('42'))
+      expect(focusedActive(canvasElement)).toBe(firstAgeCell(canvasElement))
       await settle()
     })
     await step(SHORTCUTS[2]!.title.ru, async () => {
@@ -983,6 +1043,13 @@ export const KeyboardShortcutsSheet: StoryObj<StoryProps> = {
       await until(() =>
         expect(shortcutsSheet()!.contains(document.activeElement)).toBe(true),
       )
+      expect(shortcutsSheet()!.querySelector('input')).toHaveValue('')
+      expect(
+        shortcutsSheet()!.closest('[data-testid="view-settings-popover"]'),
+      ).not.toBeNull()
+      const list = shortcutsList()!
+      expect(list.querySelectorAll('[data-shortcut-section]')).toHaveLength(5)
+      expect(list.querySelector('[aria-keyshortcuts]')).toBeNull()
       await settle()
     })
     await step(SHORTCUTS[3]!.title.ru, async () => {
@@ -1002,7 +1069,15 @@ export const KeyboardShortcutsSheet: StoryObj<StoryProps> = {
       await waitForRows(canvasElement)
       await until(() => expect(shortcutsSheet()).toBeNull())
       await settle()
-      await until(() => expect(focusedActive(canvasElement)).not.toBeNull())
+      await until(() =>
+        expect(focusedActive(canvasElement)).toBe(firstAgeCell(canvasElement)),
+      )
+      expect(firstAgeValue(canvasElement)).toBe('42')
+    })
+    await step(SHORTCUTS[5]!.title.ru, async () => {
+      await guideNext(canvasElement)
+      await until(() => expect(firstAgeValue(canvasElement)).toBe('32'))
+      expect(focusedActive(canvasElement)).toBe(firstAgeCell(canvasElement))
     })
   },
 }

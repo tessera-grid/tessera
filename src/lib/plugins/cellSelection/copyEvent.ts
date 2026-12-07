@@ -1,3 +1,4 @@
+import { keyboardShortcutsEnabled } from '../../core/keyboardPlatform'
 import { useEffect } from 'react'
 
 import type {
@@ -20,7 +21,7 @@ export const copyOnEvent = (
   event: ClipboardEvent,
   { table }: BodyEventTarget,
 ) => {
-  if (!isInteractive(table)) return
+  if (!keyboardShortcutsEnabled(table) || !isInteractive(table)) return
   const textSelection = window.getSelection?.()
   if (textSelection && !textSelection.isCollapsed && textSelection.toString()) {
     return

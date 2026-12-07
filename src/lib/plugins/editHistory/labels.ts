@@ -2,6 +2,8 @@
 import { defineLabels } from '../../core/localization'
 
 export interface EditHistoryLabels {
+  shortcutUndo: string
+  shortcutRedo: string
   /** Undo the last edit (ADR 0222, §11). */
   undo: string
   /** Redo an undone edit. */
@@ -58,6 +60,8 @@ export interface EditHistoryLabels {
 export const editHistoryLabels = defineLabels<EditHistoryLabels>()(
   'editHistory',
   {
+    shortcutUndo: 'Undo the last edit',
+    shortcutRedo: 'Redo the undone edit',
     undo: 'Undo',
     redo: 'Redo',
     undoEntry: 'Undo: {name}',

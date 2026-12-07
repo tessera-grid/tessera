@@ -15,7 +15,7 @@ export const moveColumnKeyboardAction: HeaderKeyboardAction = {
   shortcut: {
     combo: 'Alt+Shift+ArrowLeft',
     section: 'moving',
-    label: labels => columnDraggingLabels(labels).moveColumn,
+    label: labels => columnDraggingLabels(labels).shortcutMove,
   },
   visible: ({ header }) => isMovableColumn(header),
   run: ({ header, table }, event) =>

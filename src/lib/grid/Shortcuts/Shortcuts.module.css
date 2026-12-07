@@ -1,27 +1,19 @@
 .popup {
-  width: min(var(--tsr-comp-alert-max-width), 100vw);
+  composes: settingsWidth from '../../ui/Popup/Popup.module.css';
 }
 
-.panel {
-  max-height: 35vh;
-}
+@media (pointer: fine) {
+  .popup {
+    --_section-height: max(
+      var(--tsr-comp-button-size-compact),
+      calc(var(--tsr-comp-popup-item-min-height) - var(--tsr-ref-space-1))
+    );
+  }
 
-.list {
-  overflow-y: auto;
-  max-height: 20vh;
-  margin-top: var(--tsr-ref-space-2);
-}
-
-.group + .group {
-  margin-top: var(--tsr-ref-space-3);
-}
-
-.title {
-  margin: 0;
-  padding: var(--tsr-ref-space-1) var(--tsr-comp-popup-item-padding-x);
-  color: var(--tsr-comp-popup-group-label-color);
-  font-size: var(--tsr-comp-popup-title-font-size);
-  font-weight: var(--tsr-comp-button-font-weight);
+  .popup .group {
+    min-height: var(--_section-height);
+    --_item-padding-block: var(--tsr-ref-space-1);
+  }
 }
 
 .items {
@@ -30,8 +22,37 @@
   list-style: none;
 }
 
+.items > li[aria-keyshortcuts] {
+  --_item-cursor: default;
+}
+
+.keys {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tsr-ref-space-1);
+  margin-inline-start: auto;
+  padding: 3px 8px;
+  border: 1px solid var(--tsr-comp-control-border);
+  border-radius: var(--tsr-comp-popup-item-radius);
+  background: color-mix(
+    in srgb,
+    var(--tsr-sys-muted) 60%,
+    var(--tsr-comp-popup-bg)
+  );
+  color: var(--tsr-comp-popup-group-label-color);
+  font-size: var(--tsr-comp-caption-font-size-compact);
+  white-space: nowrap;
+}
+
+.keys kbd {
+  font: inherit;
+}
+
 .empty {
-  margin: var(--tsr-ref-space-4);
+  margin: 0;
+  min-block-size: 100%;
+  align-content: center;
   color: var(--tsr-comp-popup-group-label-color);
   text-align: center;
 }

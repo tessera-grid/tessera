@@ -14,6 +14,7 @@
  * встроенный CellEditInput). И предикат, и редактор живут в hook-слайсе (читаются живо).
  */
 import { definePlugin } from '../../core/definePlugin'
+import type { TableLabels } from '../../core/localization'
 import { neverInert } from '../../core/pluginDiagnostics'
 import { CellEditButton } from './CellEditButton'
 import { CellEditField } from './CellEditField'
@@ -124,6 +125,32 @@ export const cellEditing = definePlugin<CellEditingOptions>()({
     searchDebounceMs: o.searchDebounceMs,
   }),
   keyboardActions: [editCellKeyboardAction, toggleCellKeyboardAction],
+  body: () => ({
+    keys: {
+      getShortcuts: table => [
+        {
+          combo: 'Enter',
+          section: 'editing',
+          label: labels => cellEditingLabels(labels).shortcutCommitInput,
+        },
+        {
+          combo: 'Escape',
+          section: 'editing',
+          label: labels => cellEditingLabels(labels).shortcutCancelInput,
+        },
+        ...(typeof table.getCellSelectionBounds === 'function'
+          ? [
+              {
+                combo: 'Mod+Enter',
+                section: 'editing' as const,
+                label: (labels: TableLabels) =>
+                  cellEditingLabels(labels).shortcutBulk,
+              },
+            ]
+          : []),
+      ],
+    },
+  }),
   // Значение ячейки до сохранения по кнопке (ADR 0178, §5).
   // Строки до сохранения — тем же пакетом (ADR 0178, §7).
   draftKinds: [cellValueDraftKind, rowInsertKind, rowDeleteKind],

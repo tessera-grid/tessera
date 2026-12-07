@@ -31,7 +31,7 @@ export const editCellKeyboardAction: CellKeyboardAction = {
   shortcut: {
     combo: 'Enter',
     section: 'editing',
-    label: labels => cellEditingLabels(labels).editCell,
+    label: labels => cellEditingLabels(labels).shortcutEdit,
   },
   visible: isEditable,
   run,
@@ -42,6 +42,11 @@ export const toggleCellKeyboardAction: CellKeyboardAction = {
   id: 'cellEditing.toggle',
   scope: 'cell',
   keys: [' '],
+  shortcut: {
+    combo: 'Space',
+    section: 'editing',
+    label: labels => cellEditingLabels(labels).shortcutToggle,
+  },
   priority: 1,
   visible: ctx =>
     togglesInPlace(ctx.table, ctx.column, hooksOf(ctx.table)) &&

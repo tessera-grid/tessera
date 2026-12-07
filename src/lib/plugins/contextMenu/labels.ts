@@ -2,6 +2,7 @@
 import { defineLabels } from '../../core/localization'
 
 export interface ContextMenuLabels {
+  shortcutOpen: string
   /** Accessible name of the context menu (`aria-label` on `role="menu"`) */
   contextMenu: string
   /** Cell menu item: retry a rejected save (ADR 0177, OB16). */
@@ -15,6 +16,7 @@ export interface ContextMenuLabels {
 export const contextMenuLabels = defineLabels<ContextMenuLabels>()(
   'contextMenu',
   {
+    shortcutOpen: 'Open the context menu for the current cell',
     contextMenu: 'Context menu',
     retrySave: 'Retry saving',
     cancelSave: 'Cancel saving',

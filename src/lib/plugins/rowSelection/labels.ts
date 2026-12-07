@@ -2,6 +2,7 @@
 import { defineLabels } from '../../core/localization'
 
 export interface RowSelectionLabels {
+  shortcutSelect: string
   /** Accessible name of the row selection checkbox */
   selectRow: string
   /** Accessible name of the select-all checkbox */
@@ -12,6 +13,7 @@ export interface RowSelectionLabels {
   selectedRowsShort: (count: number) => string
   selectedRowsHiddenShort: (count: number) => string
   /** Selected row counter in the status bar (`rowSelection({ selectedCount })`) */
+  selectedRowsLabel: string
   selectedRows: (count: number) => string
   /** Addition to the selected counter: selected rows hidden by a filter (ADR 0045) */
   selectedRowsHidden: (count: number) => string
@@ -22,9 +24,11 @@ export interface RowSelectionLabels {
 export const rowSelectionLabels = defineLabels<RowSelectionLabels>()(
   'rowSelection',
   {
+    shortcutSelect: 'Select or deselect the current row',
     selectRow: 'Select row',
     selectAll: 'Select all rows',
     selectGroup: 'Select group',
+    selectedRowsLabel: 'Selected rows',
     selectedRows: '{count} rows selected',
     selectedRows_one: '{count} row selected',
     selectedRowsHidden: '{count} hidden by filters',

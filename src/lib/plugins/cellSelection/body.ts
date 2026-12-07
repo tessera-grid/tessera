@@ -2,6 +2,7 @@
  * Вклад интерфейса выделения ячеек в тело (ADR 0170, §5): мышь и копирование над телом,
  * автопрокрутка у края, клавиши выделения.
  */
+import { keyboardShortcutsEnabled } from '../../core/keyboardPlatform'
 import type {
   BodyContributions,
   RootHookProps,
@@ -32,7 +33,8 @@ export const cellSelectionBody: BodyContributions = {
       copy: copyOnEvent,
       cut: cutOnEvent,
       paste: (event, { table }) => {
-        if (isInteractive(table)) pasteOnEvent(event, table)
+        if (keyboardShortcutsEnabled(table) && isInteractive(table))
+          pasteOnEvent(event, table)
       },
     },
   },

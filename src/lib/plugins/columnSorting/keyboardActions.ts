@@ -15,7 +15,7 @@ export const sortKeyboardAction: HeaderKeyboardAction = {
   shortcut: {
     combo: 'Enter',
     section: 'navigation',
-    label: labels => columnSortingLabels(labels).actionSort,
+    label: labels => columnSortingLabels(labels).shortcutSort,
   },
   visible: ({ column }) => column.getCanSort?.() ?? false,
   // Стоковый обработчик читает из события только модификатор мульти-сорта.

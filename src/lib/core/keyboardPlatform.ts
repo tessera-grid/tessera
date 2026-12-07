@@ -10,6 +10,10 @@ export type KeyboardPlatform = 'apple' | 'other'
 /** Core option: `'auto'` detects it from the browser. */
 export type KeyboardPlatformOption = 'auto' | KeyboardPlatform
 
+export const keyboardShortcutsEnabled = (table: unknown) =>
+  (table as { options?: { enableKeyboardShortcuts?: boolean } })?.options
+    ?.enableKeyboardShortcuts !== false
+
 const APPLE = /mac|iphone|ipad|ipod|ios/i
 
 /** Платформа по браузеру: `userAgentData.platform`, без него — `navigator.platform`. */

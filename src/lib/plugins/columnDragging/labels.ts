@@ -2,6 +2,7 @@
 import { defineLabels } from '../../core/localization'
 
 export interface ColumnDraggingLabels {
+  shortcutMove: string
   /** Refusal text of a column move when the server sent none (ADR 0114) */
   moveColumnFailed: string
   /** Announcement that a column move was refused */
@@ -22,6 +23,7 @@ export interface ColumnDraggingLabels {
 export const columnDraggingLabels = defineLabels<ColumnDraggingLabels>()(
   'columnDragging',
   {
+    shortcutMove: 'Move the focused column one position left or right',
     moveColumnFailed: 'Unknown error',
     announceColumnMoveFailed: "Couldn't move column: {error}",
     moveColumn: 'Move column',

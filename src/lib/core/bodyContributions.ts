@@ -232,6 +232,10 @@ export interface NavigationKeys {
   id: string
   /** Shortcuts for the key summary (ADR 0232, KX18). */
   shortcuts?: readonly KeyboardShortcutDefinition[]
+  /** Bindings that depend on the platform or enabled capabilities of this grid. */
+  getShortcuts?: (
+    table: NavigationKeyContext['table'],
+  ) => readonly KeyboardShortcutDefinition[]
   /** A key before the active cell moves; `true` means the plugin handled it. */
   onKey?: (event: NavigationKeyEvent, context: NavigationKeyContext) => boolean
   /** The active cell changed from the keyboard. */
@@ -1079,9 +1083,13 @@ export const authorBodyOf = (
     }
   }
   if (body.keys) {
-    const { onKey, onActiveCellChange } = body.keys
+    const { shortcuts, getShortcuts, onKey, onActiveCellChange } = body.keys
     out.keys = {
       id: pluginId,
+      ...(shortcuts && { shortcuts }),
+      ...(getShortcuts && {
+        getShortcuts: guarded(table => table, getShortcuts, []),
+      }),
       ...(onKey && {
         onKey: guarded((_event, context) => context.table, onKey, false),
       }),

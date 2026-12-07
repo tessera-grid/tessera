@@ -11,6 +11,31 @@ import { tableLabels } from '../labels'
 
 // Гарантия клавиатуры каждой фичи (ADR 0232, этап 3): реестр — модульный KX1.
 
+import { StatusSummaryTable } from '../../demos/StatusSummaryTable'
+
+test('VW27: keyboard opens the summary and the active source returns focus on Escape', async () => {
+  await render(<StatusSummaryTable preview={['selection']} maxPreview={1} />)
+  await waitForGrid()
+  const trigger = document.querySelector<HTMLButtonElement>(
+    '[data-testid="data-grid-status-bar"] button',
+  )!
+  trigger.focus()
+  await userEvent.keyboard('{Enter}')
+  const source = () =>
+    document.querySelector<HTMLElement>('[role="dialog"] button')
+  await expect
+    .poll(() => source() !== null && source() === document.activeElement)
+    .toBe(true)
+  await userEvent.keyboard('{Enter}')
+  await expect
+    .poll(() => document.querySelector('[data-view-settings-level="code"]'), {
+      timeout: 5000,
+    })
+    .toBeTruthy()
+  await userEvent.keyboard('{Escape}')
+  await expect.poll(() => document.activeElement).toBe(trigger)
+})
+
 const ALL = {
   enableColumnSorting: true,
   enableColumnPinning: true,

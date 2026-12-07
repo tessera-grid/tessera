@@ -135,7 +135,7 @@ export const toggleRowKeyboardAction: CellKeyboardAction = {
   shortcut: {
     combo: 'Space',
     section: 'selection',
-    label: labels => rowSelectionLabels(labels).selectRow,
+    label: labels => rowSelectionLabels(labels).shortcutSelect,
   },
   visible: ({ row }) => getCanToggleRow(row),
   run: ({ row, table }, event) =>

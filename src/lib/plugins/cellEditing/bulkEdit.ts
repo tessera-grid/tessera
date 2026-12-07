@@ -6,6 +6,7 @@
 import type { KeyboardEvent } from 'react'
 import {
   keyboardPlatformOf,
+  keyboardShortcutsEnabled,
   primaryModifier,
 } from '../../core/keyboardPlatform'
 
@@ -78,6 +79,7 @@ export const bulkEditOnKey = (
 ) => {
   if (
     event.key !== 'Enter' ||
+    !keyboardShortcutsEnabled(table) ||
     !primaryModifier(event, keyboardPlatformOf(table)) ||
     event.altKey ||
     event.shiftKey

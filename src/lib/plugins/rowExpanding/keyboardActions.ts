@@ -16,7 +16,7 @@ export const toggleExpandedKeyboardAction: CellKeyboardAction = {
   shortcut: {
     combo: 'Enter',
     section: 'navigation',
-    label: labels => rowExpandingLabels(labels).actionToggleRow,
+    label: labels => rowExpandingLabels(labels).shortcutExpand,
   },
   expands: true,
   // Колонка раскрытия (и её уровни под группировкой) — где живёт кнопка.

@@ -38,7 +38,7 @@ async function renderFromOutside() {
   await render(
     <>
       <button id="before-grid">before</button>
-      {/* Без тулбара «Настроек вида»: его остановка Tab стояла бы перед гридом (TB11). */}
+      {/* Без тулбара «Настроек»: его остановка Tab стояла бы перед гридом (TB11). */}
       <composed.KeyboardPlayground enableToolbar={false} />
     </>,
   )

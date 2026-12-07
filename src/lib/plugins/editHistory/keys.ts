@@ -29,18 +29,23 @@ export const directionOfKey = (
 
 export const editHistoryKeys: NavigationKeys = {
   id: 'editHistory',
-  shortcuts: [
-    {
-      combo: 'Mod+Z',
-      section: 'editing',
-      label: labels => editHistoryLabels(labels).undo,
-    },
-    {
-      combo: 'Mod+Shift+Z',
-      section: 'editing',
-      label: labels => editHistoryLabels(labels).redo,
-    },
-  ],
+  getShortcuts: table =>
+    !table.options.enableKeyboardNavigation
+      ? []
+      : [
+          {
+            combo: 'Mod+Z',
+            section: 'editing',
+            label: labels => editHistoryLabels(labels).shortcutUndo,
+          },
+          {
+            combo: 'Mod+Shift+Z',
+            alternatives:
+              keyboardPlatformOf(table) === 'other' ? ['Mod+Y'] : [],
+            section: 'editing',
+            label: labels => editHistoryLabels(labels).shortcutRedo,
+          },
+        ],
   onKey: (event, { table }) => {
     const direction = directionOfKey(event, keyboardPlatformOf(table))
     if (!direction) return false

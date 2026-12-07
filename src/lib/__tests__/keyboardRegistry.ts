@@ -10,6 +10,7 @@ const MODEL = {
 const VIEW = { reason: 'только вид, без своих контролов' }
 
 export const KEYBOARD_REGISTRY: Record<string, KeyboardRow> = {
+  statusSummary: ['VW27'],
   rowSelection: ['KX16'],
   rowSelectionModel: MODEL,
   rowExpanding: ['KX16'],

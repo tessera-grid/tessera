@@ -1,4 +1,7 @@
-import { keyboardPlatformOf } from './keyboardPlatform'
+import {
+  keyboardPlatformOf,
+  keyboardShortcutsEnabled,
+} from './keyboardPlatform'
 import type { TableLabels } from './localization'
 
 export type ShortcutSection =
@@ -6,8 +9,26 @@ export type ShortcutSection =
 
 export interface KeyboardShortcutDefinition {
   combo: string
+  /** Additional bindings for the same action, in display order. */
+  alternatives?: readonly string[]
   section: ShortcutSection
   label: (labels: TableLabels) => string
+}
+
+/** Format all bindings of one help entry for display and for aria-keyshortcuts. */
+export const shortcutView = (
+  table: unknown,
+  labels: TableLabels,
+  definition: KeyboardShortcutDefinition,
+): ShortcutView & { bindings: string[] } => {
+  const variants = [definition.combo, ...(definition.alternatives ?? [])].map(
+    combo => keyboardShortcut(table, labels, combo),
+  )
+  return {
+    bindings: variants.map(v => v.text),
+    text: variants.map(v => v.text).join(' / '),
+    aria: variants.map(v => v.aria).join(' '),
+  }
 }
 
 export interface ShortcutView {
@@ -51,12 +72,14 @@ export const keyboardShortcut = (
   }
 }
 
-export const shortcutTitle = (
+export const availableShortcut = (
   table: unknown,
   labels: TableLabels,
-  label: string,
-  combo: string,
-) => `${label} · ${keyboardShortcut(table, labels, combo).text}`
+  combo?: string,
+) =>
+  combo && keyboardShortcutsEnabled(table)
+    ? keyboardShortcut(table, labels, combo)
+    : undefined
 
 export const shortcutSectionLabel = (
   labels: TableLabels,

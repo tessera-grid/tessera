@@ -206,7 +206,7 @@ describe('Фокус с клавиатуры (ADR 0232)', () => {
     })
     await nav.unmount()
 
-    // Поповеры: меню колонки, «Настройки вида», панели фильтра и выгрузки.
+    // Поповеры: меню колонки, «Настройки», панели фильтра и выгрузки.
     const pop = await render(
       <composed.DataGridPlayground
         enableColumnSorting
@@ -520,7 +520,7 @@ describe('Нет ловушки фокуса (ADR 0232)', () => {
       () => document.querySelector('.data-grid__head-cell [data-action-menu]'),
       '{Enter}',
     )
-    await check('настройки вида', testId('view-settings-button'), '{Enter}')
+    await check('настройки', testId('view-settings-button'), '{Enter}')
     await check('выгрузка', testId('export-button'), '{Enter}')
     await check('размер страницы', testId('page-size-select'), '{Enter}')
     await check('журнал отказов', testId('failure-log-button'), '{Enter}')

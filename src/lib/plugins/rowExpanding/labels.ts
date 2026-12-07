@@ -2,6 +2,7 @@
 import { defineLabels } from '../../core/localization'
 
 export interface RowExpandingLabels {
+  shortcutExpand: string
   /** Name and tooltip of the expand button on a collapsed row (ADR 0015, RE13) */
   expandRow: string
   /** Name and tooltip of the expand button on an expanded row */
@@ -25,6 +26,7 @@ export interface RowExpandingLabels {
 export const rowExpandingLabels = defineLabels<RowExpandingLabels>()(
   'rowExpanding',
   {
+    shortcutExpand: 'Show or hide child rows from the expand column',
     expandRow: 'Expand row',
     collapseRow: 'Collapse row',
     expandAll: 'Expand all',

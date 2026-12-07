@@ -12,6 +12,7 @@ import {
   primaryModifier,
 } from '../../core/keyboardPlatform'
 import { bodyEdgesOf, navigationRowsOf } from '../../core/bodyEdges'
+import type { KeyboardShortcutDefinition } from '../../core/keyboardShortcut'
 import { getDisplayColumns } from '../../core/displayColumns'
 import { cellSelectionLabels } from './labels'
 import { scrollToRowIndex } from '../../core/scrollToRow/scrollToRowFeature'
@@ -322,38 +323,79 @@ const selectAllCellsIn = (t: NavTable): boolean => {
 /** Вклад выделения ячеек в клавиши навигации. */
 export const cellSelectionKeys: NavigationKeys = {
   id: 'cellSelection',
-  shortcuts: [
-    {
-      combo: 'Mod+A',
-      section: 'selection',
-      label: labels => cellSelectionLabels(labels).selectAllCells,
-    },
-    {
-      combo: 'Mod+C',
-      section: 'editing',
-      label: labels => cellSelectionLabels(labels).copy,
-    },
-    {
-      combo: 'Mod+X',
-      section: 'editing',
-      label: labels => cellSelectionLabels(labels).cut,
-    },
-    {
-      combo: 'Mod+V',
-      section: 'editing',
-      label: labels => cellSelectionLabels(labels).paste,
-    },
-    {
-      combo: 'Mod+D',
-      section: 'editing',
-      label: labels => cellSelectionLabels(labels).fillDown,
-    },
-    {
-      combo: 'Mod+R',
-      section: 'editing',
-      label: labels => cellSelectionLabels(labels).fillRight,
-    },
-  ],
+  getShortcuts: table => {
+    if (!isInteractive(table)) return []
+
+    const entries: KeyboardShortcutDefinition[] = [
+      {
+        combo: 'Mod+C',
+        section: 'editing',
+        label: labels => cellSelectionLabels(labels).shortcutCopy,
+      },
+    ]
+    const nav = table.options.enableKeyboardNavigation
+    if (nav && table.options.enableCellRangeSelection !== false) {
+      entries.push(
+        {
+          combo: 'Mod+A',
+          section: 'selection',
+          label: labels => cellSelectionLabels(labels).selectAllCells,
+        },
+        {
+          combo: 'Shift+ArrowLeft',
+          alternatives: [
+            'Shift+ArrowRight',
+            'Shift+ArrowUp',
+            'Shift+ArrowDown',
+            'Shift+PageUp',
+            'Shift+PageDown',
+            'Mod+Shift+ArrowLeft',
+            'Mod+Shift+ArrowRight',
+            'Mod+Shift+ArrowUp',
+            'Mod+Shift+ArrowDown',
+            'Mod+Shift+Home',
+            'Mod+Shift+End',
+          ],
+          section: 'selection',
+          label: labels => cellSelectionLabels(labels).shortcutExtend,
+        },
+      )
+    }
+    if (canPaste(table)) {
+      entries.push(
+        {
+          combo: 'Mod+X',
+          section: 'editing',
+          label: labels => cellSelectionLabels(labels).shortcutCut,
+        },
+        {
+          combo: 'Mod+V',
+          section: 'editing',
+          label: labels => cellSelectionLabels(labels).shortcutPaste,
+        },
+      )
+      if (nav)
+        entries.push(
+          {
+            combo: 'Delete',
+            alternatives: ['Backspace'],
+            section: 'editing',
+            label: labels => cellSelectionLabels(labels).shortcutClear,
+          },
+          {
+            combo: 'Mod+D',
+            section: 'editing',
+            label: labels => cellSelectionLabels(labels).shortcutFillDown,
+          },
+          {
+            combo: 'Mod+R',
+            section: 'editing',
+            label: labels => cellSelectionLabels(labels).shortcutFillRight,
+          },
+        )
+    }
+    return entries
+  },
   onKey: (event, { table, active, pageRows }) => {
     const t = table as unknown as NavTable
     const platform = keyboardPlatformOf(table)

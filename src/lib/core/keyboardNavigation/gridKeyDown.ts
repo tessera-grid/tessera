@@ -13,6 +13,7 @@ import {
   type KeyboardPlatform,
   anyModifier,
   keyboardPlatformOf,
+  keyboardShortcutsEnabled,
   primaryModifier,
 } from '../keyboardPlatform'
 import {
@@ -87,6 +88,9 @@ export const handleGridKeyDown = (
     return
   }
 
+  const shortcuts = keyboardShortcutsEnabled(t)
+  if (!shortcuts && (modified || event.shiftKey)) return
+
   // Клавиша меню — событие `contextmenu` на ячейке: меню открывает тот, кто его слушает.
   if (isContextMenuKey(event, platform)) {
     if (openContextMenuAt(cell)) event.preventDefault()
@@ -150,6 +154,13 @@ export const handleGridKeyDown = (
   }
 
   if (ACTION_KEYS.has(event.key) && !modified) {
+    if (!shortcuts) {
+      if (event.key !== ' ' && getCellWidgets(cell).length) {
+        event.preventDefault()
+        enterActionMode(t, cell)
+      }
+      return
+    }
     // Пробел не должен прокручивать контейнер, даже если действия нет.
     event.preventDefault()
     const actionTarget = resolveActionTarget(t, active)
@@ -206,7 +217,7 @@ export const handleGridKeyDown = (
     rowIndex: active.rowIndex,
     direction: pageUp ? -1 : 1,
   })
-  if (runNavigationKeys(t as never, event, { active, pageRows })) {
+  if (shortcuts && runNavigationKeys(t as never, event, { active, pageRows })) {
     event.preventDefault()
     return
   }

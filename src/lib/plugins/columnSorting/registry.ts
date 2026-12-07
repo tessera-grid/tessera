@@ -100,6 +100,25 @@ export const columnSorting = definePlugin<ColumnSortingOptions>()({
   setup: o => table =>
     declareRevertOnReject(table, 'sorting', o.revertOnReject !== false),
   keyboardActions: [sortKeyboardAction],
+  body: opts => ({
+    keys: {
+      getShortcuts: table =>
+        table.options.enableKeyboardNavigation &&
+        opts.multiSort !== false &&
+        !(
+          typeof opts.multiSort === 'object' &&
+          typeof opts.multiSort.event === 'function'
+        )
+          ? [
+              {
+                combo: 'Shift+Enter',
+                section: 'navigation',
+                label: labels => columnSortingLabels(labels).shortcutMultiSort,
+              },
+            ]
+          : [],
+    },
+  }),
   // Сортировка колонки — факт ядра: её видят меню «Колонки» и «Настройки вида» (ADR 0204, §2; ADR 0215).
   columnTransforms: [sortTransform],
   viewSettingsSections: [sortingSection],

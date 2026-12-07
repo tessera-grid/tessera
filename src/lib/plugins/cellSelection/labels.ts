@@ -2,6 +2,13 @@
 import { defineLabels } from '../../core/localization'
 
 export interface CellSelectionLabels {
+  shortcutCopy: string
+  shortcutCut: string
+  shortcutPaste: string
+  shortcutClear: string
+  shortcutFillDown: string
+  shortcutFillRight: string
+  shortcutExtend: string
   selectAllCells: string
   /** The "Copy" item (context menu / selection actions) */
   copy: string
@@ -39,6 +46,13 @@ export interface CellSelectionLabels {
 export const cellSelectionLabels = defineLabels<CellSelectionLabels>()(
   'cellSelection',
   {
+    shortcutCopy: 'Copy the selected cells',
+    shortcutCut: 'Cut the selected cells',
+    shortcutPaste: 'Paste clipboard values into the selection',
+    shortcutClear: 'Clear the values in the selected cells',
+    shortcutFillDown: 'Fill the selection down from its top row',
+    shortcutFillRight: 'Fill the selection right from its leftmost column',
+    shortcutExtend: 'Extend or shrink the selected range',
     selectAllCells: 'Select all cells',
     copy: 'Copy',
     announceCopy: 'Copied {count} cells',

@@ -2,6 +2,11 @@
 import { defineLabels } from '../../core/localization'
 
 export interface CellEditingLabels {
+  shortcutCommitInput: string
+  shortcutCancelInput: string
+  shortcutEdit: string
+  shortcutToggle: string
+  shortcutBulk: string
   /** Date filter (ADR 0047): conditions, presets, time field, month paging */
   time: string
   /** Tooltip and accessible name of the cell edit button (`cellEditing`) */
@@ -90,6 +95,11 @@ export interface CellEditingLabels {
 export const cellEditingLabels = defineLabels<CellEditingLabels>()(
   'cellEditing',
   {
+    shortcutCommitInput: 'Save the value being edited',
+    shortcutCancelInput: 'Discard the current cell edit',
+    shortcutEdit: 'Open the editor for the current cell',
+    shortcutToggle: 'Toggle the current checkbox value',
+    shortcutBulk: 'Apply the edited value to all selected cells',
     time: 'Time',
     editCell: 'Edit cell',
     editCellValue: 'Edit {column}',

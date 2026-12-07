@@ -24,10 +24,16 @@ export interface DataGridTable {
 export interface KeyboardShortcutsRequest {
   returnFocusTo: HTMLElement
   title: string
+  /** Localized separator between alternative bindings. */
+  or: string
+  /** Formats the number of additional bindings in the current locale. */
+  moreBindings: (count: number) => string
   shortcuts: readonly {
     section: ShortcutSection
     label: string
     text: string
+    /** Individual bindings formatted for the grid's platform. */
+    bindings: readonly string[]
     aria: string
   }[]
 }

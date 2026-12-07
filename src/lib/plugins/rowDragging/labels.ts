@@ -2,6 +2,8 @@
 import { defineLabels } from '../../core/localization'
 
 export interface RowDraggingLabels {
+  shortcutMove: string
+  shortcutNest: string
   /** Refusal text of a row move when the server sent none (ADR 0112) */
   moveRowFailed: string
   /** Announcement that a row move was refused */
@@ -42,6 +44,8 @@ export interface RowDraggingLabels {
 export const rowDraggingLabels = defineLabels<RowDraggingLabels>()(
   'rowDragging',
   {
+    shortcutMove: 'Move the current row up or down one position',
+    shortcutNest: 'Nest the row under the previous group or move it up a level',
     moveRowFailed: 'Unknown error',
     announceMoveFailed: "Couldn't move row: {error}",
     reorderColumn: 'Reorder',

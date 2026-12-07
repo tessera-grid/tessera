@@ -3,6 +3,7 @@
  * типа в редактируемые ячейки выделения, Ctrl/Cmd+X — копирует и очищает одной операцией.
  * Пишет плагин правки через канал записи ядра.
  */
+import { keyboardShortcutsEnabled } from '../../core/keyboardPlatform'
 import { canWriteCell, type CellWrite, writeCells } from '../../core/cellWrites'
 import type { BodyEventTarget } from '../../core/bodyContributions'
 import { reportAction } from '../../core/debugActions'
@@ -81,7 +82,12 @@ export const cutOnEvent = (
   event: ClipboardEvent,
   { table }: BodyEventTarget,
 ) => {
-  if (!isInteractive(table) || !canPaste(table) || isTextField(event.target))
+  if (
+    !keyboardShortcutsEnabled(table) ||
+    !isInteractive(table) ||
+    !canPaste(table) ||
+    isTextField(event.target)
+  )
     return
   const result = copyCellSelection(table, {
     clipboardData: event.clipboardData ?? undefined,

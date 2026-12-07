@@ -1448,10 +1448,16 @@ const holdTouchCell = async (
 ) => {
   touchPlay.pressEscape()
   await touchPlay.pollUntil(
-    () => !touch.openMenu() && !!touchCellOf(root),
+    () =>
+      !touch.openMenu() &&
+      !!touchCellOf(root)?.closest('[data-context-menu-touch]'),
     signal,
   )
-  touchCellOf(root)!.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  touchCellOf(root)!.scrollIntoView({
+    behavior: 'instant',
+    block: 'nearest',
+    inline: 'nearest',
+  })
   await touchPlay.settle()
   signal.throwIfAborted()
   await touch.holdTarget(touchCellOf(root)!, signal, move)
@@ -1495,7 +1501,18 @@ export const ContextMenuLongPress: StoryObj<StoryProps> = {
     <DemoStory
       title={{ ru: 'Меню долгим нажатием', en: 'A menu on a long press' }}
       steps={LONG_PRESS}
-      args={guideArgs(touch.TOUCH_ARGS, args)}
+      args={guideArgs(
+        {
+          enableContextMenu: true,
+          enableCellSelection: true,
+          enableCellEditing: true,
+          columnCount: 3,
+          dataCount: 60,
+          containerWidth: 360,
+          height: '460',
+        },
+        args,
+      )}
       atomicSteps
     />
   ),

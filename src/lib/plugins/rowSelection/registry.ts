@@ -17,7 +17,7 @@ import {
   type RowSelectionModelOptions,
 } from '../rowSelectionModel/registry'
 import { toggleRowKeyboardAction } from './keyboardActions'
-import { SelectedRowsCount } from './SelectedRowsCount'
+import { SelectedRowsCount, selectionIndicator } from './SelectedRowsCount'
 import {
   COLUMN_SELECTION_ID,
   getRowSelectionColumn,
@@ -52,6 +52,7 @@ export interface RowSelectionOptions extends Omit<
 // TOptions (RowSelectionOptions) задаётся ОДИН раз дженериком; `o` в полях выводится.
 const buildRowSelection = definePlugin<RowSelectionOptions>()({
   id: 'rowSelection',
+  statusIndicators: [selectionIndicator],
   labels: [rowSelectionLabels],
   actions: {
     toggleRow: labels => rowSelectionLabels(labels).selectRow,

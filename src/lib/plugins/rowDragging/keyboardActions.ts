@@ -15,7 +15,7 @@ export const moveRowKeyboardAction: CellKeyboardAction = {
   shortcut: {
     combo: 'Alt+Shift+ArrowUp',
     section: 'moving',
-    label: labels => rowDraggingLabels(labels).moveRow,
+    label: labels => rowDraggingLabels(labels).shortcutMove,
   },
   visible: ({ row, table }) => isMovableRow(row, table),
   run: ({ row, table }, event) =>
@@ -34,7 +34,7 @@ export const nestRowKeyboardAction: CellKeyboardAction = {
   shortcut: {
     combo: 'Alt+Shift+ArrowRight',
     section: 'moving',
-    label: labels => rowDraggingLabels(labels).actionNest,
+    label: labels => rowDraggingLabels(labels).shortcutNest,
   },
   visible: ({ row, table }) => isMovableRow(row, table),
   run: ({ row, table }, event) =>
