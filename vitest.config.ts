@@ -156,7 +156,9 @@ export default defineConfig({
           ],
           test: {
             name: theme === 'light' ? 'storybook' : 'storybook-dark',
-            sequence: { groupOrder: 3 },
+            // Each theme drives a real Chromium instance. Run them in turn so
+            // pointer gestures and guide transitions have the browser to themselves.
+            sequence: { groupOrder: theme === 'light' ? 3 : 4 },
             setupFiles: ['./.storybook/vitest.setup.ts'],
             fileParallelism: false,
             browser: {
