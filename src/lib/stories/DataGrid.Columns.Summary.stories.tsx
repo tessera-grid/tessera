@@ -422,8 +422,8 @@ const VIEW: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Раздел сводки', en: 'The summary section' },
     hint: {
-      ru: 'Пользователь открыл настройки вида — в разделе сводки обе колонки и их функции.',
-      en: 'The user opened the view settings; the summary section lists both columns and their functions.',
+      ru: 'Пользователь открыл настройки — в разделе сводки обе колонки и их функции.',
+      en: 'The user opened the settings; the summary section lists both columns and their functions.',
     },
     enter: untilDone(
       () => !!viewSettingsSectionOpen('summary'),
@@ -448,13 +448,13 @@ const VIEW: readonly DemoStoryStep[] = [
   },
 ]
 
-/** ADR 0230, S5: изменённые сводки — в «Настройках вида», там же их сбрасывают. */
+/** ADR 0230, S5: изменённые сводки — в «Настройках», там же их сбрасывают. */
 export const SummaryViewSettings: StoryObj<StoryProps> = {
-  name: 'View settings',
+  name: 'Settings',
   parameters: { scenario: '0230/S5', ...guideControls() },
   render: args => (
     <DemoStory
-      title={{ ru: 'Сводка в настройках вида', en: 'Summary in view settings' }}
+      title={{ ru: 'Сводка в настройках', en: 'Summary in settings' }}
       steps={VIEW}
       args={guideArgs(
         {

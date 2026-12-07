@@ -1,4 +1,8 @@
+import { componentTableHeight, directory } from './componentDirectory'
 import { useRef, useState } from 'react'
+import { fn } from 'storybook/test'
+import { MaterialGridIconButton } from './MaterialGridIconButton'
+import { materialIcons } from './appearanceIcons'
 import { Toolbar } from '@base-ui/react/toolbar'
 import Button from '@mui/material/Button'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -16,7 +20,20 @@ import {
   useTableState,
   type ToolbarComponentProps,
 } from '../../../index'
-import { columnSortingModel, quickSearchModel } from '../../../plugins'
+import {
+  columnSortingModel,
+  quickSearch,
+  quickSearchModel,
+  cellEditing,
+  dataExport,
+  exportFormats,
+  editHistory,
+  columnVisibility,
+  columnFiltering,
+  unsavedChanges,
+  failureLog,
+  type ExportRequest,
+} from '../../../plugins'
 
 function SearchControls({ table }: ToolbarComponentProps) {
   const [text, setText] = useState('')
@@ -151,4 +168,55 @@ export function CustomToolbarTable() {
     plugins: [quickSearchModel(), columnSortingModel(), toolbar()],
   })
   return <DataGrid table={table} height={220} />
+}
+
+const toolbarComponents = { ToolbarButton: MaterialGridIconButton }
+export const onToolbarExported = fn((_request: ExportRequest) => {})
+const exportPlugin = dataExport({
+  filename: 'directory',
+  formats: [exportFormats.csv(), exportFormats.xlsx()],
+  onExported: onToolbarExported,
+})
+const toolbarIcons = {
+  download: materialIcons.download,
+  undo: materialIcons.undo,
+  redo: materialIcons.redo,
+  editHistory: materialIcons.editHistory,
+  viewSettings: materialIcons.viewSettings,
+  unsavedChanges: materialIcons.unsavedChanges,
+  failureLog: materialIcons.failureLog,
+}
+export function ToolbarButtonsTable() {
+  const [records, setRecords] = useState(directory)
+  const table = useCreateTable({
+    data: records,
+    columns,
+    getRowId: row => row.id,
+    plugins: [
+      quickSearch(),
+      exportPlugin,
+      editHistory(),
+      columnVisibility(),
+      columnFiltering(),
+      unsavedChanges(),
+      failureLog(),
+      cellEditing({
+        canEditCell: ({ column }) => column.id === 'team',
+        onCellEdit: ({ rowId, value }) =>
+          setRecords(current =>
+            current.map(row =>
+              row.id === rowId ? { ...row, team: String(value) } : row,
+            ),
+          ),
+      }),
+    ],
+  })
+  return (
+    <DataGrid
+      table={table}
+      height={componentTableHeight}
+      components={toolbarComponents}
+      icons={toolbarIcons}
+    />
+  )
 }

@@ -93,6 +93,25 @@ const touch = commands as unknown as {
   realMouseUp: () => Promise<void>
 }
 
+import { StatusSummaryTable } from '../../demos/StatusSummaryTable'
+
+test('VW28: tap the status summary and follow the filter source', async () => {
+  await render(<StatusSummaryTable preview={['selection']} maxPreview={1} />)
+  await waitForGrid()
+  const summary = () =>
+    document.querySelector<HTMLElement>(
+      '[data-testid="data-grid-status-bar"] button',
+    )!
+  await touch.realTap(await settledCenter(summary))
+  const source = () =>
+    document.querySelector<HTMLElement>('[role="dialog"] button')!
+  await expect.poll(source).toBeTruthy()
+  await touch.realTap(await settledCenter(source))
+  await expect
+    .poll(() => document.querySelector('[data-view-settings-level="code"]'))
+    .toBeTruthy()
+})
+
 const chromium = server.browser === 'chromium'
 
 const HEAD_CELL = '.data-grid__head-cell'
@@ -2160,7 +2179,7 @@ describe('Касание каждой фичи (ADR 0231, TV11–TV27)', () => {
       .toBe('left')
   })
 
-  test('TV15: в разделе «Колонки» «Настроек вида» касание флажка скрывает колонку', async () => {
+  test('TV15: в разделе «Колонки» «Настроек» касание флажка скрывает колонку', async () => {
     await mountTouch({ plugins: [columnVisibility()] })
     await tapOn(() =>
       document.querySelector('[data-testid="view-settings-button"]'),

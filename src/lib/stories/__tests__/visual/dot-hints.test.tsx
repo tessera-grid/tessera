@@ -363,7 +363,7 @@ const hintOf = async (popup: HTMLElement) => {
     if (!found) throw new Error('нет области точки')
     return found
   })
-  // Уровень «Настроек вида» въезжает сбоку: указатель — на область, когда она встала.
+  // Уровень «Настроек» въезжает сбоку: указатель — на область, когда она встала.
   await settledBox(area)
   await userEvent.hover(area, { position: { x: 2, y: 2 } })
   const text = await vi.waitFor(() => {
@@ -378,7 +378,7 @@ const hintOf = async (popup: HTMLElement) => {
 }
 
 describe('Подсказки точек в поповерах таблицы (ADR 0224)', () => {
-  test('MH4: пульт, журнал отказов, «Настройки вида» и история ставят подсказку точки текстом из своего словаря; localization его переопределяет', async () => {
+  test('MH4: пульт, журнал отказов, «Настройки» и история ставят подсказку точки текстом из своего словаря; localization его переопределяет', async () => {
     const expected = (own: boolean) => ({
       pult: own
         ? OWN['unsavedChanges.markHint']
@@ -421,7 +421,7 @@ describe('Подсказки точек в поповерах таблицы (AD
     }
   })
 
-  test('MH5: точка и её область скрыты от скринридера; в пульте, журнале и «Настройках вида» смысл точки — в заголовке поповера, в истории — скрытой подписью пункта', async () => {
+  test('MH5: точка и её область скрыты от скринридера; в пульте, журнале и «Настройках» смысл точки — в заголовке поповера, в истории — скрытой подписью пункта', async () => {
     const screen = await mountGrid()
     try {
       const hiddenFromReader = (popup: HTMLElement) => {

@@ -72,6 +72,10 @@ const WITHOUT_STORY: Record<string, string> = {
   'icons/SvgIcon': 'обёртка значков набора — истории кнопок и Stub',
   'icons/EmptyStateIllustration':
     'иллюстрация заглушки — история Stub «Playground»',
+  'Field/SearchMatch':
+    'фрагмент подписи найденного текста — поиск в справке Shortcuts sheet',
+  'Popup/PopupSearchResults':
+    'область результатов и края прокрутки — поиск в колонках Portal theme',
   'Popup/ItemButton':
     'кнопка пункта и записи поповера — кнопки записей в истории Popup/Entry',
   'FillFrame/FillFrame':

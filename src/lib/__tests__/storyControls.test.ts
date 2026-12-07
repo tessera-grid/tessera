@@ -34,6 +34,12 @@ const WITHOUT_CONTROL: Record<string, string> = {
   columnFilteringInitialColumnFilters: 'фильтры у приложения — своя история',
   rowSelectionComponents:
     'компонент приложения, а не данные: роли показывает Customization/Components',
+  headerActionMenuComponents: 'рендерер меню задаёт WidgetsProductHeaderMenu',
+  contextMenuComponents: 'рендерер меню задаёт WidgetsProductCellMenu',
+  dataExportComponents: 'рендерер экспорта задаёт WidgetsProductExport',
+  failureLogComponents: 'рендерер журнала задаёт WidgetsProductFailureLog',
+  unsavedChangesComponents:
+    'рендерер черновиков задаёт WidgetsProductUnsavedChanges',
   rowActionMenuComponents:
     'продуктовое меню показывает сценарий WidgetsProductRowMenu',
   columnFilteringModelColumnFilters: 'фильтры у приложения — своя история',

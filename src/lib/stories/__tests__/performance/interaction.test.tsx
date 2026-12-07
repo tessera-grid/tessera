@@ -187,7 +187,7 @@ const pressArrowDown = async () => {
   )
 }
 
-// Меню колонок (ADR 0035): раздел «Колонки» «Настроек вида» (ADR 0215) с деревом на 1000 колонок.
+// Меню колонок (ADR 0035): раздел «Колонки» «Настроек» (ADR 0215) с деревом на 1000 колонок.
 const COLUMN_VISIBILITY = { enableToolbar: true, enableColumnVisibility: true }
 
 const settingsButton = () =>
@@ -221,7 +221,7 @@ const waitForColumnsButton = () =>
     .poll(() => settingsButton()?.hasAttribute('data-base-ui-click-trigger'))
     .toBe(true)
 
-/** Первый уровень «Настроек вида» со строкой «Колонки». */
+/** Первый уровень «Настроек» со строкой «Колонки». */
 const openSettings = async () => {
   if (!settingsPopover()) settingsButton()!.click()
   await expect.poll(columnsRow).toBeTruthy()
@@ -7925,7 +7925,7 @@ describe('Отзывчивость — открытие пульта', () => {
   )
 })
 
-// Вход в раздел «Сортировка» «Настроек вида» (ADR 0215, VW19): 1000 уровней против 10 — список
+// Вход в раздел «Сортировка» «Настроек» (ADR 0215, VW19): 1000 уровней против 10 — список
 // уровней виртуализирован, вход рисует окно.
 const VW19_COST = { ratio: 1.5, plusMs: 30 }
 const sortingRow = () =>
@@ -7934,7 +7934,7 @@ const sortingRow = () =>
   )
 const sortingLevels = () =>
   settingsPopover()?.querySelectorAll('[data-view-settings-level]').length ?? 0
-describe('Отзывчивость — уровни «Настроек вида»', () => {
+describe('Отзывчивость — уровни «Настроек»', () => {
   test(
     'VW19: вход в раздел с 1000 уровнями сортировки не дороже входа с 10 больше чем в 1,5 раза плюс 30 мс',
     async () => {
@@ -8109,13 +8109,13 @@ describe('Отзывчивость — сводка колонки', () => {
   )
 })
 
-// Сводка сочетаний со всеми плагинами (ADR 0232, KX20): открытие против «Настроек вида».
+// Сводка сочетаний со всеми плагинами (ADR 0232, KX20): открытие против «Настроек».
 const KX20_COST = { ratio: 1.5, plusMs: 50 }
 const shortcutsSheet = () =>
   document.querySelector('[data-testid="keyboard-shortcuts"]')
 describe('Отзывчивость — сводка сочетаний', () => {
   test(
-    'KX20: открытие сводки со всеми плагинами против открытия «Настроек вида»',
+    'KX20: открытие сводки со всеми плагинами против открытия «Настроек»',
     async () => {
       const measure = async (shortcuts: boolean) => {
         const screen = renderGrid({
@@ -8181,7 +8181,7 @@ describe('Отзывчивость — сводка сочетаний', () => {
             },
           ],
         })
-      await record('KX20-base', 'открытие «Настроек вида»', base, false)
+      await record('KX20-base', 'открытие «Настроек»', base, false)
       await record('KX20', 'открытие сводки сочетаний', sheet, true)
       expect(
         sheet.longestMs,

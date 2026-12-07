@@ -7,7 +7,7 @@ import type { ToolbarComponentProps } from '../../core/createSlots'
 import { pluginStateKey } from '../../core/definePlugin'
 import { useLazyPopover } from '../../core/lazyOpening'
 import { useLocalization } from '../../core/localization'
-import { keyboardShortcut, shortcutTitle } from '../../core/keyboardShortcut'
+import { availableShortcut } from '../../core/keyboardShortcut'
 import { useSlice } from '../../core/reactivity'
 import { ToolbarButton } from '../../ui/ToolbarButton'
 import { preloadable } from '../../util/preloadable'
@@ -37,6 +37,7 @@ export const UndoRedoButtons = ({ table }: ToolbarComponentProps) => {
     const pending = slice.running === direction
     const unavailable = !name && !pending
     const combo = direction === 'undo' ? 'Mod+Z' : 'Mod+Shift+Z'
+    const shortcut = availableShortcut(table, labels, combo)
     const text = name
       ? direction === 'undo'
         ? own.undoEntry(name)
@@ -48,8 +49,8 @@ export const UndoRedoButtons = ({ table }: ToolbarComponentProps) => {
       <ToolbarButton
         key={direction}
         label={text}
-        tooltip={shortcutTitle(table, labels, text, combo)}
-        aria-keyshortcuts={keyboardShortcut(table, labels, combo).aria}
+        tooltip={shortcut ? `${text} · ${shortcut.text}` : text}
+        aria-keyshortcuts={shortcut?.aria}
         icon={direction === 'undo' ? <UndoIcon /> : <RedoIcon />}
         // Кнопка остаётся в группе фокуса, поэтому состав элементов тулбара неизменен.
         aria-disabled={unavailable || undefined}

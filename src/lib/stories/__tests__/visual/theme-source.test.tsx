@@ -222,9 +222,9 @@ const expectSwitchInOneFrame = async (
 const schemeOf = (el: Element) => style(el).colorScheme
 
 /** Меню кебаба колонки «B» — в портале. */
-const openMenu = async () => {
+const openMenu = async (scope: ParentNode = document) => {
   const kebab = () =>
-    document.querySelector<HTMLElement>(
+    scope.querySelector<HTMLElement>(
       `.data-grid__head-cell[data-column-id="b"] [aria-label^="${tableLabels.headerMenu}"]`,
     )
   await expect.poll(kebab).not.toBeNull()
@@ -291,6 +291,42 @@ test('TM14: открытое меню использует контейнер, �
 })
 
 const composed = composeStories(themingStories)
+
+test('DCMP27: смена палитры одной таблицы изолирована от открытого портала соседней', async () => {
+  const { container } = await render(
+    <>
+      <ScopedGrid />
+      <ScopedGrid />
+    </>,
+  )
+  const [first, second] =
+    container.querySelectorAll<HTMLElement>('[data-theme-probe]')
+  second.classList.add('alternate')
+  const firstHost = first.querySelector('[data-theme-host]')!
+  const secondHost = second.querySelector('[data-theme-host]')!
+  const firstMenu = await openMenu(first)
+  expect(firstHost.contains(firstMenu)).toBe(true)
+  expect(style(firstMenu).fontFamily).toContain('Georgia')
+  expect(style(firstMenu).backgroundColor).toBe('rgb(233, 220, 210)')
+  await closeMenu()
+
+  const secondMenu = await openMenu(second)
+  expect(secondHost.contains(secondMenu)).toBe(true)
+  first.classList.add('alternate')
+  const firstGrid = first.querySelector('[data-tsr-grid]')!
+  expect(style(firstGrid).fontFamily).toBe('monospace')
+  expect(style(secondMenu).fontFamily).toBe('monospace')
+  expect(style(secondMenu).backgroundColor).toBe('rgb(210, 220, 233)')
+  second.classList.remove('alternate')
+  await expect.poll(() => style(secondMenu).fontFamily).toContain('Georgia')
+  expect(style(secondMenu).backgroundColor).toBe('rgb(233, 220, 210)')
+  expect(style(firstGrid).fontFamily).toBe('monospace')
+  expect(style(firstGrid).getPropertyValue('--tsr-comp-popup-bg').trim()).toBe(
+    'rgb(210, 220, 233)',
+  )
+  expect(secondHost.contains(secondMenu)).toBe(true)
+  await closeMenu()
+})
 
 test('Use your app palette: все шаги меняют оформление одного экземпляра таблицы', async () => {
   const screen = await render(<composed.ThemingUseAppPalette />)

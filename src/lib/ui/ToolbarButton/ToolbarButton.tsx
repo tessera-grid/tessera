@@ -56,7 +56,7 @@ export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
     },
     forwardedRef,
   ) => {
-    const IconButton = useUiComponent('IconButton', BuiltinIconButton)
+    const IconButton = useUiComponent('ToolbarButton', BuiltinIconButton)
     return (
       <Toolbar.Button
         {...rest}

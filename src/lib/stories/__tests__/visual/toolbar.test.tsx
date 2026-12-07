@@ -309,7 +309,7 @@ describe('Toolbar button order', () => {
       />,
     )
 
-  test('TB17: the search field comes first on the left; View settings sits on the right, the sides do not overlap', async () => {
+  test('TB17: the search field comes first on the left; Settings sits on the right, the sides do not overlap', async () => {
     await renderBuiltIns()
     const padding = parseFloat(read(toolbar()!, 'padding-left'))
     const search = rect(byTestId('quick-search'))
@@ -322,7 +322,7 @@ describe('Toolbar button order', () => {
     ).toHaveLength(0)
   })
 
-  test('TB18: on the right — View settings, a separator, then Export', async () => {
+  test('TB18: on the right — Settings, a separator, then Export', async () => {
     await renderBuiltIns()
     const bar = rect(toolbar()!)
     const settings = rect(byTestId('view-settings-button'))

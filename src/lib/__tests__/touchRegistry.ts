@@ -8,6 +8,7 @@ const MODEL = { reason: 'модель без интерфейса: жесты �
 const VIEW = { reason: 'только вид, без жестов' }
 
 export const TOUCH_REGISTRY: Record<string, TouchRow> = {
+  statusSummary: ['VW28'],
   rowSelection: ['TV17'],
   rowSelectionModel: MODEL,
   rowExpanding: ['TV18'],

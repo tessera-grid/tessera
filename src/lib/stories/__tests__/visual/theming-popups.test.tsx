@@ -171,7 +171,7 @@ const POPOVERS: Popover[] = [
       ),
   },
   {
-    name: 'view settings',
+    name: 'settings',
     open: async () => {
       await userEvent.click(query('[data-testid="view-settings-button"]')[0])
       await expect

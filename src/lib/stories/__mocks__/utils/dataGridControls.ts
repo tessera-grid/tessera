@@ -90,6 +90,7 @@ import {
   enableInfiniteScrollType,
   enableServerRowModelType,
   enableKeyboardNavigationType,
+  enableKeyboardShortcutsType,
   keyboardPlatformType,
   enableOverflowTooltipType,
   enableRowAnimationType,
@@ -217,6 +218,7 @@ export const dataGridArgTypes = {
     enableStatusBar: enableStatusBarType,
     enableAnnouncements: enableAnnouncementsType,
     enableKeyboardNavigation: enableKeyboardNavigationType,
+    enableKeyboardShortcuts: enableKeyboardShortcutsType,
     keyboardPlatform: keyboardPlatformType,
     enableOverflowTooltip: enableOverflowTooltipType,
     enableRowAnimation: enableRowAnimationType,
@@ -644,6 +646,7 @@ export const dataGridDefaultArgs = {
   cellSelectionPaste: true,
   enableContextMenu: false,
   enableKeyboardNavigation: false,
+  enableKeyboardShortcuts: true,
   keyboardPlatform: 'auto',
 
   enableQuickSearch: false,

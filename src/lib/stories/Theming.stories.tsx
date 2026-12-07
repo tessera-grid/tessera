@@ -1148,6 +1148,7 @@ const PaletteBoard = memo(() => (
 PaletteBoard.displayName = 'PaletteBoard'
 
 export const Palette: StoryObj<ThemingArgs> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Color tokens',
   render: () => <PaletteBoard />,
   // Контролы токенов относятся к Playground; для статичного борда прячем панель.
@@ -1244,6 +1245,7 @@ const SOURCES: readonly DemoStoryStep[] = [
 
 /** ADR 0090, S1: таблица берёт тему со страницы, с предка или из своего пропа. */
 export const ThemeSources: StoryObj<ThemingArgs> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Theme sources',
   args: { locale: 'en' },
   parameters: {
@@ -1414,6 +1416,7 @@ const APP_PALETTE_STEPS: readonly DemoStoryStep[] = [
 ]
 
 export const ThemingUseAppPalette: StoryObj<ThemingArgs> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Use your app palette',
   args: { locale: 'en' },
   parameters: { scenario: '0191/S1', ...guideControls() },
@@ -1514,6 +1517,7 @@ const UNSAVED_ROLE: readonly DemoStoryStep[] = [
 
 /** ADR 0191, S3: приложение меняет цвет несохранённого своей ролью. */
 export const ThemingUnsavedRole: StoryObj<ThemingArgs> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Unsaved role',
   args: { locale: 'en' },
   parameters: { scenario: '0191/S3', ...guideControls() },
@@ -1627,6 +1631,7 @@ const GRID_BUTTONS: readonly DemoStoryStep[] = [
 
 /** ADR 0135, S1: размер кнопок таблицы задаёт тема приложения одним токеном. */
 export const ThemingGridButtonSize: StoryObj<ThemingArgs> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Grid button size',
   args: { locale: 'en' },
   parameters: {
@@ -1737,6 +1742,7 @@ const DIVIDERS: readonly DemoStoryStep[] = [
 
 /** ADR 0207, S2: приложение включает линии между колонками токеном темы. */
 export const ThemingColumnDividers: StoryObj<ThemingArgs> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Column dividers',
   args: { locale: 'en' },
   parameters: { scenario: '0207/S2', ...guideControls() },

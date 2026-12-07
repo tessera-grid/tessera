@@ -14,7 +14,7 @@ import { AXE_OPTIONS, inBothThemes } from './a11y-helpers'
 import { waitForGrid } from './core-helpers'
 import { openSettingsSection } from '../viewSettings'
 
-// Отказ загрузки своей панели раздела «Настроек вида» (ADR 0215, VW17).
+// Отказ загрузки своей панели раздела «Настроек» (ADR 0215, VW17).
 
 /** axe с проверкой контраста: в общих опциях она выключена. */
 const AXE_CONTRAST = {
@@ -82,7 +82,7 @@ const retry = () =>
     '[data-testid="view-settings-panel-retry"]',
   )
 
-describe('Панель раздела «Настроек вида» (ADR 0215)', () => {
+describe('Панель раздела «Настроек» (ADR 0215)', () => {
   test('VW17: модуль своей панели раздела не загрузился — на месте строк-скелетов блок ошибки с причиной и повтором; повтор грузит модуль заново, и панель приходит; axe с color-contrast в обеих темах', async () => {
     const plugin = sectionWith(failingOnce())()
     await render(<Grid plugin={plugin} />)

@@ -30,6 +30,7 @@ import {
   Eye,
   EyeOff,
   FileText,
+  List,
   ListFilter,
   LocateFixed,
   Lock,
@@ -111,6 +112,8 @@ export interface TableIcons {
   columns: IconComponent
   /** "View settings" button in the toolbar (ADR 0215) */
   viewSettings: IconComponent
+  /** Opens the list of active status bar indicators. */
+  statusSummary: IconComponent
   /** "Export" button in the toolbar */
   download: IconComponent
   /** Filter button in the header (`columnFiltering`) */
@@ -220,6 +223,7 @@ export const DEFAULT_ICONS: TableIcons = {
   edit: Pencil,
   columns: Columns3,
   viewSettings: SlidersHorizontal,
+  statusSummary: List,
   download: Download,
   filter: Funnel,
   // Та же воронка: включённый фильтр показывает точка (ADR 0062), а не смена значка.

@@ -9,7 +9,6 @@ import type { RowSelectionState } from '@tanstack/react-table'
 import { reportAction, sourceOf } from '../../core/debugActions'
 import { pluginStateKey, type PluginHeaderProps } from '../../core/definePlugin'
 import { useLocalization } from '../../core/localization'
-import { keyboardShortcut, shortcutTitle } from '../../core/keyboardShortcut'
 import { partialRowsReason } from '../../core/dataMode'
 import { useKeyedSlice, useTableState } from '../../core/reactivity'
 import {
@@ -49,7 +48,6 @@ export const HeadSelectionComponent = ({
   const Checkbox = localCheckbox ?? globalCheckbox
   const labels = useLocalization()
   const selectAllLabel = rowSelectionLabels(labels).selectAll
-  const selectAllShortcut = keyboardShortcut(table, labels, 'Mod+A')
 
   const selection =
     useKeyedSlice<RowSelectionState>(table, 'rowSelection') ?? {}
@@ -91,8 +89,7 @@ export const HeadSelectionComponent = ({
           toggleServerPage(table, hooks, sourceOf(event))
         }
         label={selectAllLabel}
-        tooltip={shortcutTitle(table, labels, selectAllLabel, 'Mod+A')}
-        aria-keyshortcuts={selectAllShortcut.aria}
+        tooltip={selectAllLabel}
       />
     )
   }
@@ -125,8 +122,7 @@ export const HeadSelectionComponent = ({
         }
         onCheckedChange={(_, event) => handleSelectAll(event)}
         label={selectAllLabel}
-        tooltip={shortcutTitle(table, labels, selectAllLabel, 'Mod+A')}
-        aria-keyshortcuts={selectAllShortcut.aria}
+        tooltip={selectAllLabel}
       />
     )
   }
@@ -155,8 +151,7 @@ export const HeadSelectionComponent = ({
       onCheckedChange={(_, event) => handleSelectAll(event)}
       disabled={disabled}
       label={selectAllLabel}
-      tooltip={shortcutTitle(table, labels, selectAllLabel, 'Mod+A')}
-      aria-keyshortcuts={selectAllShortcut.aria}
+      tooltip={selectAllLabel}
     />
   )
 }

@@ -5,11 +5,16 @@ sidebar:
   label: Overview
 ---
 
+import { Code } from '@astrojs/starlight/components'
+import pluginOption from '../../../../snippets/plugin-option.tsx?raw'
 import StoryLink from '../../../components/StoryLink.astro'
 
-The plugin authoring guide is being written. Until then, see `definePlugin` in the [API reference](../../api/) and this story:
+## Use the table’s checkbox in a plugin
 
-- <StoryLink
-    id="tessera-datagrid-plugin-api--plugin-api-playground"
-    label="Plugin API"
-  />
+A plugin can run in an app that replaces the table’s checkbox. Resolve the role inside the component registered in your slot. The nearest DataGrid supplies its adapter, and the second argument supplies Tessera’s default.
+
+<Code code={pluginOption} lang="tsx" title="PluginOption.tsx" />
+
+Render this control from your plugin’s slot and connect the value and callback to the plugin’s state. Passing `components={{ Checkbox: AppCheckbox }}` to DataGrid then changes the control along with the table’s other checkboxes.
+
+See [the public API](../../api/) for `definePlugin` and the <StoryLink id="tessera-datagrid-plugin-api--plugin-api-playground" label="Plugin API playground" /> for slot registration.

@@ -34,7 +34,7 @@ import StoryLink from '../../../../components/StoryLink.astro'
 
 <Code code={components} lang="tsx" title="ProductGrid.tsx" />
 
-Доступны роли `Checkbox`, `IconButton`, `Button`, `Switch` и `MenuItemContent`. Для пропущенных ролей таблица использует штатные компоненты. Адаптер интерактивного контрола получает его состояние, команду и доступное имя. Передайте `ref`, обработчики и атрибуты `data-*` и `aria-*` элементу, который получает фокус. Чтобы фокус и локальное состояние сохранялись при рендере, определите тип адаптера вне компонента приложения.
+Доступны роли `Checkbox`, `IconButton`, `ToolbarButton`, `Button`, `Switch` и `MenuItemContent`. Для пропущенных ролей таблица использует штатные компоненты. Адаптер интерактивного контрола получает его состояние, команду и доступное имя. Передайте `ref`, обработчики и атрибуты `data-*` и `aria-*` элементу, который получает фокус. Чтобы фокус и локальное состояние сохранялись при рендере, определите тип адаптера вне компонента приложения.
 
 Если геометрия чекбокса отличается от штатной, задайте размер его скелета:
 
@@ -64,6 +64,10 @@ import StoryLink from '../../../../components/StoryLink.astro'
     label="Пагинация с одной командой"
   />
 - <StoryLink
+    id="tessera-customization-components--components-search-field"
+    label="Поле поиска MUI"
+  />
+- <StoryLink
     id="tessera-customization-widgets--widgets-custom-toolbar"
     label="Продуктовый тулбар"
   />
@@ -79,19 +83,41 @@ import StoryLink from '../../../../components/StoryLink.astro'
 
 ### Select со своим выпадающим списком
 
-В продуктовом разделе «Настроек вида» вызовите `useNestedPopupRef()` из `@tessera-grid/tessera/ui`. Передайте ref поверхности списка в портале. У MUI Select для этого есть `MenuProps={{ slotProps: { paper: { ref } } }}`. Select обрабатывает выбор и первый Escape, возвращая фокус полю. Следующий Escape закрывает «Настройки вида» и возвращает фокус кнопке тулбара.
+В продуктовом разделе «Настроек» вызовите `useNestedPopupRef()` из `@tessera-grid/tessera/ui`. Передайте ref поверхности списка в портале. У MUI Select для этого есть `MenuProps={{ slotProps: { paper: { ref } } }}`. Select обрабатывает выбор и первый Escape, возвращая фокус полю. Следующий Escape закрывает «Настройки» и возвращает фокус кнопке тулбара.
 
 <StoryLink
   id="tessera-customization-widgets--widgets-nested-select"
   label="Select внутри поповера"
 />
 
+## Компоненты в таблице
+
+- Через `components.ToolbarButton` можно заменить кнопки команд тулбара. Без этой роли они используют `components.IconButton`. Кнопки поиска и ячеек продолжают использовать `IconButton`.
+- Для кнопок штатной пагинации передайте роли `Button` и `IconButton` в `DataGrid.components`.
+- Редактор задаётся через `cellEditing({ editor })`. Поле получает начальный текст, передаёт черновик через `setText`, сохраняет через `commitText` и отменяет через `cancel`.
+- За оформление счётчиков загруженных и выбранных строк отвечает роль `StatusBarCount`. Текст и компактный вариант подписи предоставляет таблица.
+
+<StoryLink
+  id="tessera-customization-components--components-page-buttons"
+  label="Кнопки пагинации"
+/>
+<StoryLink
+  id="tessera-customization-components--components-cell-editor"
+  label="Поле редактирования ячейки"
+/>
+<StoryLink
+  id="tessera-customization-components--widgets-product-status-counts"
+  label="Счётчики статус-бара"
+/>
+
+Если вы пишете плагин, вызовите `useUiComponent('Checkbox', DefaultCheckbox)` внутри компонента слота. Хук возьмёт чекбокс из карты ближайшей таблицы или вернёт переданный штатный компонент. Состоянием и действием управляет плагин.
+
 ## Иконки и подписи
 
 Набор иконок (`icons`) и подписи (`localization`) можно менять независимо от уровня кастомизации.
 
 - <StoryLink
-    id="tessera-customization-icons--icons-playground"
+    id="tessera-customization-components--components-mui-icons"
     label="Иконки"
   />
 - <StoryLink

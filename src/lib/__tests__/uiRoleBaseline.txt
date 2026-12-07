@@ -2,11 +2,18 @@ grid/Body.tsx | body | LoadMoreError | ui/LoadMoreError/LoadMoreError.tsx | 4 | 
 grid/CellFailureMark.tsx | CellFailureMark | CellInvalid | ui/cellControls/CellInvalid.tsx | 4 | штатное представление до миграции потребителя
 grid/OverlayBodyRow.tsx | OverlayBodyRow | DragCloud | ui/DragCloud/DragCloud.tsx | 6 | штатное представление до миграции потребителя
 grid/OverlayHeadCell.tsx | OverlayHeadCell | DragCloud | ui/DragCloud/DragCloud.tsx | 6 | штатное представление до миграции потребителя
-grid/Shortcuts/Shortcuts.tsx | Shortcuts | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
-grid/Shortcuts/Shortcuts.tsx | Shortcuts | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
-grid/Shortcuts/Shortcuts.tsx | Shortcuts | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutKeys | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 grid/Shortcuts/Shortcuts.tsx | Shortcuts | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
-grid/Shortcuts/Shortcuts.tsx | Shortcuts | SearchField | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | PopupGroup | ui/Popup/PopupGroup.tsx | 4 | штатная подпись группы в результатах поиска
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | PopupLevelBack | ui/Popup/PopupLevels.tsx | 4 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | PopupLevels | ui/Popup/PopupLevels.tsx | 4 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | PopupNavItem | ui/Popup/PopupNavItem.tsx | 4 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | PopupSearchResults | ui/Popup/PopupSearchResults.tsx | 4 | область выдачи штатного поповера с сохранением размера и затемнением краёв
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | SearchField | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
+grid/Shortcuts/Shortcuts.tsx | ShortcutsPanel | SearchMatch | ui/Field/SearchMatch.tsx | 4 | подсветка совпадений штатным токеном поиска
 grid/ViewSettings/ViewSettingsButton.tsx | ViewSettingsButton | ToolbarSkeleton | ui/ToolbarButton/ToolbarSkeleton.tsx | 4 | скелет кнопки тулбара до прихода данных — семейство Skeleton, этап 4
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | SectionLevels | PopupEntry | ui/Popup/PopupEntry.tsx | 4 | штатное представление до миграции потребителя
@@ -21,6 +28,7 @@ grid/ViewSettings/ViewSettingsPopover.tsx | level | PopupNavItem | ui/Popup/Popu
 grid/ViewSettings/ViewSettingsPopover.tsx | level | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 grid/ViewSettings/ViewSettingsPopover.tsx | level | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
 grid/cellContent.tsx | renderCellContent | CheckboxView | ui/Checkbox/CheckboxView.tsx | 5 | вид булева значения в ячейке — тип данных колонки, этап 5
+grid/cellContent.tsx | renderCellContent | SearchMatch | ui/Field/SearchMatch.tsx | 4 | подсветка совпадений штатным токеном поиска
 grid/headerActions/ActionMenuItems.tsx | ActionMenuItems | MenuItems | ui/Popup/MenuItems.tsx | 4 | штатное представление до миграции потребителя
 grid/headerActions/ActionMenuPopup.tsx | ActionMenuPopup | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 grid/headerActions/ActionMenuSections.tsx | ActionMenuSections | MenuSections | ui/Popup/MenuSections.tsx | 4 | штатное представление до миграции потребителя
@@ -34,13 +42,16 @@ plugins/cellEditing/EditPopover.tsx | EditPopover | PopupSurface | ui/Popup/Popu
 plugins/cellEditing/OptionEditors.tsx | MultiSelectEditor | Checklist | ui/Checklist/Checklist.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/OptionEditors.tsx | MultiSelectEditor | ChecklistStatus | ui/Checklist/Checklist.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/OptionEditors.tsx | MultiSelectEditor | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
+plugins/cellEditing/OptionEditors.tsx | MultiSelectEditor | PopupSearchResults | ui/Popup/PopupSearchResults.tsx | 4 | область выдачи штатного поповера с сохранением размера и затемнением краёв
 plugins/cellEditing/OptionEditors.tsx | MultiSelectEditor | SearchField | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/OptionEditors.tsx | SelectEditor | ChecklistStatus | ui/Checklist/Checklist.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/OptionEditors.tsx | SelectEditor | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
+plugins/cellEditing/OptionEditors.tsx | SelectEditor | PopupSearchResults | ui/Popup/PopupSearchResults.tsx | 4 | область выдачи штатного поповера с сохранением размера и затемнением краёв
 plugins/cellEditing/OptionEditors.tsx | SelectEditor | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellEditing/OptionEditors.tsx | SelectEditor | SearchField | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellEditing/OptionEditors.tsx | VirtualOptions | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellEditing/OptionEditors.tsx | VirtualOptions | PopupItemMark | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
+plugins/cellEditing/OptionEditors.tsx | VirtualOptions | SearchMatch | ui/Field/SearchMatch.tsx | 4 | подсветка совпадений штатным токеном поиска
 plugins/cellEditing/editors.tsx | BooleanEdit | FieldError | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/cellErrors/CellErrorMark.tsx | CellErrorMark | CellInvalid | ui/cellControls/CellInvalid.tsx | 4 | штатное представление до миграции потребителя
 plugins/cellSelection/rangeHandle.tsx | useRangeHandle | FillFrame | ui/FillFrame/FillFrame.tsx | 6 | штатное представление до миграции потребителя
@@ -68,12 +79,15 @@ plugins/columnFiltering/OptionFilterPanel.tsx | OptionFilterPanel | ChecklistSta
 plugins/columnFiltering/OptionFilterPanel.tsx | OptionFilterPanel | ChecklistStatus | ui/Checklist/Checklist.tsx | 5 | штатное представление до миграции потребителя
 plugins/columnFiltering/OptionFilterPanel.tsx | OptionFilterPanel | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/columnFiltering/OptionFilterPanel.tsx | OptionFilterPanel | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
+plugins/columnFiltering/OptionFilterPanel.tsx | OptionFilterPanel | PopupSearchResults | ui/Popup/PopupSearchResults.tsx | 4 | область выдачи штатного поповера с сохранением размера и затемнением краёв
 plugins/columnFiltering/OptionFilterPanel.tsx | OptionFilterPanel | SearchField | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | CheckRow | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
+plugins/columnVisibility/ColumnVisibilityMenu.tsx | CheckRow | SearchMatch | ui/Field/SearchMatch.tsx | 4 | подсветка совпадений штатным токеном поиска
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | CheckRow | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | ColumnRow | TreeLines | ui/TreeLines/TreeLinesLayer.tsx | 4 | штатное представление до миграции потребителя
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | ColumnVisibilityMenu | Field | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | ColumnVisibilityMenu | PopupPanel | ui/Popup/PopupPanel.tsx | 4 | штатное представление до миграции потребителя
+plugins/columnVisibility/ColumnVisibilityMenu.tsx | ColumnVisibilityMenu | PopupSearchResults | ui/Popup/PopupSearchResults.tsx | 4 | область выдачи штатного поповера с сохранением размера и затемнением краёв
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | ColumnVisibilityMenu | SearchField | ui/Field/Field.tsx | 5 | штатное представление до миграции потребителя
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | ColumnVisibilityMenu | TreeLines | ui/TreeLines/TreeLinesLayer.tsx | 4 | штатное представление до миграции потребителя
 plugins/columnVisibility/ColumnVisibilityMenu.tsx | HiddenTransforms | ItemButton | ui/Popup/ItemButton.tsx | 4 | штатное представление до миграции потребителя
@@ -146,6 +160,7 @@ ui/CellIssue/CellIssuePopup.tsx | CellIssuePopup | PopupPanel | ui/Popup/PopupPa
 ui/CellIssue/CellIssuePopup.tsx | CellIssuePopup | PopupSurface | ui/Popup/PopupSurface.tsx | 4 | штатное представление до миграции потребителя
 ui/Checkbox/Checkbox.tsx | Checkbox | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Checklist/Checklist.tsx | Checklist | PopupItem | ui/Popup/PopupItem.tsx | 4 | штатное представление до миграции потребителя
+ui/Checklist/Checklist.tsx | Checklist | SearchMatch | ui/Field/SearchMatch.tsx | 4 | подсветка совпадений штатным токеном поиска
 ui/Checklist/Checklist.tsx | Checklist | Tooltip | ui/Tooltip/Tooltip.tsx | 4 | штатное представление до миграции потребителя
 ui/Checklist/Checklist.tsx | ChecklistStatus | LoadErrorBlock | ui/LoadMoreError/LoadMoreError.tsx | 4 | штатное представление до миграции потребителя
 ui/Checklist/Checklist.tsx | ChecklistStatus | PopupSkeletonRows | ui/Popup/PopupSkeletonRows.tsx | 4 | штатное представление до миграции потребителя

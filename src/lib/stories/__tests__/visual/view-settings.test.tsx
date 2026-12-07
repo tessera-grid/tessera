@@ -37,7 +37,7 @@ declare module 'vitest/browser' {
   }
 }
 
-// «Настройки вида» (ADR 0215): кнопка, первый уровень, короткие значения, простой раздел, раздел со
+// «Настройки» (ADR 0215): кнопка, первый уровень, короткие значения, простой раздел, раздел со
 // своей панелью, фокус, подписки, доступность и сдвиг уровней. VW1, VW8–VW10, VW14–VW15 —
 // модульные, VW13 — перф в `interaction`, VW17 — `view-settings-panel`.
 
@@ -175,7 +175,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-describe('«Настройки вида» (ADR 0215)', () => {
+describe('«Настройки» (ADR 0215)', () => {
   test('VW2: бабл кнопки — число активных разделов; подпись и доступное имя — с ним; значок — icons.viewSettings', async () => {
     const Icon = () => <svg data-testid="own-view-settings-icon" />
     await mount({ icons: { viewSettings: Icon } })
@@ -225,7 +225,7 @@ describe('«Настройки вида» (ADR 0215)', () => {
     expect(resetButton()).toBeNull()
   })
 
-  test('VW4: короткие значения — счётчик включённого и черновиков, «hidden» у колонок, «active» у поиска; полное доступное имя строки', async () => {
+  test('VW4: короткие значения — счётчик включённого и черновиков, видимые / всего у колонок, «active» у поиска; полное доступное имя строки', async () => {
     await mount()
     api.setSorting([
       { id: 'name', desc: false },
@@ -238,9 +238,9 @@ describe('«Настройки вида» (ADR 0215)', () => {
     ])
     await openSettings()
     expect(valueOf('sorting')).toBe(tableLabels.viewSettingsActiveCount(2))
-    expect(valueOf('filter')).toBe(tableLabels.viewSettingsActiveCount(1))
+    expect(valueOf('filter')).toBe(tableLabels.viewSettingsActiveCount(2))
     expect(valueOf('grouping')).toBe(tableLabels.viewSettingsNone)
-    expect(valueOf('columns')).toBe(visibilityLabels.columnsHiddenShort(1))
+    expect(valueOf('columns')).toBe('2 / 3')
     expect(valueOf('search')).toBe(tableLabels.viewSettingsOn)
     // Полное имя строки — с уровнями раздела, а не только счётчиком.
     const full = descriptionOf('sorting')!
@@ -298,7 +298,7 @@ describe('«Настройки вида» (ADR 0215)', () => {
     await mount()
     await openSettings()
     // Ничего не скрыто: раздел всё равно открывается.
-    expect(valueOf('columns')).toBe(visibilityLabels.columnsAllVisible)
+    expect(valueOf('columns')).toBe('3 / 3')
     await openSettingsSection('columns')
     expect(back().textContent).toContain(visibilityLabels.columns)
     await expect
@@ -354,7 +354,7 @@ describe('«Настройки вида» (ADR 0215)', () => {
     await expect.poll(viewSettingsPopover).toBeNull()
   })
 
-  test('VW11: кнопка «Настроек вида» подписана только на срезы своих разделов — выбор строки и прокрутка её не перерисовывают', async () => {
+  test('VW11: кнопка «Настроек» подписана только на срезы своих разделов — выбор строки и прокрутка её не перерисовывают', async () => {
     await mount()
     const grid = document.querySelector('.data-grid__container')!
     const work = await measureWork(grid, async () => {
@@ -492,7 +492,7 @@ const WideGrid = () => {
   )
 }
 
-describe('«Настройки вида» — тысяча уровней (ADR 0215)', () => {
+describe('«Настройки» — тысяча уровней (ADR 0215)', () => {
   test('VW18: уровни раздела виртуализированы — при 1000 уровнях в DOM не больше 30; прокрутка до конца показывает последний; снятие уровня в конце списка переводит фокус на соседний уровень', async () => {
     const screen = await render(<WideGrid />)
     try {

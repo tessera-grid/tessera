@@ -187,7 +187,7 @@ describe('Кнопки грида 28px (ADR 0135)', () => {
       ].filter(
         b => !b.closest(`${SEL.headCell}, ${SEL.bodyCell}`) && box(b).width > 0,
       )
-    // Кнопки тулбара — ленивый модуль (ADR 0061): ждём кнопку «Настройки вида».
+    // Кнопки тулбара — ленивый модуль (ADR 0061): ждём кнопку «Настройки».
     await expect
       .poll(() => outsideCells().some(b => b.hasAttribute('aria-expanded')))
       .toBe(true)
@@ -196,7 +196,7 @@ describe('Кнопки грида 28px (ADR 0135)', () => {
     for (const button of outside) {
       expect(box(button).height, button.getAttribute('aria-label')!).toBe(side)
     }
-    // Раздел «Колонки» «Настроек вида»: его кнопки — тоже 32px.
+    // Раздел «Колонки» «Настроек»: его кнопки — тоже 32px.
     await openColumnsMenu()
     const popup = viewSettingsPopover()!
     // Кнопки кита в поповере: иконки и кнопки с подписью.

@@ -32,7 +32,7 @@ import * as exportStories from '../DataGrid.Export.stories'
 import * as filtering from '../DataGrid.Filtering.stories'
 import * as panelsPagination from '../DataGrid.Panels.Pagination.stories'
 import * as panelsPresence from '../DataGrid.Panels.Presence.stories'
-import * as panelsStatusBar from '../DataGrid.Panels.StatusBar.stories'
+import * as panelsStatusBar from '../StatusBarChecks.dev.stories'
 import * as panelsToolbar from '../DataGrid.Panels.Toolbar.stories'
 import * as pluginApi from '../DataGrid.PluginApi.stories'
 import * as rowsActions from '../DataGrid.Rows.Actions.stories'
@@ -71,6 +71,7 @@ export const composed = {
   ...composeStories(panelsPagination),
   ...composeStories(panelsPresence),
   ...composeStories(panelsStatusBar),
+  StatusBarPlayground: composeStories(panelsStatusBar).StatusBarFixture,
   ...composeStories(panelsToolbar),
   ...composeStories(pluginApi),
   ...composeStories(rowsActions),

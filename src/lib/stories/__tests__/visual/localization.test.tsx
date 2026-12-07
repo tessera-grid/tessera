@@ -13,6 +13,114 @@ import { DataGrid } from '../../../grid/DataGrid'
 import { pagination, quickSearch, rowSelection } from '../../../plugins'
 import { RU_LABELS } from '../../__mocks__/localization.ru'
 import { allLabelSets } from '../../../../labelSets'
+import { StatusSummaryTable } from '../../demos/StatusSummaryTable'
+import { StoryLocaleProvider } from '../../__mocks__/storyLocale'
+
+test('the status bar playground switches headings, country names and the open summary together', async () => {
+  const story = (locale: 'ru' | 'en') => (
+    <StoryLocaleProvider value={locale}>
+      <StatusSummaryTable preview={['selection', 'table']} maxPreview={2} />
+    </StoryLocaleProvider>
+  )
+  const screen = await render(story('en'))
+  await expect
+    .element(screen.getByRole('columnheader', { name: /Country domain/ }))
+    .toBeVisible()
+  const cell = (id: string, column: string) =>
+    document.querySelector(`[data-row-id="${id}"] [data-column-id="${column}"]`)
+  await expect.poll(() => cell('AU', 'region')?.textContent).toBe('Oceania')
+  expect(cell('AU', 'iso3')?.textContent).toBe('AUS')
+  expect(cell('region:Americas', 'countries')?.textContent).toBe('3')
+  for (const el of document.querySelectorAll<HTMLElement>(
+    '.data-grid__body-row [data-cell-pinned]',
+  )) {
+    const side = el.dataset.cellPinned
+    if (side !== 'left' && side !== 'right') continue
+    expect(el.getAttribute(`data-cell-odd-${side}-pinned`)).toBe(
+      el.closest('[data-row-odd]')!.getAttribute('data-row-odd'),
+    )
+  }
+  const trigger = screen.getByRole('button', {
+    name: 'Table status: Selected rows: 2 · Records in table: 68',
+    exact: true,
+  })
+  await expect
+    .element(trigger)
+    .toHaveTextContent('Selected rows: 2 · Records in table: 68')
+  await userEvent.click(trigger)
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Table status' }))
+    .toBeVisible()
+  const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')!
+  const expectAlignedRows = () => {
+    const positions = Array.from(
+      dialog().querySelectorAll(
+        '[data-popup-scroller] [data-popup-item-label]',
+      ),
+      label => {
+        const range = document.createRange()
+        range.selectNodeContents(label.firstChild!)
+        return range.getBoundingClientRect().left
+      },
+    )
+    const values = [...dialog().querySelectorAll('[data-popup-nav-value]')]
+    const ends = values.map(el => el.getBoundingClientRect().right)
+    expect(values).toHaveLength(5)
+    expect(Math.max(...ends) - Math.min(...ends)).toBeLessThan(1)
+    expect(
+      dialog().querySelectorAll(
+        '[data-popup-scroller] [data-popup-item-icon] svg',
+      ),
+    ).toHaveLength(5)
+    expect(positions).toHaveLength(5)
+    expect(Math.max(...positions) - Math.min(...positions)).toBeLessThan(1)
+  }
+  const indicatorLabels = () =>
+    [
+      ...dialog().querySelectorAll(
+        '[data-popup-scroller] [data-popup-item-label]',
+      ),
+    ].map(el =>
+      [
+        el.firstChild!.textContent,
+        el.parentElement!.querySelector('[data-popup-nav-value]')!.textContent,
+      ].join(': '),
+    )
+  expect(indicatorLabels()).toEqual(
+    expect.arrayContaining([
+      'Records in table: 68',
+      'Selected rows: 2',
+      'Pinned rows: 2',
+    ]),
+  )
+  expectAlignedRows()
+  await screen.rerender(story('ru'))
+  await expect
+    .element(screen.getByRole('columnheader', { name: /Национальный домен/ }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByText('Австралия', { exact: true }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Состояние таблицы' }))
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('button', {
+        name: 'Состояние таблицы: Выбрано записей: 2 · Записей в таблице: 68',
+        exact: true,
+      }),
+    )
+    .toHaveTextContent('Выбрано записей: 2 · Записей в таблице: 68')
+  expect(indicatorLabels()).toEqual(
+    expect.arrayContaining([
+      'Записей в таблице: 68',
+      'Выбрано записей: 2',
+      'Закреплено записей: 2',
+    ]),
+  )
+  expectAlignedRows()
+})
 
 // Словарь подписей на таблице (ADR 0132): перевод из JSON, язык чисел и форм слова,
 // проверка ключей.

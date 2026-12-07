@@ -95,7 +95,7 @@ export const CATALOG_STATES = {
     'failureQuestion',
     // Пульт черновиков (ADR 0178, §8).
     'unsavedChanges',
-    // Поповер «Настроек вида» и его разделы (ADR 0215).
+    // Поповер «Настроек» и его разделы (ADR 0215).
     'viewSettings',
     // Сводка сочетаний текущей таблицы (ADR 0232, KX17–KX19).
     'shortcuts',
@@ -282,15 +282,20 @@ export const CatalogEnvironment = ({
   catalog,
   palette,
   children,
-}: PropsWithChildren<{ catalog: boolean; palette: Palette | 'mui' }>) => {
+}: PropsWithChildren<{
+  catalog: boolean
+  palette: Palette | 'mui' | 'plum' | 'mint'
+}>) => {
   useIsomorphicLayoutEffect(() => {
     const html = document.documentElement
+    html.dataset.appPalette = palette
     if (catalog) html.classList.add('tsr-catalog')
     const fallback = palette === 'tessera'
     if (fallback) {
       for (const role of PALETTE_ROLES) html.style.setProperty(role, 'initial')
     }
     return () => {
+      delete html.dataset.appPalette
       if (catalog) html.classList.remove('tsr-catalog')
       if (fallback) {
         for (const role of PALETTE_ROLES) html.style.removeProperty(role)

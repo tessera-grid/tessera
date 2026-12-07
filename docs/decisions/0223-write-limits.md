@@ -145,7 +145,7 @@ Ctrl+Enter во весь столбец таблицы на 100 000 строк �
 | S2  | Слишком большая вставка отклонена                   | LM3        | `PasteOverLimit`       |
 | S3  | Подтверждение массовой правки в продуктовом диалоге | LM13       | WidgetsProductQuestion |
 
-S3 — в «Customization/Widgets». S1 и S2 — в разделе «Cells/Paste & fill» (`DataGrid.Cells.PasteFill.stories.tsx`); пределы
+S3 — в «Customization/Components». S1 и S2 — в разделе «Cells/Paste & fill» (`DataGrid.Cells.PasteFill.stories.tsx`); пределы
 истории задают маленькими, чтобы гайд не вставлял десятки тысяч ячеек.
 
 ## Оптимизация записи и отмены

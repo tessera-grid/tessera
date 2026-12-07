@@ -4,11 +4,15 @@ import { DataGrid, useCreateTable } from '../../../index'
 import { pagination, quickSearch } from '../../../plugins'
 import type { UiRoleProps } from '../../../ui'
 
-function MaterialSkeleton({ animation, ...shape }: UiRoleProps['Skeleton']) {
+export function MaterialSkeleton({
+  animation,
+  ...shape
+}: UiRoleProps['Skeleton']) {
   return (
     <Skeleton
       {...shape}
       variant="rounded"
+      sx={{ borderRadius: 'var(--tsr-comp-skeleton-radius)' }}
       animation={animation}
       aria-hidden
       data-testid="product-skeleton"

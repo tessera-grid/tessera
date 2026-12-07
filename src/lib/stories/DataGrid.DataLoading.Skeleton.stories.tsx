@@ -327,7 +327,7 @@ export const SkeletonDataArrives: StoryObj<StoryProps> = {
       skeletonRows(canvas).flatMap(row => byId('rowExpanding', row) ?? [])
     await step(DATA_ARRIVES[0].title.ru, async () => {
       await waitSkeleton(canvas)
-      // ADR 0122: без колонок поиск, «Настройки вида» и «Экспорт» — скелеты (ADR 0215).
+      // ADR 0122: без колонок поиск, «Настройки» и «Экспорт» — скелеты (ADR 0215).
       for (const id of [
         'quick-search-skeleton',
         'view-settings-skeleton',
@@ -353,7 +353,7 @@ export const SkeletonDataArrives: StoryObj<StoryProps> = {
       }
       await until(() => expect(expandCells()).toHaveLength(0))
       await until(() => expect(indented()).toBe(false))
-      // ADR 0122: поиск и «Настройки вида» — контролы, «Экспорт» — скелет.
+      // ADR 0122: поиск и «Настройки» — контролы, «Экспорт» — скелет.
       await until(() => expect(toolbarPart('export-skeleton')).not.toBeNull())
       for (const id of ['quick-search', 'view-settings-button']) {
         await until(() => expect(toolbarPart(id), id).not.toBeNull())

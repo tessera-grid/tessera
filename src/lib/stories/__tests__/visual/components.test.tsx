@@ -7,8 +7,13 @@ import {
   DataGrid,
   definePlugin as publicDefinePlugin,
 } from '../../../../index'
-import { Checkbox as PublicCheckbox, useUiComponent } from '../../../../ui'
 import {
+  IconButton as PublicIconButton,
+  Checkbox as PublicCheckbox,
+  useUiComponent,
+} from '../../../../ui'
+import {
+  quickSearch,
   columnSorting,
   headerActionMenu,
   rowExpanding,
@@ -466,4 +471,33 @@ test('DCMP26: скелеты выбора и раскрытия при нача�
   } finally {
     await screen.unmount()
   }
+})
+
+function ToolbarFixture({ local }: { local: boolean }) {
+  const table = useCreateTable({
+    data,
+    columns,
+    getRowId,
+    plugins: [quickSearch()],
+  })
+  return (
+    <DataGrid
+      table={table}
+      components={{
+        IconButton: ProductIconButton,
+        ToolbarButton: local ? PublicIconButton : undefined,
+      }}
+    />
+  )
+}
+test('DCMP33: toolbar commands prefer ToolbarButton and fall back to IconButton, while search controls keep IconButton', async () => {
+  const screen = await render(<ToolbarFixture local={false} />)
+  const command = page.getByTestId('view-settings-button')
+  const hint = page.getByTestId('quick-search-hint')
+  await expect
+    .element(command)
+    .toHaveAttribute('data-adapter', 'product-button')
+  await screen.rerender(<ToolbarFixture local />)
+  await expect.element(command).not.toHaveAttribute('data-adapter')
+  await expect.element(hint).toHaveAttribute('data-adapter', 'product-button')
 })

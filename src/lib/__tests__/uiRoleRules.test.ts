@@ -45,7 +45,7 @@ it('DCMP17: учитывает реэкспорт, псевдоним, JSX, crea
     [
       root + '/ui/ToolbarButton/ToolbarButton.tsx',
       `declare function useUiComponent(role:string, fallback:unknown): any
-       export const ToolbarButton = () => { const B = useUiComponent('IconButton', null); return <B /> }`,
+       export const ToolbarButton = () => { const B = useUiComponent('ToolbarButton', null); return <B /> }`,
     ],
     [
       root + '/ui/Alert/Alert.tsx',

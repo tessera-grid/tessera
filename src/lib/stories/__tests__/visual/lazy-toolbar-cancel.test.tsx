@@ -40,10 +40,10 @@ describe('Ленивые поповеры — отмена ожидания', ()
       .poll(() => settingsButton().getAttribute('aria-busy'))
       .toBeNull()
 
+    const placeholder = settingsButton()
     await releaseModule(MODULE.settings)
-    await expect
-      .poll(() => settingsButton().id.startsWith('base-ui'))
-      .toBe(true)
+    await expect.poll(() => settingsButton()).not.toBe(placeholder)
+    expect(settingsButton()).toHaveAttribute('aria-expanded', 'false')
     await sleep(100)
     expect(settingsPopover()).toBeNull()
   })

@@ -58,7 +58,12 @@ import {
 import { logWarn } from '../util/logger'
 import { LiveRegion } from './LiveRegion'
 import { EmptyStub } from './stubs/EmptyStub'
-import { type StubContext, resolveStub, stubEntriesOf } from '../core/stubs'
+import {
+  type StubContext,
+  dataColumnsOf,
+  resolveStub,
+  stubEntriesOf,
+} from '../core/stubs'
 import {
   NO_RENDER_VERSION,
   PluginRenderVersionContext,
@@ -74,7 +79,10 @@ import {
 import { TableNoticeBanner } from './loadError/TableNoticeBanner'
 import { useLoadError } from './loadError/useLoadError'
 import { hasLoadError } from '../core/loadError'
-import { isSkeletonShown } from '../core/skeletonOptions'
+import {
+  isSkeletonShown,
+  showColumnControlSkeleton,
+} from '../core/skeletonOptions'
 import {
   dismissServerActionError,
   serverActionReason,
@@ -94,7 +102,10 @@ import { UiComponentsProvider } from '../ui/components'
 import { shallowEqual, useTableState } from '../core/reactivity'
 import { cancelColumnResize } from '../core/cancelInteraction'
 import { countPanelSlots, resolvePanelVisible } from '../core/panels'
-import { viewSettingsShown } from '../core/viewSettings'
+import {
+  viewSettingsShown,
+  openableSettingsSection,
+} from '../core/viewSettings'
 import {
   useColumnVirtualizer,
   useColumnVirtualizerScroll,
@@ -326,6 +337,19 @@ const DataGridView = <D extends LabelDictionary = LabelDictionary>({
     options.enableStatusBar,
     countPanelSlots(statusBarSlot),
   )
+  useIsomorphicLayoutEffect(() => {
+    if (!enableToolbar || !viewSettingsShown(table)) return
+    return table.navigation.declareLazy(
+      'settings',
+      target =>
+        target.widget === 'settings' &&
+        viewSettingsShown(table) &&
+        !showColumnControlSkeleton(table) &&
+        dataColumnsOf(table).length > 0 &&
+        !!openableSettingsSection(table, target.section),
+      Toolbar.reload,
+    )
+  }, [enableToolbar, table])
 
   const scrollableNodeRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -637,11 +661,13 @@ const DataGridView = <D extends LabelDictionary = LabelDictionary>({
                       {enableOverflowTooltip && (
                         <OverflowTooltip getScrollElement={getScrollElement} />
                       )}
-                      <Shortcuts
-                        onOpenShortcuts={onOpenShortcuts}
-                        table={table}
-                        getRootElement={getRootElement}
-                      />
+                      {table.options.enableKeyboardShortcuts !== false && (
+                        <Shortcuts
+                          onOpenShortcuts={onOpenShortcuts}
+                          table={table}
+                          getRootElement={getRootElement}
+                        />
+                      )}
                       {keyboardNavigation && (
                         <div
                           ref={guardBeforeRef}

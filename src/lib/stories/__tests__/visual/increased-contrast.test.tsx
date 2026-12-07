@@ -606,7 +606,10 @@ describe('Повышенный контраст (ADR 0088)', () => {
       const row = rowEl('r2')
       expect(style(row).outlineStyle).toBe('none')
       expect(rowState(row)).toBe(
-        resolve(row, 'color-mix(in oklch, var(--tsr-sys-fg) 30%, transparent)'),
+        resolve(
+          row,
+          'color-mix(in srgb, var(--tsr-comp-accent) 30%, var(--tsr-comp-row-bg))',
+        ),
       )
       await screen.unmount()
     } finally {
@@ -708,7 +711,12 @@ describe('Повышенный контраст (ADR 0088)', () => {
       )
     expect(rowState(rowEl('r3')), 'наведение').toBe(overlay(4))
     expect(style(rowEl('r3')).outlineStyle).toBe('none')
-    expect(rowState(rowEl('r2')), 'выбор').toBe(overlay(6))
+    expect(rowState(rowEl('r2')), 'выбор').toBe(
+      resolve(
+        wrapper(),
+        'color-mix(in srgb, var(--tsr-comp-accent) 17%, var(--tsr-comp-row-bg))',
+      ),
+    )
     expect(style(rowEl('r2')).outlineStyle).toBe('none')
     for (const id of ['r5', 'r6']) {
       const base =

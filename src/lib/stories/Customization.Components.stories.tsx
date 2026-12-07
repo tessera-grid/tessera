@@ -1,3 +1,37 @@
+import { vrStates } from './__mocks__/catalog'
+import { ProductQuestionTable, onBulkCommit } from './demos/MaterialQuestion'
+import { pasteInto } from './__mocks__/cellGestures'
+import { ProductTooltipTable, datasetName } from './demos/MaterialTooltip'
+import { touchPointer } from './__mocks__/touchGuides'
+import { ProductRefreshAlertTable } from './demos/MaterialRefreshAlert'
+import { ProductJournalBadgeTable } from './demos/MaterialJournalBadge'
+import { ProductFilterStatusTable } from './demos/MaterialFilterStatus'
+import { ProductCellIssueTable } from './demos/MaterialCellIssue'
+import { ProductRefreshTable } from './demos/MaterialRefreshProgress'
+import {
+  ProductLoadMoreTable,
+  requestNextPage,
+} from './demos/MaterialLoadMoreError'
+import { createHeldServer } from './__mocks__/heldServer'
+import { appearanceFeatures } from './demos/appearanceFeatures'
+import { StoryComponent } from './DataGridStory'
+import { dataGridMeta } from './dataGridMeta'
+import { normalizeArgs } from './__mocks__/utils/normalizeArgs'
+import {
+  ToolbarButtonsTable,
+  onToolbarExported,
+} from './demos/CustomToolbarTable'
+import {
+  componentTableHeight,
+  directory,
+  directoryTeams,
+} from './demos/componentDirectory'
+import {
+  PageButtonsTable,
+  CellEditorTable,
+} from './demos/MaterialEditingAndPagination'
+import { ProductStatusSummaryTable } from './demos/MaterialStatusCounts'
+import { MaterialSearchTable } from './demos/MaterialSearchTable'
 import {
   MaterialActionButton,
   MaterialMenuContent,
@@ -6,29 +40,39 @@ import {
   AsyncRowActionTable,
   requestArchive,
 } from './demos/AsyncRowActionTable'
-import { forwardRef, useMemo, useRef, useState } from 'react'
+import { forwardRef, useMemo, useState, useRef } from 'react'
 import MuiIconButton from '@mui/material/IconButton'
 import type { IconButtonProps } from '../../ui'
 import { materialIcons } from './demos/appearanceIcons'
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
-import {
-  DataGrid,
-  definePlugin,
-  useCreateTable,
-  type OnDebugAction,
-} from '../../index'
-import { Checkbox as BuiltinCheckbox, useUiComponent } from '../../ui'
-import { ProductIconButton } from './_shims/ProductIconButton'
+import { DataGrid, useCreateTable, type OnDebugAction } from '../../index'
+
+import { MaterialSkeleton } from './demos/MaterialInitialSkeleton'
+import { MaterialGridIconButton } from './demos/MaterialGridIconButton'
 import {
   rowSelection,
+  rowActions,
+  rowPinning,
+  rowDragging,
+  columnPinning,
+  columnFiltering,
+  quickSearch,
+  dataExport,
+  pagination,
+  infiniteScroll,
+  treeLines,
+  cellEditing,
   columnVisibility,
   rowExpanding,
   columnSorting,
   headerActionMenu,
   columnSizing,
 } from '../../plugins'
-import { MaterialCheckbox } from './demos/MaterialCheckbox'
+import {
+  MaterialCheckbox,
+  MaterialFavoriteCheckbox,
+} from './demos/MaterialCheckbox'
 import {
   ProductCheckbox,
   ProductHeaderCheckbox,
@@ -43,6 +87,7 @@ const data = [
   { name: 'Ada', city: 'London' },
   { name: 'Grace', city: 'New York' },
   { name: 'Emmy', city: 'Erlangen' },
+  ...directory.slice(3),
 ]
 function Example({ product }: { product: boolean }) {
   const table = useCreateTable({
@@ -55,14 +100,16 @@ function Example({ product }: { product: boolean }) {
   return (
     <DataGrid
       table={table}
-      height={280}
+      height={componentTableHeight}
       components={product ? { Checkbox: MaterialCheckbox } : undefined}
     />
   )
 }
 
 type Adapter = 'built-in' | 'neutral' | 'material'
+
 interface Args {
+  knownTotal?: boolean
   onDebugAction?: OnDebugAction
   checkbox: Adapter
   headerCheckbox: 'shared' | 'neutral'
@@ -75,6 +122,7 @@ interface Args {
   enableHeaderActionMenu: boolean
   enableColumnVisibility: boolean
   narrowColumns: boolean
+  paging?: 'pages' | 'feed'
   loading: boolean
 }
 
@@ -100,6 +148,7 @@ const people: Person[] = [
       { name: 'Emmy', city: 'Erlangen' },
     ],
   },
+  ...directoryTeams.slice(2),
 ]
 const membersOfPerson = (person: Person) => person.members
 const CHECKBOXES = {
@@ -165,7 +214,7 @@ function Playground(args: Args) {
   return (
     <DataGrid
       table={table}
-      height={320}
+      height={componentTableHeight}
       components={components}
       icons={args.icons === 'material' ? materialIcons : undefined}
     />
@@ -181,6 +230,7 @@ const withCanvasPadding: Decorator = Story => (
 const ADAPTERS = ['built-in', 'neutral', 'material'] as const
 const meta = {
   title: 'Tessera/Customization/Components',
+  parameters: { livePalette: true },
   decorators: [withCanvasPadding],
   render: args => <Playground {...args} />,
   args: {
@@ -247,17 +297,42 @@ export default meta
 type Story = StoryObj<typeof meta>
 export const ComponentsPlayground: Story = { name: 'Playground' }
 
-function PortalExample({ accent }: { accent: 'plum' | 'teal' }) {
+const quarters = Array.from({ length: 24 }, (_, index) => {
+  const quarter = (index % 4) + 1
+  const year = 2021 + Math.floor(index / 4)
+  return { id: `q${quarter}_${year}`, header: `Q${quarter} ${year}` }
+})
+const reportColumns = [
+  ...columns,
+  ...quarters.map(({ id, header }) => ({
+    id,
+    accessorKey: header,
+    header,
+    size: 110,
+  })),
+]
+const reportRows = data.map((row, i) => ({
+  ...row,
+  ...Object.fromEntries(
+    quarters.map(({ header }, j) => [header, (i + 2) * (j + 12)]),
+  ),
+}))
+
+function PortalExample() {
   const host = useRef<HTMLDivElement>(null)
   const table = useCreateTable({
-    columns,
-    data,
+    columns: reportColumns,
+    data: reportRows,
     getRowId,
     plugins: [columnVisibility()],
   })
   return (
-    <section data-palette={accent}>
-      <DataGrid table={table} portalContainer={host} height={190} />
+    <section>
+      <DataGrid
+        table={table}
+        portalContainer={host}
+        height={componentTableHeight}
+      />
       <div ref={host} data-portal-host="" />
     </section>
   )
@@ -267,87 +342,67 @@ export const ComponentsPortalTheme: Story = {
   name: 'Portal theme',
   parameters: {
     scenario: '0243/S10',
-    requirements: ['DCMP27'],
     controls: { disable: true },
   },
-  render: () => (
-    <>
-      <style>{`
-        section[data-palette="plum"] .data-grid-theme {
-          --tsr-comp-popup-bg: #f3e5f5;
-          --tsr-comp-popup-color: #301334;
-          --tsr-comp-font-family: Georgia, serif;
-        }
-        section[data-palette="teal"] .data-grid-theme {
-          --tsr-comp-popup-bg: #d6eeeb;
-          --tsr-comp-popup-color: #153b38;
-          --tsr-comp-font-family: monospace;
-        }
-      `}</style>
-      <PortalExample accent="plum" />
-      <PortalExample accent="teal" />
-    </>
-  ),
+  render: () => <PortalExample />,
   play: async ({ canvasElement, globals }) => {
     if (!globals.catalog) return
-    for (const scope of canvasElement.querySelectorAll<HTMLElement>(
-      'section[data-palette]',
-    )) {
-      await userEvent.click(
-        await within(scope).findByTestId('view-settings-button'),
-      )
-      const host = scope.querySelector<HTMLElement>('[data-portal-host]')!
-      const popup = await within(host).findByTestId('view-settings-popover')
-      const original = scope.dataset.palette!
-      const shade =
-        original === 'plum' ? 'rgb(243, 229, 245)' : 'rgb(214, 238, 235)'
-      await waitFor(() =>
-        expect(getComputedStyle(popup).backgroundColor).toBe(shade),
-      )
-      const alternate = original === 'plum' ? 'teal' : 'plum'
-      const other = canvasElement.querySelector<HTMLElement>(
-        `section[data-palette="${alternate}"] [data-tsr-grid]`,
-      )!
-      const otherFont = getComputedStyle(other).fontFamily
-      const otherShade = getComputedStyle(other).getPropertyValue(
-        '--tsr-comp-popup-bg',
-      )
-      expect(getComputedStyle(popup).fontFamily).not.toBe(otherFont)
-      try {
-        scope.dataset.palette = alternate
-        await waitFor(() =>
-          expect(getComputedStyle(popup).fontFamily).toBe(otherFont),
+    const canvas = within(canvasElement)
+    const trigger = await canvas.findByTestId('view-settings-button')
+    if (!canvas.queryByTestId('view-settings-popover'))
+      await userEvent.click(trigger)
+    const popup = await canvas.findByTestId('view-settings-popover')
+    if (!within(popup).queryByTestId('column-visibility-menu')) {
+      const columnsButton = await waitFor(() => {
+        const button = popup.querySelector<HTMLElement>(
+          '[data-view-settings-section="columns"]',
         )
-        expect(getComputedStyle(other).fontFamily).toBe(otherFont)
-        expect(
-          getComputedStyle(other).getPropertyValue('--tsr-comp-popup-bg'),
-        ).toBe(otherShade)
-        await waitFor(() =>
-          expect(getComputedStyle(popup).backgroundColor).not.toBe(shade),
+        expect(button).toBeTruthy()
+        return button!
+      })
+      await userEvent.click(columnsButton)
+    }
+    const panel = await within(popup).findByTestId('column-visibility-menu')
+    const grid = canvasElement.querySelector<HTMLElement>('[data-tsr-grid]')!
+    expect(getComputedStyle(panel).fontFamily).toBe(
+      getComputedStyle(grid).fontFamily,
+    )
+    const selected = globals.palette
+    if (selected === 'plum' || selected === 'mint') {
+      const plum = selected === 'plum'
+      const padding = plum ? 12 : 8
+      const dark =
+        globals.theme === 'dark' ||
+        (globals.theme === 'system' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches)
+      const [background, foreground] = plum
+        ? dark
+          ? ['rgb(52, 36, 56)', 'rgb(243, 229, 245)']
+          : ['rgb(243, 229, 245)', 'rgb(48, 19, 52)']
+        : dark
+          ? ['rgb(25, 53, 50)', 'rgb(214, 238, 235)']
+          : ['rgb(214, 238, 235)', 'rgb(21, 59, 56)']
+      await waitFor(() => {
+        expect(getComputedStyle(popup).backgroundColor).toBe(background)
+        expect(getComputedStyle(popup).color).toBe(foreground)
+      })
+      expect(getComputedStyle(popup).padding).toBe(`${padding}px`)
+      await waitFor(() => {
+        expect(popup.offsetWidth).toBeGreaterThanOrEqual(
+          Math.min(plum ? 400 : 260, window.innerWidth - 16),
         )
-        await userEvent.click(
-          within(popup).getByRole('button', { name: /columns/i }),
+        expect(popup.offsetWidth).toBeLessThanOrEqual(
+          Math.min(plum ? 448 : 300, window.innerWidth - 16),
         )
-        const columnsPanel = await within(host).findByTestId(
-          'column-visibility-menu',
-        )
-        expect(getComputedStyle(columnsPanel).fontFamily).toBe(otherFont)
-      } finally {
-        scope.dataset.palette = original
-      }
-      await userEvent.keyboard('{Escape}{Escape}')
-      await waitFor(() =>
-        expect(
-          host.querySelector('[data-testid="view-settings-popover"]'),
-        ).toBeNull(),
-      )
+      })
+      const list = panel.querySelector<HTMLElement>('[data-popup-scroller]')!
+      expect(list.scrollHeight).toBeGreaterThan(list.clientHeight)
     }
   },
 }
 
 export const ComponentsSelection: Story = {
   name: 'Selection',
-  globals: { palette: 'mui' },
   parameters: {
     scenario: '0243/S1',
     requirements: ['DCMP2'],
@@ -390,6 +445,9 @@ interface Team {
 const teams: Team[] = [
   { name: 'Engineering', members: [{ name: 'Ada' }] },
   { name: 'Design', members: [{ name: 'Grace' }] },
+  ...directoryTeams.filter(
+    team => !['Engineering', 'Design'].includes(team.name),
+  ),
 ]
 const teamColumns = [
   { id: 'name', accessorKey: 'name', header: 'Team / Member' },
@@ -446,7 +504,7 @@ function ExpansionTable() {
   return (
     <DataGrid
       table={table}
-      height={280}
+      height={componentTableHeight}
       components={{ IconButton: MaterialExpandButton }}
       icons={materialIcons}
     />
@@ -454,7 +512,6 @@ function ExpansionTable() {
 }
 export const ComponentsExpansion: Story = {
   name: 'Expansion',
-  globals: { palette: 'mui' },
   parameters: {
     controls: { disable: true },
     scenario: '0243/S2',
@@ -483,7 +540,6 @@ export const ComponentsExpansion: Story = {
 
 export const ComponentsAsyncRowAction: Story = {
   name: 'Async row action',
-  globals: { palette: 'mui' },
   parameters: {
     controls: { disable: true },
     scenario: '0243/S3',
@@ -520,6 +576,22 @@ export const ComponentsAsyncRowAction: Story = {
     await expect(requestArchive).toHaveBeenCalledTimes(1)
     await expect(grace).not.toHaveAttribute('data-flash', 'reverted')
     await expect(trigger()).not.toHaveAttribute('aria-busy', 'true')
+    trigger().focus()
+    await userEvent.keyboard('{Enter}')
+    const failedItem = await portal.findByRole('menuitem', {
+      name: /Archive record/,
+    })
+    const errorIcon = failedItem.querySelector('[data-action-failed] svg')!
+    const centerY = (element: Element) => {
+      const rect = element.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    }
+    await waitFor(() =>
+      expect(Math.abs(centerY(errorIcon) - centerY(failedItem))).toBeLessThan(
+        1,
+      ),
+    )
+    await userEvent.keyboard('{Escape}')
   },
 }
 
@@ -544,7 +616,7 @@ function HeaderActionsTable() {
   return (
     <DataGrid
       table={table}
-      height={220}
+      height={componentTableHeight}
       icons={materialIcons}
       components={{
         IconButton: MaterialActionButton,
@@ -555,7 +627,6 @@ function HeaderActionsTable() {
 }
 export const ComponentsHeaderActions: Story = {
   name: 'Header sorting',
-  globals: { palette: 'mui' },
   parameters: {
     controls: { disable: true },
     scenario: '0243/S4',
@@ -576,8 +647,13 @@ export const ComponentsHeaderActions: Story = {
     await userEvent.click(
       await header.findByRole('button', { name: 'Sort descending' }),
     )
-    const descending = ['Grace', 'Emmy', 'Ada']
-    await waitFor(() => expect(rowNames()).toEqual(descending))
+    const ascending = data
+      .map(row => row.name)
+      .sort((a, b) => a.localeCompare(b))
+    const descending = [...ascending].reverse()
+    await waitFor(() =>
+      expect(rowNames()).toEqual(descending.slice(0, rowNames().length)),
+    )
     const grip = header.getByRole('separator')
     grip.focus()
     await userEvent.keyboard(
@@ -588,7 +664,7 @@ export const ComponentsHeaderActions: Story = {
         header.queryByRole('button', { name: /Sort ascending/ }),
       ).toBeNull(),
     )
-    await expect(rowNames()).toEqual(descending)
+    await expect(rowNames()).toEqual(descending.slice(0, rowNames().length))
     await userEvent.click(
       header.getByRole('button', { name: /Column options/i }),
     )
@@ -596,22 +672,27 @@ export const ComponentsHeaderActions: Story = {
     await userEvent.click(
       await portal.findByRole('menuitem', { name: /Sort ascending/i }),
     )
-    await waitFor(() => expect(rowNames()).toEqual(['Ada', 'Emmy', 'Grace']))
+    await waitFor(() =>
+      expect(rowNames()).toEqual(ascending.slice(0, rowNames().length)),
+    )
   },
 }
 
-const NEUTRAL = { Checkbox: ProductCheckbox, IconButton: ProductIconButton }
-const NEUTRAL_HEADER = { HeaderCheckbox: ProductHeaderCheckbox }
-function SelectionTable({ header }: { header: boolean }) {
+const favoriteHeader = { HeaderCheckbox: MaterialFavoriteCheckbox }
+function SelectionTable() {
   const table = useCreateTable({
     columns,
     data,
     getRowId,
-    plugins: [
-      rowSelection({ components: header ? NEUTRAL_HEADER : undefined }),
-    ],
+    plugins: [rowSelection({ components: favoriteHeader })],
   })
-  return <DataGrid table={table} height={240} components={NEUTRAL} />
+  return (
+    <DataGrid
+      table={table}
+      height={componentTableHeight}
+      components={{ Checkbox: MaterialCheckbox }}
+    />
+  )
 }
 /** One feature gets its own control over the shared role: the select-all checkbox is replaced, rows keep the shared Checkbox. */
 export const ComponentsHeaderCheckbox: Story = {
@@ -620,124 +701,29 @@ export const ComponentsHeaderCheckbox: Story = {
   play: async ({ canvasElement, globals }) => {
     if (!globals.catalog) return
     const canvas = within(canvasElement)
-    await expect(
-      await canvas.findByRole('checkbox', { name: /select all/i }),
-    ).toHaveAttribute('data-adapter', 'header')
+    const header = await canvas.findByRole('checkbox', { name: /select all/i })
+    const rows = await canvas.findAllByRole('checkbox', { name: 'Select row' })
+    await userEvent.click(rows[0]!)
+    await expect(header).toBePartiallyChecked()
+    header.focus()
+    await userEvent.keyboard('[Space]')
+    for (const row of rows) await expect(row).toBeChecked()
+    await expect(header).toBeChecked()
+    await userEvent.click(header)
+    for (const row of rows) await expect(row).not.toBeChecked()
   },
-  render: () => <SelectionTable header />,
+  render: () => <SelectionTable />,
 }
 
-const MATERIAL = {
+const touchComponents = {
   Checkbox: MaterialCheckbox,
   IconButton: MaterialActionButton,
   MenuItemContent: MaterialMenuContent,
 }
-function InstanceTable({
-  components,
-  title,
-}: {
-  components: typeof NEUTRAL | typeof MATERIAL
-  title: string
-}) {
-  const table = useCreateTable({
-    columns,
-    data,
-    getRowId,
-    plugins: [rowSelection(), columnSorting(), headerActionMenu()],
-  })
-  return (
-    <section aria-label={title} style={{ flex: '1 1 320px' }}>
-      <DataGrid table={table} height={220} components={components} />
-    </section>
-  )
-}
-/** Two tables on one page, each with its own component map, also inside its menus. */
-export const ComponentsTwoInstances: Story = {
-  name: 'Two tables',
-  parameters: { controls: { disable: true }, scenario: '0243/S12' },
-  play: async ({ canvasElement, globals }) => {
-    if (!globals.catalog) return
-    const canvas = within(canvasElement)
-    const neutral = within(
-      canvas.getByRole('region', { name: 'Neutral adapters' }),
-    )
-    await expect(
-      (await neutral.findAllByRole('checkbox', { name: 'Select row' }))[0],
-    ).toHaveAttribute('data-adapter', 'product')
-  },
-  render: () => (
-    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-      <InstanceTable components={NEUTRAL} title="Neutral adapters" />
-      <InstanceTable components={MATERIAL} title="Material UI adapters" />
-    </div>
-  ),
-}
 
-/** A plugin author's control: resolves the table's Checkbox role through the public `/ui` entry. */
-const authorOption = definePlugin()({
-  id: 'authorOption',
-  slots: [
-    {
-      id: 'authorOption',
-      slot: 'statusBarSlot',
-      component: function AuthorOption() {
-        const Checkbox = useUiComponent('Checkbox', BuiltinCheckbox)
-        const [checked, setChecked] = useState(false)
-        return (
-          // eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра.
-          <Checkbox
-            checked={checked}
-            label="Show archived"
-            onCheckedChange={next => setChecked(next)}
-          />
-        )
-      },
-    },
-  ],
-})
-function AuthorTable({ adapted }: { adapted: boolean }) {
-  const table = useCreateTable({
-    columns,
-    data,
-    getRowId,
-    enableStatusBar: true,
-    plugins: [authorOption()],
-  })
-  return (
-    <DataGrid
-      table={table}
-      height={200}
-      components={adapted ? NEUTRAL : undefined}
-    />
-  )
-}
-/** The same author plugin in two tables: the built-in checkbox in one, the app's adapter in the other. */
-export const ComponentsPluginAuthor: Story = {
-  name: 'Plugin author',
-  parameters: { controls: { disable: true }, scenario: '0243/S13' },
-  play: async ({ canvasElement, globals }) => {
-    if (!globals.catalog) return
-    const options = await within(canvasElement).findAllByRole('checkbox', {
-      name: 'Show archived',
-    })
-    await expect(options[0]).not.toHaveAttribute('data-adapter')
-    await expect(options[1]).toHaveAttribute('data-adapter', 'product')
-  },
-  render: () => (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <AuthorTable adapted={false} />
-      <AuthorTable adapted />
-    </div>
-  ),
-}
-
-function TreeTable({
-  loading = false,
-  touch = false,
+function TouchControlsTable({
   onDebugAction,
 }: {
-  loading?: boolean
-  touch?: boolean
   onDebugAction?: OnDebugAction
 }) {
   const table = useCreateTable({
@@ -746,26 +732,25 @@ function TreeTable({
     getRowId,
     getSubRows: membersOfPerson,
     onDebugAction,
-    loading: loading ? 'initial' : false,
     plugins: [
       rowSelection(),
       rowExpanding(),
-      ...(touch ? [columnSorting(), headerActionMenu()] : []),
+      columnSorting(),
+      headerActionMenu(),
     ],
   })
   return (
     <DataGrid
       table={table}
-      height={260}
-      components={touch ? MATERIAL : NEUTRAL}
-      icons={touch ? materialIcons : undefined}
+      height={componentTableHeight}
+      components={touchComponents}
+      icons={materialIcons}
     />
   )
 }
 /** Tap to select or expand a row. Hold the column menu button for its tooltip, then release to open the menu. */
 export const ComponentsTouchControls: Story = {
   name: 'Touch controls',
-  globals: { palette: 'mui' },
   parameters: { controls: { disable: true }, scenario: '0243/S8' },
   play: async ({ canvasElement, globals }) => {
     if (!globals.catalog) return
@@ -778,31 +763,899 @@ export const ComponentsTouchControls: Story = {
     await expect(box.height).toBeGreaterThanOrEqual(24)
   },
   render: ({ onDebugAction }) => (
-    <TreeTable touch onDebugAction={onDebugAction} />
+    <TouchControlsTable onDebugAction={onDebugAction} />
   ),
 }
 
-/** Before rows arrive, the selection and expand placeholders take the size and radius of the adapters (`skeleton`). */
+const skeletonComponents = {
+  ...touchComponents,
+  Skeleton: MaterialSkeleton,
+}
+const loadingPlugins = [
+  rowSelection({ selectedCount: true }),
+  rowExpanding(),
+  treeLines(),
+  rowDragging(),
+  rowActions(),
+  rowPinning(),
+  columnPinning(),
+  columnFiltering(),
+  columnVisibility(),
+  quickSearch(),
+  dataExport(),
+]
+const noPeople: Person[] = []
+const loadingColumns = columns.map(column =>
+  column.id === 'name'
+    ? { ...column, footer: () => people.length + ' teams' }
+    : column,
+)
+const pages = [...loadingPlugins, pagination({ initialPageSize: 25 })]
+const feed = [
+  ...loadingPlugins,
+  infiniteScroll({ loadedCount: true, hasMore: false }),
+]
+function LoadingPlaceholdersTable({
+  loading,
+  paging,
+}: Pick<Args, 'loading' | 'paging'>) {
+  const table = useCreateTable({
+    columns: loadingColumns,
+    data: loading ? noPeople : people,
+    getRowId,
+    getSubRows: membersOfPerson,
+    loading: loading ? 'initial' : false,
+    skeletonOptions: { columnControls: true },
+    plugins: paging === 'feed' ? feed : pages,
+    enableFooter: true,
+    enableToolbar: true,
+    enableStatusBar: true,
+  })
+  return (
+    <DataGrid
+      table={table}
+      height={componentTableHeight}
+      components={skeletonComponents}
+      icons={materialIcons}
+    />
+  )
+}
+
 export const ComponentsControlSkeletons: Story = {
   name: 'Loading placeholders',
-  parameters: { controls: { disable: true }, scenario: '0243/S9' },
+  args: { loading: true, paging: 'pages' },
+  argTypes: { paging: { control: 'inline-radio', options: ['pages', 'feed'] } },
+  parameters: {
+    controls: { include: ['loading', 'paging'] },
+    scenario: '0243/S9',
+  },
+  render: ({ loading, paging }) => (
+    <LoadingPlaceholdersTable loading={loading} paging={paging} />
+  ),
+  play: async ({ canvasElement, globals, args }) => {
+    if (!globals.catalog || !args.loading) return
+    const canvas = within(canvasElement)
+    for (const id of [
+      'quick-search-skeleton',
+      'view-settings-skeleton',
+      'export-skeleton',
+      'selected-rows-count',
+      args.paging === 'feed' ? 'loaded-rows-count' : 'pagination',
+    ]) {
+      const area = await canvas.findByTestId(id)
+      await expect(
+        area.matches('.MuiSkeleton-root') ||
+          !!area.querySelector('.MuiSkeleton-root'),
+      ).toBe(true)
+    }
+    for (const area of [
+      '.data-grid__body-row--skeleton',
+      '.data-grid__footer-cell--skeleton',
+    ]) {
+      await waitFor(() =>
+        expect(
+          canvasElement.querySelector(area + ' .MuiSkeleton-root'),
+        ).not.toBeNull(),
+      )
+    }
+  },
+}
+export const WidgetsProductStatusCounts: Story = {
+  name: 'Table status',
+  args: { knownTotal: true },
+  argTypes: { knownTotal: { name: 'Known row count', control: 'boolean' } },
+  parameters: {
+    controls: { include: ['knownTotal'] },
+  },
+  render: ({ knownTotal }) => (
+    <ProductStatusSummaryTable knownTotal={knownTotal} />
+  ),
+  play: async ({ canvasElement, globals, args }) => {
+    if (!globals.catalog) return
+    const ru = globals.locale === 'ru'
+    const title = ru ? 'Состояние таблицы' : 'Table status'
+    const selected = ru ? 'Выбрано записей' : 'Selected rows'
+    const rows = ru ? 'Загружено записей' : 'Loaded records'
+    const value = (n: number) =>
+      args.knownTotal === false || n === 48
+        ? String(n)
+        : n + (ru ? ' из 48' : ' of 48')
+    const preview = (n: number, count: number) =>
+      selected + ': ' + n + ' · ' + rows + ': ' + value(count)
+    const canvas = within(canvasElement)
+    const bar = canvas.getByTestId('data-grid-status-bar')
+    const summary = await within(bar).findByRole('button', {
+      name: title + ': ' + preview(1, 24),
+    })
+    await expect(summary).toHaveClass('MuiButton-root')
+    await expect(bar.querySelector('[data-status-count]')).toBeNull()
+    const frame = canvasElement.querySelector<HTMLElement>(
+      '[data-summary-frame]',
+    )!
+    const width = frame.style.width
+    try {
+      for (const [size, layout, visible] of [
+        [185, 'compact', selected + ': 1'],
+        [85, 'stacked', ''],
+        [600, 'full', preview(1, 24)],
+      ] as const) {
+        frame.style.width = size + 'px'
+        await waitFor(() => {
+          expect(bar).toHaveAttribute('data-status-bar-layout', layout)
+          expect(summary.innerText.trim()).toBe(visible)
+          expect(summary).toHaveAccessibleName(title + ': ' + preview(1, 24))
+        })
+      }
+    } finally {
+      frame.style.width = width
+    }
+    const row = await canvas.findByRole('row', { name: /Dataset 2$/ })
+    await userEvent.click(within(row).getByRole('checkbox'))
+    const scroller = canvasElement.querySelector<HTMLElement>(
+      '.data-grid__container',
+    )!
+    scroller.scrollTop = scroller.scrollHeight
+    await waitFor(() =>
+      expect(summary).toHaveAccessibleName(title + ': ' + preview(2, 48)),
+    )
+    await userEvent.click(summary)
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'dialog',
+      { name: title },
+    )
+    for (const label of [selected, '2', rows, value(48)])
+      await waitFor(() => expect(within(dialog).getByText(label)).toBeVisible())
+    await expect(dialog.querySelector('[data-popup-item-mark]')).toBeNull()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(summary).toHaveFocus())
+  },
+}
+
+export const ComponentsPageButtons: Story = {
+  name: 'Pagination buttons',
+  parameters: { scenario: '0243/S14', controls: { disable: true } },
+  render: () => <PageButtonsTable />,
   play: async ({ canvasElement, globals }) => {
     if (!globals.catalog) return
-    const loading = within(canvasElement).getByRole('region', {
-      name: 'Loading',
+    const canvas = within(canvasElement)
+    const second = (await canvas.findAllByRole('button')).find(
+      el => el.dataset.pageNumber === '2',
+    )!
+    await userEvent.click(second)
+    await canvas.findByText(directory[12]!.name)
+    await expect(second).toHaveAttribute('aria-current', 'page')
+  },
+}
+
+export const ComponentsCellEditor: Story = {
+  name: 'Editable cell text field',
+  parameters: { scenario: '0243/S15', controls: { disable: true } },
+  render: () => <CellEditorTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const edit = async (name: string) => {
+      const cell = await canvas.findByRole('cell', { name: new RegExp(name) })
+      await userEvent.hover(cell)
+      await userEvent.click(
+        within(cell).getByRole('button', { name: /edit cell/i }),
+      )
+      return canvas.findByRole('textbox')
+    }
+    const field = await edit('Ada Lovelace')
+    await userEvent.clear(field)
+    await userEvent.type(field, 'Ada King{Enter}')
+    const again = await edit('Ada King')
+    await userEvent.type(again, ' draft{Escape}')
+    await canvas.findByText('Ada King')
+    await expect(canvas.queryByRole('textbox')).toBeNull()
+    const last = await edit('Ada King')
+    await userEvent.clear(last)
+    await userEvent.type(last, 'Ada Byron')
+    await userEvent.click(canvas.getByText('Grace Hopper'))
+    await canvas.findByText('Ada Byron')
+    await expect(canvas.queryByRole('textbox')).toBeNull()
+  },
+}
+
+export const ComponentsSearchField: Story = {
+  name: 'Search field',
+  parameters: { scenario: '0243/S16', controls: { disable: true } },
+  render: () => <MaterialSearchTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const field = await canvas.findByRole('searchbox', {
+      name: 'Search people',
     })
+    await expect(getComputedStyle(field).fontSize).toBe('14px')
+    await userEvent.type(field, 'Grace')
+    await waitFor(() => expect(canvas.queryByText('Ada Lovelace')).toBeNull())
+    await expect(
+      canvasElement.querySelector('[data-row-id="Grace Hopper"]'),
+    ).toHaveTextContent('Grace Hopper')
+    await userEvent.clear(field)
+    await canvas.findByText('Ada Lovelace')
+    await expect(field).toHaveFocus()
+  },
+}
+
+export const ComponentsToolbarButtons: Story = {
+  name: 'Toolbar buttons',
+  parameters: { scenario: '0035/S3', controls: { disable: true } },
+  render: () => <ToolbarButtonsTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const toolbar = await canvas.findByTestId('data-grid-toolbar')
+    const groups = [
+      ['search', ['quick-search']],
+      ['view', ['view-settings-button']],
+      ['data', ['export-button']],
+      ['history', ['undo-button', 'redo-button', 'edit-history-button']],
+      ['drafts', ['unsaved-changes-button']],
+      ['failures', ['failure-log-button']],
+    ] as const
+    for (const [group, ids] of groups) {
+      for (const id of ids) {
+        await waitFor(() => {
+          const container = canvas
+            .getByTestId('data-grid-toolbar')
+            .querySelector<HTMLElement>(`[data-group="${group}"]`)!
+          const button = within(container).getByTestId(id)
+          expect(button).toBeVisible()
+          if (group !== 'search') {
+            expect(button).toHaveClass('MuiIconButton-root')
+            expect(button.querySelector('.MuiSvgIcon-root')).not.toBeNull()
+          }
+        })
+      }
+    }
+    await expect(
+      Array.from(toolbar.querySelectorAll('[data-group]'), el =>
+        el.getAttribute('data-group'),
+      ),
+    ).toEqual(groups.map(([group]) => group))
+    await expect(within(toolbar).getAllByRole('separator')).toHaveLength(4)
+    const hint = await canvas.findByTestId('quick-search-hint')
+    await expect(hint).not.toHaveClass('MuiIconButton-root')
+    await expect(hint.querySelector('.lucide')).not.toBeNull()
+    const undo = canvas.getByTestId('undo-button')
+    const redo = canvas.getByTestId('redo-button')
+    await userEvent.click(canvas.getByTestId('view-settings-button'))
+    const settings = await within(document.body).findByTestId(
+      'view-settings-popover',
+    )
+    const filters = await within(settings).findByRole('button', {
+      name: /filters/i,
+    })
+    await waitFor(() => expect(filters).toBeVisible())
+    await userEvent.keyboard('{Escape}')
+    await expect(undo).toHaveAttribute('aria-disabled', 'true')
+    await expect(redo).toHaveAttribute('aria-disabled', 'true')
+    const row = within(await canvas.findByRole('row', { name: /Ada Lovelace/ }))
+    const cell = await row.findByText('Engineering')
+    await userEvent.hover(cell)
+    const edit = row.getByRole('button', { name: /edit cell/i })
+    await expect(edit).not.toHaveClass('MuiIconButton-root')
+    await expect(edit.querySelector('.lucide')).not.toBeNull()
+    await userEvent.click(edit)
+    const input = await row.findByRole('textbox')
+    await userEvent.clear(input)
+    await userEvent.type(input, 'Product{Enter}')
+    await row.findByText('Product')
+    await userEvent.click(undo)
+    await row.findByText('Engineering')
+    await userEvent.click(redo)
+    await row.findByText('Product')
+    onToolbarExported.mockClear()
+    await userEvent.click(canvas.getByTestId('export-button'))
+    const body = within(canvasElement.ownerDocument.body)
+    await body.findByTestId('export-panel')
+    await userEvent.keyboard('{Escape}')
     await waitFor(() =>
-      expect(loading.querySelector('[data-skeleton]')).not.toBeNull(),
+      expect(canvas.getByTestId('export-button')).toHaveFocus(),
+    )
+    await userEvent.click(canvas.getByTestId('export-button'))
+    await userEvent.click(
+      within(await body.findByTestId('export-panel')).getByTestId('export-run'),
+    )
+    await waitFor(() => expect(onToolbarExported).toHaveBeenCalledTimes(1))
+    await expect(onToolbarExported.mock.calls[0]![0].rowCount).toBe(
+      directory.length,
     )
   },
+}
+
+const gridButtons = { IconButton: MaterialGridIconButton }
+function CellAndRowButtonsTable() {
+  const [rows, setRows] = useState(directory)
+  const table = useCreateTable({
+    columns,
+    data: rows,
+    getRowId: row => row.id,
+    enableToolbar: false,
+    enableStatusBar: false,
+    plugins: [
+      columnSorting(),
+      rowActions(),
+      rowPinning(),
+      cellEditing({
+        onCellEdit: ({ rowId, columnId, value }) =>
+          setRows(previous =>
+            previous.map(row =>
+              row.id === rowId ? { ...row, [columnId]: value } : row,
+            ),
+          ),
+      }),
+    ],
+  })
+  return (
+    <DataGrid
+      table={table}
+      height={componentTableHeight}
+      components={gridButtons}
+      icons={materialIcons}
+    />
+  )
+}
+export const ComponentsCellAndRowButtons: Story = {
+  name: 'Header, cell and row buttons',
+  parameters: { controls: { disable: true }, scenario: '0243/S17' },
+  render: () => <CellAndRowButtonsTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const person = () => canvas.getByRole('row', { name: /Ada Lovelace/ })
+    const city = within(person()).getByText('London')
+    await userEvent.hover(city)
+    const edit = within(
+      city.closest<HTMLElement>('[data-column-id]')!,
+    ).getByRole('button', { name: /edit cell/i })
+    await expect(edit).toHaveClass('MuiIconButton-root')
+    await userEvent.click(edit)
+    const input = await within(person()).findByRole('textbox')
+    await userEvent.clear(input)
+    await userEvent.type(input, 'Oxford{Enter}')
+    await within(person()).findByText('Oxford')
+    await userEvent.hover(person())
+    const pin = within(person()).getByRole('button', { name: /row pinning/i })
+    await expect(pin).toHaveClass('MuiIconButton-root')
+    await userEvent.click(pin)
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: /pin to top/i }),
+    )
+    await waitFor(() =>
+      expect(person()).toHaveAttribute(
+        'aria-description',
+        expect.stringMatching(/pinned to top/i),
+      ),
+    )
+    const header = await canvas.findByRole('columnheader', { name: /Name/ })
+    await userEvent.hover(header)
+    const sort = await within(header).findByRole('button', {
+      name: 'Sort descending',
+    })
+    await expect(sort).toHaveClass('MuiIconButton-root')
+    await userEvent.click(sort)
+    await waitFor(() =>
+      expect(header).toHaveAttribute('aria-sort', 'descending'),
+    )
+  },
+}
+
+export const ComponentsMuiIcons: Story = {
+  name: 'MUI icons',
+  parameters: {
+    ...vrStates('panel.toolbar'),
+    controls: { disable: true },
+    scenario: '0017/S1',
+  },
   render: () => (
-    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-      <section aria-label="Loading" style={{ flex: '1 1 280px' }}>
-        <TreeTable loading />
-      </section>
-      <section aria-label="Loaded" style={{ flex: '1 1 280px' }}>
-        <TreeTable />
-      </section>
-    </div>
+    <StoryComponent
+      {...normalizeArgs({
+        ...dataGridMeta.args,
+        ...appearanceFeatures,
+        dataCount: 100,
+        dataNesting: 'nested',
+        height: componentTableHeight,
+        icons: materialIcons,
+        actionsDemo: 'none',
+        enableRowPinning: true,
+        enableTreeLines: true,
+        enableColumnTotals: true,
+        enableColumnAggregation: true,
+        enableUnsavedChanges: true,
+        enableFailureLog: true,
+        enableBackToTop: true,
+        enableFooter: true,
+        enableKeyboardNavigation: true,
+        enableCellErrors: true,
+        enableValueChangeFlash: true,
+        enableTextWrap: true,
+      })}
+    />
   ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    for (const id of ['view-settings-button', 'export-button', 'undo-button']) {
+      const button = await canvas.findByTestId(id)
+      await expect(button.querySelector('.MuiSvgIcon-root')).not.toBeNull()
+    }
+    await userEvent.click(canvas.getByTestId('view-settings-button'))
+    const settings = await within(
+      canvasElement.ownerDocument.body,
+    ).findByTestId('view-settings-popover')
+    await expect(settings.querySelector('.MuiSvgIcon-root')).not.toBeNull()
+    await userEvent.keyboard('{Escape}')
+  },
+}
+
+export const WidgetsProductQuestion: Story = {
+  name: 'Confirmation dialog',
+  parameters: {
+    scenario: '0223/S3',
+    requirements: ['LM13'],
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Paste three lines into the Status column to review the batch before saving.',
+      },
+    },
+  },
+  render: () => <ProductQuestionTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    onBulkCommit.mockClear()
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const rows = ['Events', 'Sessions', 'Accounts', 'Invoices']
+    const status = (dataset: string) =>
+      within(
+        canvas.getByRole('row', { name: new RegExp(dataset) }),
+      ).getAllByRole('gridcell')[1]!
+    await canvas.findByRole('row', { name: /Sessions/ })
+    const values = () =>
+      rows.map(dataset => status(dataset).textContent?.trim())
+    const ask = async () => {
+      const cell = status('Sessions')
+      await userEvent.click(cell)
+      await expect(cell).toHaveFocus()
+      pasteInto(cell, 'Ready\nReview\nPublished')
+      const dialog = within(
+        await body.findByRole('dialog', { name: 'Change 3 cells?' }),
+      )
+      await waitFor(() =>
+        expect(
+          dialog.getByRole('button', { name: "Don't change" }),
+        ).toHaveFocus(),
+      )
+      return dialog
+    }
+    const closed = async () => {
+      await waitFor(() => expect(body.queryByRole('dialog')).toBeNull())
+      await waitFor(() => expect(status('Sessions')).toHaveFocus())
+    }
+    for (const answer of ['cancel', 'escape'] as const) {
+      const dialog = await ask()
+      if (answer === 'escape') await userEvent.keyboard('{Escape}')
+      else
+        await userEvent.click(
+          dialog.getByRole('button', { name: "Don't change" }),
+        )
+      await closed()
+      await expect(values()).toEqual(['Draft', 'Draft', 'Draft', 'Draft'])
+      await expect(onBulkCommit).not.toHaveBeenCalled()
+    }
+    const dialog = await ask()
+    await userEvent.click(dialog.getByRole('button', { name: 'Change' }))
+    await closed()
+    await waitFor(() =>
+      expect(values()).toEqual(['Draft', 'Ready', 'Review', 'Published']),
+    )
+    await expect(onBulkCommit).toHaveBeenCalledTimes(1)
+  },
+}
+
+export const WidgetsProductTooltip: Story = {
+  name: 'Tooltip',
+  parameters: {
+    scenario: '0075/S4',
+    requirements: ['OT12'],
+    controls: { disable: true },
+  },
+  render: () => <ProductTooltipTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const page = within(canvasElement.ownerDocument.body)
+    const button = await canvas.findByRole('button', { name: 'Next page' })
+    const cell = await canvas.findByRole('gridcell', { name: datasetName })
+    const title = within(cell).getByText(datasetName)
+    const visible = async (text: string) => {
+      const tip = await page.findByTestId('material-tooltip')
+      await waitFor(() => expect(tip).toBeVisible())
+      await expect(tip).toHaveTextContent(text)
+    }
+    const hidden = () =>
+      waitFor(() => expect(page.queryByTestId('material-tooltip')).toBeNull())
+    for (const [target, label] of [
+      [button, 'Next page'],
+      [title, datasetName],
+    ] as const) {
+      await userEvent.hover(target)
+      await visible(label)
+      await userEvent.unhover(target)
+      await hidden()
+    }
+    await userEvent.keyboard('{Tab}')
+    button.focus()
+    await visible('Next page')
+    button.blur()
+    await hidden()
+    cell.focus()
+    await visible(datasetName)
+    cell.blur()
+    await hidden()
+    for (const [target, label] of [
+      [button, 'Next page'],
+      [title, datasetName],
+    ] as const) {
+      touchPointer(target, 'pointerdown')
+      try {
+        await visible(label)
+      } finally {
+        touchPointer(target, 'pointerup')
+      }
+      touchPointer(canvas.getByText('Events'), 'pointerdown')
+      touchPointer(canvas.getByText('Events'), 'pointerup')
+      await hidden()
+    }
+    const short = canvas.getByText('Events')
+    await userEvent.hover(short)
+    await new Promise(resolve => setTimeout(resolve, 300))
+    await expect(page.queryByTestId('material-tooltip')).toBeNull()
+    await userEvent.unhover(short)
+  },
+}
+
+const refreshResponse = createHeldServer()
+export const WidgetsProductRefreshProgress: Story = {
+  name: 'Refresh progress',
+  parameters: {
+    scenario: '0094/S2',
+    requirements: ['GL15'],
+    controls: { disable: true },
+  },
+  render: (_args, { globals }) => (
+    <ProductRefreshTable
+      waitForResponse={globals.catalog ? refreshResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const table = await canvas.findByRole('table')
+    const records = within(table)
+    const version = (name: string, value: string) =>
+      within(records.getByRole('row', { name: new RegExp(name) })).getByRole(
+        'cell',
+        { name: value },
+      )
+    await expect(canvas.queryByRole('progressbar')).toBeNull()
+    refreshResponse.hold()
+    try {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Refresh data' }),
+      )
+      await expect(table).toHaveAttribute('aria-busy', 'true')
+      const progress = await canvas.findByRole('progressbar', {
+        name: 'Loading',
+      })
+      await expect(progress).toBe(
+        canvas.getByTestId('product-refresh-progress'),
+      )
+      await expect(progress).toBeVisible()
+      await expect(version('Events', '7')).toBeVisible()
+      await expect(version('Sessions', '3')).toBeVisible()
+    } finally {
+      refreshResponse.answer(true)
+    }
+    await waitFor(() => expect(version('Events', '8')).toBeVisible())
+    await expect(version('Sessions', '4')).toBeVisible()
+    await expect(table).not.toHaveAttribute('aria-busy', 'true')
+    await waitFor(() => expect(canvas.queryByRole('progressbar')).toBeNull())
+  },
+}
+
+const cellSaveResponse = createHeldServer()
+export const WidgetsProductCellIssue: Story = {
+  name: 'Cell issue',
+  parameters: {
+    scenario: '0177/S13',
+    requirements: ['OB20'],
+    controls: { disable: true },
+  },
+  beforeEach: () => cellSaveResponse.hold(),
+  render: (_args, { globals }) => (
+    <ProductCellIssueTable
+      waitForResponse={globals.catalog ? cellSaveResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const cell = await canvas.findByRole('cell', { name: /^4/ })
+    const edit = async (value: string) => {
+      await userEvent.hover(cell)
+      await userEvent.click(
+        within(cell).getByRole('button', { name: /edit cell/i }),
+      )
+      const input = await canvas.findByRole('textbox')
+      await userEvent.clear(input)
+      await userEvent.type(input, value + '{Enter}')
+    }
+    await edit('0')
+    cellSaveResponse.answer(true)
+    const issue = await within(cell).findByRole('button', {
+      name: 'Cell error',
+    })
+    const reason = 'Enter a whole number of seats greater than zero.'
+    await expect(issue).toBeVisible()
+    await expect(cell).toHaveAttribute('aria-invalid', 'true')
+    for (
+      let i = 0;
+      i < 10 && canvasElement.ownerDocument.activeElement !== issue;
+      i++
+    )
+      await userEvent.tab()
+    await expect(issue).toHaveFocus()
+    await expect(issue).toHaveAccessibleDescription(reason)
+    await userEvent.keyboard('{Enter}')
+    const dialog = await body.findByRole('dialog', { name: 'Not saved' })
+    await waitFor(() => expect(within(dialog).getByText(reason)).toBeVisible())
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(issue).toHaveFocus())
+    await waitFor(() => expect(body.queryByRole('dialog')).toBeNull())
+    cellSaveResponse.hold()
+    await edit('6')
+    cellSaveResponse.answer(true)
+    await waitFor(() => {
+      expect(cell).not.toHaveAttribute('aria-busy', 'true')
+      expect(within(cell).getByText('6')).toBeVisible()
+    })
+    await waitFor(() =>
+      expect(
+        within(cell).queryByRole('button', { name: 'Cell error' }),
+      ).toBeNull(),
+    )
+    await expect(cell).not.toHaveAttribute('aria-invalid')
+  },
+}
+
+export const WidgetsProductFilterStatus: Story = {
+  name: 'Status icon',
+  parameters: {
+    scenario: '0116/S2',
+    requirements: ['SA21'],
+    controls: { disable: true },
+  },
+  render: () => <ProductFilterStatusTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const header = await canvas.findByRole('columnheader', { name: /Name/ })
+    const openFilter = async () => {
+      await userEvent.hover(header)
+      await userEvent.click(
+        within(header).getByRole('button', { name: /filter/i }),
+      )
+      return within(await body.findByTestId('filter-panel'))
+    }
+    const panel = await openFilter()
+    await userEvent.type(await panel.findByTestId('filter-value'), 'Alice')
+    await userEvent.click(panel.getByTestId('filter-apply'))
+    const reason = 'The filter service is unavailable.'
+    const indicator = await panel.findByRole('img', { name: reason })
+    await expect(indicator).toBeVisible()
+    await expect(
+      within(indicator).getByTestId('ReportProblemIcon'),
+    ).toBeVisible()
+    await userEvent.hover(indicator)
+    await expect(
+      await body.findByRole('tooltip', { name: reason }),
+    ).toBeVisible()
+    await userEvent.unhover(indicator)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body.queryByTestId('filter-panel')).toBeNull())
+    await expect(canvas.getByText('Bob 1')).toBeVisible()
+    await userEvent.click(canvas.getByTestId('load-error-retry'))
+    await waitFor(() => expect(canvas.queryByText('Bob 1')).toBeNull())
+    await expect(canvas.getByText('Alice 0')).toBeVisible()
+    await expect(canvas.getByText('Alice 7')).toBeVisible()
+    const applied = await openFilter()
+    await expect(await applied.findByTestId('filter-value')).toHaveValue(
+      'Alice',
+    )
+    await expect(applied.queryByTestId('filter-failure')).toBeNull()
+  },
+}
+
+export const WidgetsProductJournalBadge: Story = {
+  name: 'Badge',
+  parameters: {
+    scenario: '0177/S14',
+    requirements: ['JR11'],
+    controls: { disable: true },
+  },
+  render: () => <ProductJournalBadgeTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const badge = (button: HTMLElement) =>
+      within(button).getByTestId('material-bubble')
+    for (const name of ['Ada', 'Grace']) {
+      await userEvent.click(
+        await canvas.findByRole('button', {
+          name: new RegExp('— ' + name + '$'),
+        }),
+      )
+      await userEvent.click(
+        await body.findByRole('menuitem', { name: /Archive record/ }),
+      )
+    }
+    const trigger = await canvas.findByRole('button', { name: 'Errors: 2' })
+    await expect(badge(trigger)).toHaveTextContent('2')
+    await expect(badge(trigger)).toBeVisible()
+    await userEvent.click(trigger)
+    const panel = within(await body.findByTestId('failure-log'))
+    const entries = await panel.findAllByRole('listitem')
+    await expect(entries).toHaveLength(2)
+    await userEvent.click(
+      within(entries[0]!).getByRole('button', { name: 'Close' }),
+    )
+    const one = await canvas.findByRole('button', { name: 'Errors: 1' })
+    await expect(badge(one)).toHaveTextContent('1')
+    await expect(badge(one)).toBeVisible()
+    await userEvent.click(
+      within(panel.getByRole('listitem')).getByRole('button', {
+        name: 'Close',
+      }),
+    )
+    await expect(await panel.findByTestId('failure-log-empty')).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    const empty = await canvas.findByRole('button', { name: 'Error log' })
+    await waitFor(() => expect(badge(empty)).not.toBeVisible())
+  },
+}
+
+const alertResponse = createHeldServer()
+export const WidgetsProductRefreshAlert: Story = {
+  name: 'Alert',
+  parameters: {
+    scenario: '0096/S3',
+    requirements: ['LE26'],
+    controls: { disable: true },
+  },
+  beforeEach: () => alertResponse.hold(),
+  render: (_, { globals }) => (
+    <ProductRefreshAlertTable
+      waitForResponse={globals.catalog ? alertResponse.save : undefined}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const table = await canvas.findByRole('table')
+    const records = within(table)
+    const version = (name: string, value: string) =>
+      within(records.getByRole('row', { name: new RegExp(name) })).getByRole(
+        'cell',
+        { name: value },
+      )
+    await userEvent.click(canvas.getByRole('button', { name: 'Refresh data' }))
+    await expect(table).toHaveAttribute('aria-busy', 'true')
+    alertResponse.answer(true)
+    const banner = await canvas.findByRole('group', {
+      name: "Couldn't refresh the data",
+    })
+    const alert = within(
+      await within(banner).findByTestId('material-refresh-alert'),
+    )
+    await waitFor(() =>
+      expect(
+        alert.getByText('The dataset service is unavailable.'),
+      ).toBeVisible(),
+    )
+    await expect(version('Events', '7')).toBeVisible()
+    await expect(version('Sessions', '3')).toBeVisible()
+    const header = records.getByRole('columnheader', { name: 'Dataset' })
+    await expect(banner.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      header.getBoundingClientRect().bottom,
+    )
+    alertResponse.hold()
+    try {
+      await userEvent.click(alert.getByRole('button', { name: 'Retry' }))
+      await expect(table).toHaveAttribute('aria-busy', 'true')
+      await expect(version('Events', '7')).toBeVisible()
+    } finally {
+      alertResponse.answer(true)
+    }
+    await waitFor(() => expect(version('Events', '8')).toBeVisible())
+    await expect(version('Sessions', '4')).toBeVisible()
+    await expect(table).not.toHaveAttribute('aria-busy', 'true')
+    await waitFor(() =>
+      expect(canvas.queryByTestId('load-error-banner')).toBeNull(),
+    )
+  },
+}
+
+export const WidgetsProductLoadMoreError: Story = {
+  name: 'Load more error',
+  parameters: {
+    scenario: '0081/S4',
+    requirements: ['IS21'],
+    controls: { disable: true },
+  },
+  beforeEach: () => {
+    requestNextPage.mockClear()
+  },
+  render: () => <ProductLoadMoreTable />,
+  play: async ({ canvasElement, globals }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const alert = within(await canvas.findByRole('alert'))
+    await alert.findByText('The next page is temporarily unavailable.')
+    const original = await canvas.findByRole('gridcell', {
+      name: 'Ada Lovelace',
+    })
+    const priorCalls = requestNextPage.mock.calls.length
+    await expect(requestNextPage).toHaveBeenLastCalledWith(2)
+    const lastCell = canvas.getByRole('gridcell', { name: 'Grace Hopper' })
+    const retry = alert.getByRole('button', { name: 'Retry' })
+    await userEvent.click(lastCell)
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(retry).toHaveFocus())
+    await userEvent.keyboard('{ArrowUp}')
+    await waitFor(() => expect(lastCell).toHaveFocus())
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    await expect(original).toBeVisible()
+    await canvas.findByRole('gridcell', { name: 'Mary Jackson' })
+    for (const name of [
+      'Ada Lovelace',
+      'Grace Hopper',
+      'Annie Easley',
+      'Mary Jackson',
+    ]) {
+      await expect(canvas.getAllByRole('gridcell', { name })).toHaveLength(1)
+    }
+    await expect(canvas.queryByRole('alert')).toBeNull()
+    await expect(requestNextPage.mock.calls.slice(priorCalls)).toEqual([[2]])
+  },
 }

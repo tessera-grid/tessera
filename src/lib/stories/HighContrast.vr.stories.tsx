@@ -85,7 +85,9 @@ import catalogStatesMeta, {
   ColumnsStateResizeHandle,
   CoreStateHoveredRow,
 } from './CatalogStates.vr.stories'
-import * as customizationIconsStories from './Customization.Icons.stories'
+import componentsMeta, {
+  ComponentsMuiIcons,
+} from './Customization.Components.stories'
 import * as dataLoadingRefreshStories from './DataGrid.DataLoading.Refresh.stories'
 import refreshMeta, {
   RefreshPlayground,
@@ -97,7 +99,7 @@ import panelsPaginationMeta, {
 import panelsStatusBarMeta, {
   StatusBarPlayground,
 } from './DataGrid.Panels.StatusBar.stories'
-import * as panelsStatusBarStories from './DataGrid.Panels.StatusBar.stories'
+import * as panelsStatusBarStories from './StatusBarChecks.dev.stories'
 import panelsToolbarMeta, {
   ToolbarPlayground,
 } from './DataGrid.Panels.Toolbar.stories'
@@ -313,6 +315,15 @@ export const HighContrastKeyboardShortcutsSheetStep5 = {
     5,
   ),
   name: 'Cells/Keyboard — Shortcuts sheet, step 5',
+  tags: ['!test'],
+}
+export const HighContrastKeyboardShortcutsSheetStep6 = {
+  ...twinStep(
+    cellsKeyboardStories,
+    cellsKeyboardStories.KeyboardShortcutsSheet,
+    6,
+  ),
+  name: 'Cells/Keyboard — Shortcuts sheet, step 6',
   tags: ['!test'],
 }
 
@@ -4607,23 +4618,9 @@ export const HighContrastRefreshDataUpdateStep3 = {
   tags: ['!test'],
 }
 
-export const HighContrastIconsOwnSetStep1 = {
-  ...twinStep(
-    customizationIconsStories,
-    customizationIconsStories.IconsOwnSet,
-    1,
-  ),
-  name: 'Customization/Icons — Own icons, step 1',
-  tags: ['!test'],
-}
-
-export const HighContrastIconsOwnSetStep2 = {
-  ...twinStep(
-    customizationIconsStories,
-    customizationIconsStories.IconsOwnSet,
-    2,
-  ),
-  name: 'Customization/Icons — Own icons, step 2',
+export const HighContrastMuiIcons = {
+  ...twin(componentsMeta, ComponentsMuiIcons),
+  name: 'Customization/Components — MUI icons',
   tags: ['!test'],
 }
 
@@ -9742,7 +9739,7 @@ export const HighContrastViewSummaryStep1 = {
     panelsViewSettingsStories.ViewSettingsSummary,
     1,
   ),
-  name: 'Panels/View settings — Hidden column settings, step 1',
+  name: 'Panels/Settings — Hidden column settings, step 1',
   tags: ['!test'],
 }
 
@@ -9752,7 +9749,7 @@ export const HighContrastViewSummaryStep2 = {
     panelsViewSettingsStories.ViewSettingsSummary,
     2,
   ),
-  name: 'Panels/View settings — Hidden column settings, step 2',
+  name: 'Panels/Settings — Hidden column settings, step 2',
   tags: ['!test'],
 }
 
@@ -9762,7 +9759,7 @@ export const HighContrastViewSummaryStep3 = {
     panelsViewSettingsStories.ViewSettingsSummary,
     3,
   ),
-  name: 'Panels/View settings — Hidden column settings, step 3',
+  name: 'Panels/Settings — Hidden column settings, step 3',
   tags: ['!test'],
 }
 
@@ -9772,7 +9769,7 @@ export const HighContrastViewSummaryStep4 = {
     panelsViewSettingsStories.ViewSettingsSummary,
     4,
   ),
-  name: 'Panels/View settings — Hidden column settings, step 4',
+  name: 'Panels/Settings — Hidden column settings, step 4',
   tags: ['!test'],
 }
 
@@ -9782,7 +9779,7 @@ export const HighContrastViewColumnsStep1 = {
     panelsViewSettingsStories.ViewSettingsColumns,
     1,
   ),
-  name: 'Panels/View settings — Columns section, step 1',
+  name: 'Panels/Settings — Columns section, step 1',
   tags: ['!test'],
 }
 
@@ -9792,7 +9789,7 @@ export const HighContrastViewColumnsStep2 = {
     panelsViewSettingsStories.ViewSettingsColumns,
     2,
   ),
-  name: 'Panels/View settings — Columns section, step 2',
+  name: 'Panels/Settings — Columns section, step 2',
   tags: ['!test'],
 }
 
@@ -9802,7 +9799,7 @@ export const HighContrastViewColumnsStep3 = {
     panelsViewSettingsStories.ViewSettingsColumns,
     3,
   ),
-  name: 'Panels/View settings — Columns section, step 3',
+  name: 'Panels/Settings — Columns section, step 3',
   tags: ['!test'],
 }
 
@@ -9812,7 +9809,7 @@ export const HighContrastViewOwnSectionStep1 = {
     panelsViewSettingsStories.ViewSettingsOwnSection,
     1,
   ),
-  name: 'Panels/View settings — Own section, step 1',
+  name: 'Panels/Settings — Own section, step 1',
   tags: ['!test'],
 }
 
@@ -9822,7 +9819,7 @@ export const HighContrastViewOwnSectionStep2 = {
     panelsViewSettingsStories.ViewSettingsOwnSection,
     2,
   ),
-  name: 'Panels/View settings — Own section, step 2',
+  name: 'Panels/Settings — Own section, step 2',
   tags: ['!test'],
 }
 
@@ -9832,7 +9829,7 @@ export const HighContrastViewOwnSectionStep3 = {
     panelsViewSettingsStories.ViewSettingsOwnSection,
     3,
   ),
-  name: 'Panels/View settings — Own section, step 3',
+  name: 'Panels/Settings — Own section, step 3',
   tags: ['!test'],
 }
 
@@ -9842,7 +9839,7 @@ export const HighContrastViewServerRefusedStep1 = {
     panelsViewSettingsStories.ViewSettingsServerRefused,
     1,
   ),
-  name: 'Panels/View settings — Refused by the server, step 1',
+  name: 'Panels/Settings — Refused by the server, step 1',
   tags: ['!test'],
 }
 
@@ -9852,7 +9849,7 @@ export const HighContrastViewServerRefusedStep2 = {
     panelsViewSettingsStories.ViewSettingsServerRefused,
     2,
   ),
-  name: 'Panels/View settings — Refused by the server, step 2',
+  name: 'Panels/Settings — Refused by the server, step 2',
   tags: ['!test'],
 }
 
@@ -9862,7 +9859,7 @@ export const HighContrastViewServerRefusedStep3 = {
     panelsViewSettingsStories.ViewSettingsServerRefused,
     3,
   ),
-  name: 'Panels/View settings — Refused by the server, step 3',
+  name: 'Panels/Settings — Refused by the server, step 3',
   tags: ['!test'],
 }
 
@@ -11492,7 +11489,7 @@ export const HighContrastSummaryViewSettingsStep1 = {
     columnsSummaryStories.SummaryViewSettings,
     1,
   ),
-  name: 'Columns/Summary — View settings, step 1',
+  name: 'Columns/Summary — Settings, step 1',
   tags: ['!test'],
 }
 
@@ -11502,7 +11499,7 @@ export const HighContrastSummaryViewSettingsStep2 = {
     columnsSummaryStories.SummaryViewSettings,
     2,
   ),
-  name: 'Columns/Summary — View settings, step 2',
+  name: 'Columns/Summary — Settings, step 2',
   tags: ['!test'],
 }
 
@@ -11512,7 +11509,7 @@ export const HighContrastSummaryViewSettingsStep3 = {
     columnsSummaryStories.SummaryViewSettings,
     3,
   ),
-  name: 'Columns/Summary — View settings, step 3',
+  name: 'Columns/Summary — Settings, step 3',
   tags: ['!test'],
 }
 

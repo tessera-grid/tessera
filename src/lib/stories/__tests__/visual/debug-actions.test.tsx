@@ -511,7 +511,7 @@ describe('канал действий (ADR 0125)', () => {
       .toMatchObject({ source: 'keyboard' })
   })
 
-  test('AL15: columnVisibility — флажок колонки, флажок «Все колонки», поиск колонок, «Сбросить»; открытие «Настроек вида» — openMenu ядра', async () => {
+  test('AL15: columnVisibility — флажок колонки, флажок «Все колонки», поиск колонок, «Сбросить»; открытие «Настроек» — openMenu ядра', async () => {
     await renderGrid({ enableColumnVisibility: true, onDebugAction })
     const menu = await openColumnsMenu({ click: humanClick })
     await expect
@@ -718,7 +718,7 @@ describe('канал действий (ADR 0125)', () => {
       .toMatchObject({ phase: 'end', detail: { reason: 'cancel' } })
   })
 
-  test('AL14: columnFiltering — открыть панель, изменить условие, снять фильтр в панели и в разделе «Фильтр» «Настроек вида»', async () => {
+  test('AL14: columnFiltering — открыть панель, изменить условие, снять фильтр в панели и в разделе «Фильтр» «Настроек»', async () => {
     await render(
       <composed.FilteringPlayground
         containerHeight={700}
@@ -756,7 +756,7 @@ describe('канал действий (ADR 0125)', () => {
     await userEvent.keyboard('{Escape}')
     await expect.poll(panel).toBeNull()
 
-    // Снять в разделе «Фильтр» «Настроек вида».
+    // Снять в разделе «Фильтр» «Настроек».
     await open('name')
     await userEvent.type(
       panel()!.querySelector<HTMLInputElement>('[data-testid="filter-value"]')!,

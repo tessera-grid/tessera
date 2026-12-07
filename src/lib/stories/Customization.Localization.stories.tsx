@@ -212,7 +212,7 @@ const FROM_JSON: readonly DemoStoryStep[] = [
       ru: 'Меню колонок тоже по-русски: поле «Найти колонку», флажок «Все колонки», счётчик «Выбрано: N колонок» и кнопка «Сбросить».',
       en: 'The columns menu is in Russian too: the column search field, the all-columns checkbox, the selected-columns counter, and the reset button.',
     },
-    // Раздел «Колонки» «Настроек вида» (ADR 0215): сначала «Настройки вида», затем раздел.
+    // Раздел «Колонки» «Настроек» (ADR 0215): сначала «Настройки», затем раздел.
     enter: untilDone(
       () => !!viewSettingsSectionOpen('columns'),
       root => {
@@ -239,6 +239,7 @@ const FROM_JSON: readonly DemoStoryStep[] = [
 
 /** ADR 0132, S1: приложение подключает перевод из своего JSON-файла. */
 export const LocalizationFromJson: StoryObj<StoryProps> = {
+  tags: ['!dev', '!autodocs'],
   name: 'From JSON',
   parameters: {
     scenario: '0132/S1',
@@ -359,6 +360,7 @@ const SWITCH: readonly DemoStoryStep[] = [
 
 /** ADR 0132, S2: пользователь переключает язык приложения — таблица меняет язык на лету. */
 export const LocalizationSwitch: StoryObj<StoryProps> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Switch language',
   parameters: {
     scenario: '0132/S2',
@@ -443,6 +445,7 @@ const OVERRIDES: readonly DemoStoryStep[] = [
 
 /** ADR 0132, S3: приложение меняет несколько формулировок, остальные — по умолчанию. */
 export const LocalizationOverrides: StoryObj<StoryProps> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Own wording',
   parameters: {
     scenario: '0132/S3',
@@ -536,6 +539,7 @@ const FUNCTION_ARGS = {
 
 /** ADR 0132, S4: особый случай — функция вместо шаблона. */
 export const LocalizationFunction: StoryObj<StoryProps> = {
+  tags: ['!dev', '!autodocs'],
   name: 'Function label',
   parameters: {
     scenario: '0132/S4',

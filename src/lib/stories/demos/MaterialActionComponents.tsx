@@ -1,4 +1,5 @@
 import { forwardRef } from 'react'
+import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -114,7 +115,16 @@ export function MaterialMenuContent({
         secondary={caption}
       />
       {hint}
-      {end}
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-flex',
+          alignSelf: 'center',
+          '&:empty': { display: 'none' },
+        }}
+      >
+        {end}
+      </Box>
     </>
   )
 }

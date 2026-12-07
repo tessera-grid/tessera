@@ -5,7 +5,7 @@
  * Иконка «и» с тултипом и описание поля называют колонки поиска; без них поле
  * недоступно (ADR 0053), а пока колонки не пришли с сервера — скелет (ADR 0122, TF2).
  */
-import { useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
 import { Toolbar } from '@base-ui/react/toolbar'
 
@@ -29,6 +29,18 @@ export const SearchField = ({ table }: ToolbarComponentProps) => {
   const { draft: text, columns } = state
   const inputRef = useRef<HTMLInputElement>(null)
   const hintId = useId()
+  useEffect(() => {
+    if (!availability.input) return
+    return table.navigation.register('quickSearch', {
+      canOpen: () => !!inputRef.current && !inputRef.current.disabled,
+      async open() {
+        const field = inputRef.current
+        if (!field || field.disabled) return 'unavailable'
+        field.focus()
+        return 'opened'
+      },
+    })
+  }, [table.navigation, availability.input])
 
   const hint =
     columns.length > 0

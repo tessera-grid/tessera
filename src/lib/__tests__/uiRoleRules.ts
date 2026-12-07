@@ -27,7 +27,7 @@ const ROLE_WRAPPERS = new Map([
   ['SortButton', 'IconButton'],
   ['StatusBarCount', 'StatusBarCount'],
   ['StatusIcon', 'StatusIcon'],
-  ['ToolbarButton', 'IconButton'],
+  ['ToolbarButton', 'ToolbarButton'],
 ])
 
 /** Берёт ли объявление роль через `useUiComponent`. */

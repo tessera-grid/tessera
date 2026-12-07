@@ -3,9 +3,11 @@ import Checkbox from '@mui/material/Checkbox'
 import CheckBox from '@mui/icons-material/CheckBox'
 import CheckBoxOutlineBlank from '@mui/icons-material/CheckBoxOutlineBlank'
 import IndeterminateCheckBox from '@mui/icons-material/IndeterminateCheckBox'
+import Favorite from '@mui/icons-material/Favorite'
+import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
 import type { CheckboxProps } from '../../../ui'
 
-const Control = forwardRef<HTMLElement, CheckboxProps>(
+const Control = forwardRef<HTMLElement, CheckboxProps & { favorite?: boolean }>(
   function MaterialCheckbox(
     {
       checked,
@@ -18,16 +20,19 @@ const Control = forwardRef<HTMLElement, CheckboxProps>(
       readOnly,
       onCheckedChange,
       className,
+      favorite,
       ...bindings
     },
     ref,
   ) {
+    const CheckedIcon = favorite ? Favorite : CheckBox
+    const UncheckedIcon = favorite ? FavoriteBorder : CheckBoxOutlineBlank
     if (readOnly) {
       const Icon = indeterminate
         ? IndeterminateCheckBox
         : checked
-          ? CheckBox
-          : CheckBoxOutlineBlank
+          ? CheckedIcon
+          : UncheckedIcon
       return <Icon className={className} fontSize="small" titleAccess={label} />
     }
     const input = {
@@ -49,8 +54,8 @@ const Control = forwardRef<HTMLElement, CheckboxProps>(
         size="small"
         sx={{ p: 0.25 }}
         color={invalid ? 'error' : 'primary'}
-        icon={<CheckBoxOutlineBlank />}
-        checkedIcon={<CheckBox />}
+        icon={<UncheckedIcon />}
+        checkedIcon={<CheckedIcon />}
         indeterminateIcon={<IndeterminateCheckBox />}
         slotProps={{ input }}
         onChange={event =>
@@ -65,3 +70,12 @@ const Control = forwardRef<HTMLElement, CheckboxProps>(
 export const MaterialCheckbox = Object.assign(Control, {
   skeleton: { width: 24, height: 24, radius: 4 },
 })
+
+export const MaterialFavoriteCheckbox = Object.assign(
+  forwardRef<HTMLElement, CheckboxProps>(
+    function MaterialFavoriteCheckbox(props, ref) {
+      return <Control {...props} ref={ref} favorite />
+    },
+  ),
+  { skeleton: MaterialCheckbox.skeleton },
+)

@@ -41,8 +41,7 @@ export const ToolbarPlayground: StoryObj<StoryProps> = {
     ]),
   },
   args: {
-    // Все встроенные кнопки (ADR 0051): слева поиск и «Фильтры», справа «Колонки», затем
-    // «Экспорт». Выключите все кнопки и включите enableToolbar — останется пустой тулбар.
+    // Поиск слева, настройки и экспорт справа. Фильтры и колонки — разделы настроек (ADR 0215).
     columnsOverride: filteringColumns,
     dataOverride: filteringData,
     enableQuickSearch: true,
@@ -77,8 +76,8 @@ const TOOLBAR_ARGS = {
 const OPENED: DemoStoryStep = {
   title: { ru: 'Данные загружаются', en: 'Data is loading' },
   hint: {
-    ru: 'Данные ещё не пришли. Поиск и настройки вида уже работают, их результат станет запросом к данным. Выгружать пока нечего, поэтому на месте кнопки выгрузки — состояние загрузки.',
-    en: "The data hasn't arrived yet. Search and view settings already work; their result will become part of the data request. There's nothing to export yet, so a loading state stands in place of the export button.",
+    ru: 'Данные ещё не пришли. Поиск и настройки уже работают, их результат станет запросом к данным. Выгружать пока нечего, поэтому на месте кнопки выгрузки — состояние загрузки.',
+    en: "The data hasn't arrived yet. Search and settings already work; their result will become part of the data request. There's nothing to export yet, so a loading state stands in place of the export button.",
   },
   props: () => ({ loading: 'initial', dataOverride: [] }),
 }
@@ -288,8 +287,8 @@ const COLUMNS_ARRIVE: readonly DemoStoryStep[] = [
       en: 'Waiting for the column list from the server',
     },
     hint: {
-      ru: 'Структура таблицы ещё неизвестна. Поле поиска, кнопка настроек вида, кнопка выгрузки и тело таблицы в состоянии загрузки.',
-      en: "The table's structure isn't known yet. The search field, the view settings button, the export button, and the table body are in a loading state.",
+      ru: 'Структура таблицы ещё неизвестна. Поле поиска, кнопка настроек, кнопка выгрузки и тело таблицы в состоянии загрузки.',
+      en: "The table's structure isn't known yet. The search field, the settings button, the export button, and the table body are in a loading state.",
     },
     props: () => ({
       loading: 'initial',
@@ -300,8 +299,8 @@ const COLUMNS_ARRIVE: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Колонки загружены', en: 'Columns loaded' },
     hint: {
-      ru: 'Сервер вернул список колонок, данные ещё не пришли. Поле поиска и кнопка настроек вида встают на место состояния загрузки, кнопка выгрузки ждёт данных.',
-      en: "The server returned the column list, but the data hasn't arrived yet. The search field and the view settings button take the place of the loading state, and the export button waits for the data.",
+      ru: 'Сервер вернул список колонок, данные ещё не пришли. Поле поиска и кнопка настроек встают на место состояния загрузки, кнопка выгрузки ждёт данных.',
+      en: "The server returned the column list, but the data hasn't arrived yet. The search field and the settings button take the place of the loading state, and the export button waits for the data.",
     },
     props: () => ({ columnsOverride: undefined }),
   },
@@ -385,8 +384,8 @@ const OWN_ORDER: readonly DemoStoryStep[] = [
       en: 'Buttons in their default places',
     },
     hint: {
-      ru: 'Слева — поле поиска, справа — кнопка настроек вида и выгрузка.',
-      en: 'The search field is on the left; the view settings button and export are on the right.',
+      ru: 'Слева — поле поиска, справа — кнопка настроек и выгрузка.',
+      en: 'The search field is on the left; the settings button and export are on the right.',
     },
   },
   {

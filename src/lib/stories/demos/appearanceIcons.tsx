@@ -20,6 +20,7 @@ import FileDownload from '@mui/icons-material/FileDownload'
 import FilterAlt from '@mui/icons-material/FilterAlt'
 import FirstPage from '@mui/icons-material/FirstPage'
 import Functions from '@mui/icons-material/Functions'
+import FormatListBulleted from '@mui/icons-material/FormatListBulleted'
 import History from '@mui/icons-material/History'
 import Info from '@mui/icons-material/Info'
 import KeyboardDoubleArrowDown from '@mui/icons-material/KeyboardDoubleArrowDown'
@@ -79,6 +80,7 @@ import {
   EyeSlashIcon,
   FunnelIcon,
   InformationCircleIcon,
+  ListBulletIcon,
   LockClosedIcon,
   MagnifyingGlassIcon,
   MapPinIcon,
@@ -119,6 +121,7 @@ export const materialIcons: TableIcons = {
   edit: material(Edit),
   columns: material(ViewColumn),
   viewSettings: material(Tune),
+  statusSummary: material(FormatListBulleted),
   download: material(FileDownload),
   filter: material(FilterAlt),
   filterActive: material(FilterAlt),
@@ -191,6 +194,7 @@ export const heroIcons: TableIcons = {
   edit: PencilSquareIcon,
   columns: ViewColumnsIcon,
   viewSettings: AdjustmentsHorizontalIcon,
+  statusSummary: ListBulletIcon,
   download: ArrowDownTrayIcon,
   filter: FunnelIcon,
   filterActive: FunnelIcon,

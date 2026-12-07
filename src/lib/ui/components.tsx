@@ -31,6 +31,8 @@ export interface UiRoleProps {
     /** An action in this menu is running. The trigger remains available for cancellation. */
     'data-action-running'?: boolean
   }
+  /** Presentation of toolbar commands. Defaults to the table's IconButton adapter. */
+  ToolbarButton: UiRoleProps['IconButton']
   Button: ComponentPropsWithRef<typeof Button>
   Switch: ComponentPropsWithRef<typeof Switch>
   /** Banner presentation. Assign titleId to the visible heading and render the supplied actions. */
@@ -105,6 +107,7 @@ const roles: RoleContexts = {
   Tooltip: createContext<UiComponents['Tooltip']>(undefined),
   Checkbox: createContext<UiComponents['Checkbox']>(undefined),
   IconButton: createContext<UiComponents['IconButton']>(undefined),
+  ToolbarButton: createContext<UiComponents['ToolbarButton']>(undefined),
   Button: createContext<UiComponents['Button']>(undefined),
   Switch: createContext<UiComponents['Switch']>(undefined),
   Alert: createContext<UiComponents['Alert']>(undefined),
@@ -172,7 +175,14 @@ export function UiComponentsProvider({
                                 <roles.Question.Provider
                                   value={components?.Question}
                                 >
-                                  {children}
+                                  <roles.ToolbarButton.Provider
+                                    value={
+                                      components?.ToolbarButton ??
+                                      components?.IconButton
+                                    }
+                                  >
+                                    {children}
+                                  </roles.ToolbarButton.Provider>
                                 </roles.Question.Provider>
                               </roles.Tooltip.Provider>
                             </roles.Alert.Provider>

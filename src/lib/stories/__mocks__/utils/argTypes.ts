@@ -533,6 +533,10 @@ export const keyboardPlatformType = radioControl(
 export const enableKeyboardNavigationType = booleanControl(
   'Arrow-key navigation between cells: the grid role, roving tabindex (`enableKeyboardNavigation`)',
 )
+export const enableKeyboardShortcutsType = booleanControl(
+  'Enable grid and plugin keyboard shortcuts (`enableKeyboardShortcuts`)',
+  true,
+)
 
 // --- Поиск, фильтры, страницы, экспорт -----------------------------------------
 

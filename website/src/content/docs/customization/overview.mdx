@@ -37,7 +37,7 @@ components in the `components` prop:
 
 <Code code={components} lang="tsx" title="ProductGrid.tsx" />
 
-Roles: `Checkbox`, `IconButton`, `Button`, `Switch` and `MenuItemContent`. A missing role
+Roles: `Checkbox`, `IconButton`, `ToolbarButton`, `Button`, `Switch` and `MenuItemContent`. A missing role
 keeps the built-in control. Tessera passes each adapter its state, accessible name, command,
 `ref` and `data-*`/`aria-*` attributes; forward them to the element that takes focus.
 Define adapters outside render so the table keeps focus and state.
@@ -65,13 +65,17 @@ The plugin computes the state and runs the command; your component only draws it
 
 ## 5. A whole widget
 
-A pager with a single "Next" button, or view settings in a side panel. You own the layout
+A pager with a single "Next" button, or settings in a side panel. You own the layout
 and the interaction inside the widget; Tessera provides the feature's state and commands.
 Use `useQuickSearchController(table)` or `usePaginationController(table)` from `@tessera-grid/tessera/plugins`. Each hook exposes `state`, `availability`, `commands` and `status`. For a pager with one button, bind its click to `commands.next` and disable it when `availability.next` is false.
 
 - <StoryLink
     id="tessera-customization-widgets--components-inline-pagination"
     label="Inline pagination"
+  />
+- <StoryLink
+    id="tessera-customization-components--components-search-field"
+    label="MUI search field"
   />
 - <StoryLink
     id="tessera-customization-widgets--widgets-custom-toolbar"
@@ -89,18 +93,41 @@ Pass your menu component to `rowActionMenu({ mode: 'always', components: { Menu:
 
 ### A select with its own popup
 
-In a custom view settings section, call `useNestedPopupRef()` from `@tessera-grid/tessera/ui`. Attach the ref to the portaled list surface. For MUI Select, pass it as `MenuProps={{ slotProps: { paper: { ref } } }}`. The select handles its options and the first Escape, returning focus to its trigger. The next Escape closes view settings and returns focus to the toolbar button.
+In a custom settings section, call `useNestedPopupRef()` from `@tessera-grid/tessera/ui`. Attach the ref to the portaled list surface. For MUI Select, pass it as `MenuProps={{ slotProps: { paper: { ref } } }}`. The select handles its options and the first Escape, returning focus to its trigger. The next Escape closes settings and returns focus to the toolbar button.
 
 <StoryLink
   id="tessera-customization-widgets--widgets-nested-select"
   label="Select in a popover"
 />
 
+## Components in the table
+
+- Set `components.ToolbarButton` to replace toolbar command buttons. It defaults to `components.IconButton`. Search and cell controls continue to use `IconButton`.
+- Pass `Button` and `IconButton` to `DataGrid.components` to replace the pagination controls.
+- Pass an editor to `cellEditing({ editor })`. The field receives the initial text, reports a draft with `setText`, saves with `commitText`, and cancels with `cancel`.
+- Replace `StatusBarCount` to style loaded and selected row counts. The table supplies the labels for both full and compact layouts.
+
+<StoryLink
+  id="tessera-customization-components--components-page-buttons"
+  label="Pagination buttons"
+/>
+<StoryLink
+  id="tessera-customization-components--components-cell-editor"
+  label="Editable cell text field"
+/>
+<StoryLink
+  id="tessera-customization-components--widgets-product-status-counts"
+  label="Status bar counters"
+/>
+
 ## Icons and labels
 
 Icons (`icons`) and labels (`localization`) change independently of the levels above.
 
-- <StoryLink id="tessera-customization-icons--icons-playground" label="Icons" />
+- <StoryLink
+    id="tessera-customization-components--components-mui-icons"
+    label="Icons"
+  />
 - <StoryLink
     id="tessera-customization-localization--localization-playground"
     label="Localization"

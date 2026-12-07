@@ -9,3 +9,79 @@ html.tsr-catalog * {
 html.tsr-catalog [data-console-count] {
   visibility: hidden;
 }
+
+html[data-app-palette='plum'] {
+  --app-accent: #763d79;
+  --app-panel-min-width: 400px;
+  --app-panel-max-width: 448px;
+  --app-panel-min-height: 0px;
+  --app-panel-max-height: 420px;
+  --app-panel-padding: 12px;
+  --app-panel-bg: #f3e5f5;
+  --app-panel-color: #301334;
+  --app-font-family: Georgia, serif;
+}
+
+html[data-app-palette='mint'] {
+  --app-accent: #176c59;
+  --app-panel-min-width: 260px;
+  --app-panel-max-width: 300px;
+  --app-panel-min-height: 0px;
+  --app-panel-max-height: 360px;
+  --app-panel-padding: 8px;
+  --app-panel-bg: #d6eeeb;
+  --app-panel-color: #153b38;
+  --app-font-family: monospace;
+}
+
+:is([data-app-palette='plum'], [data-app-palette='mint']) .data-grid-theme {
+  --tsr-sys-accent: var(--app-accent);
+  --tsr-comp-popup-surface-min-width: var(--app-panel-min-width);
+  --tsr-comp-popup-surface-max-width: var(--app-panel-max-width);
+  --tsr-comp-popup-surface-min-height: var(--app-panel-min-height);
+  --tsr-comp-popup-surface-max-height: min(var(--app-panel-max-height), 85dvh);
+  --tsr-comp-popup-surface-padding: var(--app-panel-padding);
+  --tsr-comp-popup-bg: var(--app-panel-bg);
+  --tsr-comp-popup-color: var(--app-panel-color);
+  --tsr-comp-font-family: var(--app-font-family);
+}
+
+html[data-app-palette='mint'] .data-grid-theme {
+  --tsr-comp-popup-padding: var(--app-panel-padding);
+}
+
+@media (forced-colors: none) {
+  :is([data-app-palette='plum'], [data-app-palette='mint']) .data-grid-theme {
+    --tsr-comp-cell-selected-bg: color-mix(
+      in srgb,
+      var(--tsr-comp-accent) 18%,
+      transparent
+    );
+    --tsr-comp-cell-selected-border-color: var(--tsr-comp-accent);
+    --tsr-comp-range-handle-color: var(--tsr-comp-accent);
+  }
+}
+
+html[data-app-palette='plum'] .data-grid-theme.dark,
+html[data-app-palette='plum']
+  .dark
+  .data-grid-theme:not(
+    [data-tsr-color-mode='light'],
+    [data-tsr-color-mode='light'] *
+  ) {
+  --app-accent: #e5afe8;
+  --app-panel-bg: #342438;
+  --app-panel-color: #f3e5f5;
+}
+
+html[data-app-palette='mint'] .data-grid-theme.dark,
+html[data-app-palette='mint']
+  .dark
+  .data-grid-theme:not(
+    [data-tsr-color-mode='light'],
+    [data-tsr-color-mode='light'] *
+  ) {
+  --app-accent: #8adbc6;
+  --app-panel-bg: #193532;
+  --app-panel-color: #d6eeeb;
+}

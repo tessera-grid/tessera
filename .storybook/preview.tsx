@@ -55,7 +55,9 @@ const preview: Preview = {
         icon: 'paintbrush',
         items: [
           { value: 'stories', title: 'App palette (shadcn)' },
-          { value: 'mui', title: 'App palette (MUI)' },
+          { value: 'mui', title: 'App palette (Material UI)' },
+          { value: 'plum', title: 'App palette (Plum)' },
+          { value: 'mint', title: 'App palette (Mint)' },
           { value: 'tessera', title: 'Fallback palette' },
         ],
         dynamicTitle: true,
@@ -149,12 +151,14 @@ const preview: Preview = {
         (context.globals.theme === 'system' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches)
       const theme: ThemeName = dark ? 'dark' : 'light'
+      const selected = context.globals.palette
       const palette =
-        context.globals.palette === 'mui'
-          ? 'mui'
-          : context.globals.palette === 'tessera'
-            ? 'tessera'
-            : 'stories'
+        selected === 'mui' ||
+        selected === 'tessera' ||
+        selected === 'plum' ||
+        selected === 'mint'
+          ? selected
+          : 'stories'
       const contrast: Contrast =
         context.globals.contrast === 'more' ? 'more' : 'standard'
       const catalog = context.globals.catalog === true
@@ -198,8 +202,13 @@ const preview: Preview = {
         >
           <CatalogEnvironment catalog={catalog} palette={palette}>
             <StoryLocaleProvider value={locale}>
-              {palette === 'mui' ? (
-                <MaterialStoryTheme mode={theme}>{content}</MaterialStoryTheme>
+              {palette === 'mui' || context.parameters.livePalette ? (
+                <MaterialStoryTheme
+                  mode={theme}
+                  applyPalette={palette === 'mui'}
+                >
+                  {content}
+                </MaterialStoryTheme>
               ) : (
                 content
               )}

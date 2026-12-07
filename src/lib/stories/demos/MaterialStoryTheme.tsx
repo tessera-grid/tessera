@@ -4,7 +4,25 @@ import GlobalStyles from '@mui/material/GlobalStyles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 
 function materialTheme(mode: 'light' | 'dark') {
-  const theme = createTheme({ palette: { mode } })
+  const theme = createTheme({
+    palette: { mode },
+    components: {
+      MuiInputBase: {
+        styleOverrides: {
+          root: {
+            variants: [
+              {
+                props: { size: 'small' },
+                style: ({ theme }) => ({
+                  fontSize: theme.typography.body2.fontSize,
+                }),
+              },
+            ],
+          },
+        },
+      },
+    },
+  })
   const { palette } = theme
   const grid: CSSProperties & Partial<Record<`--tsr-${string}`, string>> = {
     '--tsr-sys-bg': palette.background.default,
@@ -29,8 +47,12 @@ function materialTheme(mode: 'light' | 'dark') {
 const themes = { light: materialTheme('light'), dark: materialTheme('dark') }
 export function MaterialStoryTheme({
   mode = 'system',
+  applyPalette = true,
   children,
-}: PropsWithChildren<{ mode?: 'light' | 'dark' | 'system' }>) {
+}: PropsWithChildren<{
+  mode?: 'light' | 'dark' | 'system'
+  applyPalette?: boolean
+}>) {
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
   const { theme, grid } =
     themes[
@@ -38,12 +60,14 @@ export function MaterialStoryTheme({
     ]
   return (
     <ThemeProvider theme={theme}>
-      <GlobalStyles
-        styles={{
-          '.data-grid-theme:is([data-tsr-grid],[role="dialog"],[role="menu"],[role="tooltip"])':
-            grid,
-        }}
-      />
+      {applyPalette && (
+        <GlobalStyles
+          styles={{
+            '.data-grid-theme:is([data-tsr-grid],[role="dialog"],[role="menu"],[role="tooltip"])':
+              grid,
+          }}
+        />
+      )}
       {children}
     </ThemeProvider>
   )

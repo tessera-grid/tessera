@@ -2763,12 +2763,13 @@ describe('фокус после шага (ADR 0117)', () => {
     }
   })
 
-  test('SN56: после шага не про клавиатуру фокус действия и закрытого меню уходит на кнопку панели, признак ввода прежний — «Далее», «Назад», шаг, воспроизведение; поле и открытый поповер фокус держат', async () => {
+  test('SN56: после шага не про клавиатуру фокус действия и закрытого меню уходит на кнопку панели, признак ввода прежний — «Далее», «Назад», шаг; поле и открытый поповер фокус держат', async () => {
     const guide = await mountFocusGuide(FOCUS_STEPS)
     try {
       // «Далее»: нажатие ячейки фокуса не оставляет.
       await humanClick(button('guide-next'))
       await stepIs(2)
+      await expect.poll(() => guideRoot().dataset.stepAction).toBe('done:1')
       await quiet()
       expect(tableReleased()).toBe(true)
 
@@ -2816,6 +2817,7 @@ describe('фокус после шага (ADR 0117)', () => {
         document.querySelector<HTMLElement>('[data-step-button="1"]')!,
       )
       await stepIs(2)
+      await expect.poll(() => guideRoot().dataset.stepAction).toBe('done:1')
       await quiet()
       expect(tableReleased()).toBe(true)
 
@@ -2824,6 +2826,7 @@ describe('фокус после шага (ADR 0117)', () => {
       await stepIs(1)
       await humanClick(button('guide-next'))
       await stepIs(2)
+      await expect.poll(() => guideRoot().dataset.stepAction).toBe('done:1')
       await quiet()
       expect(tableReleased()).toBe(true)
 
@@ -2841,13 +2844,20 @@ describe('фокус после шага (ADR 0117)', () => {
       expect(visibilityMenu()!.contains(document.activeElement)).toBe(true)
       pressEscape()
       await expect.poll(visibilityMenu).toBeNull()
+    } finally {
+      await guide.unmount()
+    }
+  })
 
+  test('При воспроизведении шагов фокус возвращается на кнопку паузы', async () => {
+    const guide = await mountFocusGuide(FOCUS_STEPS)
+    try {
       // Воспроизведение с начала: фокус, который нажатие ячейки и закрытое меню забрали у
       // «Пауза», возвращается на неё без кольца.
-      await humanClick(byId('guide-restart'))
       await stepIs(1)
       await humanClick(byId('guide-play'))
       await stepIs(2)
+      await expect.poll(() => guideRoot().dataset.stepAction).toBe('done:1')
       await quiet()
       expect(document.activeElement).toBe(byId('guide-play'))
       expect(byId('guide-play').matches(':focus-visible')).toBe(false)

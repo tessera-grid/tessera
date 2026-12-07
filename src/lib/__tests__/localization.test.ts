@@ -131,8 +131,8 @@ describe('Разрешитель подписей', () => {
     // Словарь только из строк: каждую ветку бывшей составной подписи задаёт свой ключ.
     const labels = resolveLabels(
       {
-        viewSettings: 'Настройки вида',
-        viewSettingsActive: 'Настройки вида, включено: {count}',
+        viewSettings: 'Настройки',
+        viewSettingsActive: 'Настройки, включено: {count}',
         announceSortAscending: '«{column}» по возрастанию',
         announceSortDescending: '«{column}» по убыванию',
         announceSortCleared: 'Сортировка снята',
@@ -173,8 +173,8 @@ describe('Разрешитель подписей', () => {
       rowExpandingLabels(labels).announceChildrenLoaded(0),
       rowExpandingLabels(labels).announceChildrenLoaded(3),
     ]).toEqual([
-      'Настройки вида',
-      'Настройки вида, включено: 2',
+      'Настройки',
+      'Настройки, включено: 2',
       '«Город» по возрастанию',
       '«Город» по убыванию',
       'Сортировка снята',
@@ -239,7 +239,7 @@ describe('Разрешитель подписей', () => {
       '1 row selected',
       '3 rows selected',
       'No rows',
-      'View settings, 2 active',
+      'Settings, 2 active',
       'Sorted by City, descending',
       'Loaded 12,340 of 100,000',
     ])

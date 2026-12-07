@@ -1,3 +1,4 @@
+import { appearanceFeatures } from './demos/appearanceFeatures'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import type { StoryProps } from './DataGridStory.types'
@@ -24,26 +25,7 @@ const meta = {
     height: '500',
     maxHeight: '500',
     containerHeight: '600',
-    enableQuickSearch: true,
-    enableDataExport: true,
-    enableColumnVisibility: true,
-    enableColumnFiltering: true,
-    enableColumnSorting: true,
-    enableColumnSizing: true,
-    enableColumnDragging: true,
-    enableColumnPinning: true,
-    enableHeaderActionMenu: true,
-    enableRowSelection: true,
-    enableRowExpanding: true,
-    enableRowGrouping: true,
-    enableRowDragging: true,
-    enableRowActions: true,
-    enableRowActionMenu: true,
-    enableCellEditing: true,
-    enableEditHistory: true,
-    enableCellSelection: true,
-    enableContextMenu: true,
-    enablePagination: true,
+    ...appearanceFeatures,
   },
 } satisfies Meta<StoryProps>
 

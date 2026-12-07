@@ -70,6 +70,7 @@ export type StubsOverride = Partial<Record<StubId | (string & {}), StubRender>>
 
 interface ColumnsTable {
   getAllLeafColumns: () => {
+    id: string
     getIsVisible: () => boolean
     getIsActionsColumn: () => boolean
   }[]

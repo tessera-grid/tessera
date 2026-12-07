@@ -1,3 +1,4 @@
+import { componentTableHeight, directory } from './componentDirectory'
 import type { ComponentType, CSSProperties } from 'react'
 import ArchiveOutlined from '@mui/icons-material/ArchiveOutlined'
 import { fn } from 'storybook/test'
@@ -21,6 +22,7 @@ import { materialIcons } from './appearanceIcons'
 const records = [
   { name: 'Ada', team: 'Engineering' },
   { name: 'Grace', team: 'Design' },
+  ...directory.slice(2),
 ]
 const columns = [
   { id: 'name', accessorKey: 'name', header: 'Name' },
@@ -84,7 +86,7 @@ export function AsyncRowActionTable({
     <DataGrid
       table={table}
       icons={materialIcons}
-      height={240}
+      height={componentTableHeight}
       style={flashDuration}
       components={{
         IconButton: MaterialActionButton,
