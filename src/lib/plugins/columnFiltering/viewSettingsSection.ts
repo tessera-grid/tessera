@@ -7,12 +7,16 @@ import type { TableLabels } from '../../core/localization'
 import { DRAFTS_KEY } from '../../core/drafts/drafts'
 import {
   type ViewSettingsSection,
+  type ViewSettingsLevel,
   countViewSettingsValue,
 } from '../../core/viewSettings'
 import {
   setColumnFilterByUser,
   setColumnFiltersByUser,
+  searchOf,
+  setSearchByUser,
 } from '../../shared/filtering/filtering'
+import { optionsLabels } from '../../shared/options/labels'
 import { filteringLabels } from '../../shared/filtering/labels'
 import { filterOptionLabelOf } from '../columnFilteringModel/options'
 import { describeFilter } from './describeFilter'
@@ -39,33 +43,53 @@ export const filterSection: ViewSettingsSection = {
   order: 10,
   plugin: 'columnFiltering',
   icon: 'filter',
-  slices: ['columnFilters', 'columnVisibility', DRAFTS_KEY],
+  slices: ['columnFilters', 'columnVisibility', 'globalFilter', DRAFTS_KEY],
   label: labels => columnFilteringLabels(labels).filters,
-  active: table => filterSummaryOf(table).length > 0,
+  active: table =>
+    filterSummaryOf(table).length > 0 || !!searchOf(table).trim(),
   value: (table, labels) =>
     countViewSettingsValue(
       labels,
-      filterSummaryOf(table).length,
+      filterSummaryOf(table).length + Number(!!searchOf(table).trim()),
       filterDraftCount(table),
     ),
   description: (table, labels) => {
     const items = filterSummaryOf(table)
-    if (items.length === 0) return labels.viewSettingsNone
-    return items
-      .map(item => `${item.header} ${conditionOf(table, labels, item)}`)
-      .join('; ')
+    const descriptions = items.map(
+      item => `${item.header} ${conditionOf(table, labels, item)}`,
+    )
+    const query = searchOf(table)
+    if (query.trim())
+      descriptions.unshift(filteringLabels(labels).tableSearchQuery(query))
+    return descriptions.join('; ') || labels.viewSettingsNone
   },
-  levels: (table, labels) =>
-    filterSummaryOf(table).map(item => ({
+  levels: (table, labels) => {
+    const levels: ViewSettingsLevel[] = filterSummaryOf(table).map(item => ({
       id: item.columnId,
       label: item.header,
       description: conditionOf(table, labels, item),
       hidden: item.hidden,
       removeLabel: columnFilteringLabels(labels).removeFilter(item.header),
       remove: () => setColumnFilterByUser(table, item.columnId, undefined),
-    })),
+    }))
+    const query = searchOf(table)
+    if (query.trim()) {
+      let id = 'quickSearch'
+      while (levels.some(level => level.id === id)) id += '_'
+      levels.unshift({
+        id,
+        label: filteringLabels(labels).tableSearchQuery(query),
+        removeLabel: optionsLabels(labels).clearSearch,
+        remove: () => setSearchByUser(table, ''),
+      })
+    }
+    return levels
+  },
   reset: {
     label: labels => filteringLabels(labels).resetFilters,
-    run: table => setColumnFiltersByUser(table, []),
+    run: table => {
+      if (filterSummaryOf(table).length) setColumnFiltersByUser(table, [])
+      if (searchOf(table).trim()) setSearchByUser(table, '')
+    },
   },
 }

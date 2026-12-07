@@ -39,7 +39,7 @@ import {
 import { columnFilteringLabels } from '../../../plugins/columnFiltering/labels'
 import { columnPinningLabels } from '../../../plugins/columnPinning/labels'
 import { columnSortingLabels } from '../../../plugins/columnSorting/labels'
-import { columnVisibilityLabels } from '../../../plugins/columnVisibility/labels'
+
 import { rowGroupingLabels } from '../../../plugins/rowGrouping/labels'
 
 // Индикатор активного действия (ADR 0062, AI1–AI8): точка на инлайн-кнопке
@@ -197,7 +197,7 @@ const filterName = async (value: string) => {
     .toBeNull()
 }
 
-/** Скрыть или вернуть колонку «City» в разделе «Колонки» «Настроек вида». */
+/** Скрыть или вернуть колонку «City» в разделе «Колонки» «Настроек». */
 const hideCity = async () => {
   const menu = await openColumnsMenu({ click: humanClick })
   await userEvent.click(
@@ -208,7 +208,7 @@ const hideCity = async () => {
   await closeSettings()
 }
 
-/** Пузырёк-счётчик «Настроек вида»: число включённых разделов (ADR 0215). */
+/** Пузырёк-счётчик «Настроек»: число включённых разделов (ADR 0215). */
 const settingsBubble = () =>
   [
     ...(viewSettingsButton(document)?.querySelectorAll<HTMLElement>(
@@ -445,7 +445,7 @@ describe('Индикатор активного действия', () => {
     )
   })
 
-  test('AI7: «Настройки вида» при скрытых колонках считают раздел «Колонки» пузырьком тона active и называются viewSettingsActive(N), строка раздела называет число скрытых; без скрытых — viewSettings и без пузырька', async () => {
+  test('AI7: «Настройки» при скрытых колонках считают раздел «Колонки» пузырьком тона active и называются viewSettingsActive(N), строка раздела показывает видимые / всего; без скрытых — viewSettings и без пузырька', async () => {
     await render(<Grid />)
     await waitForGrid()
     const settings = () => viewSettingsButton(document)!
@@ -466,7 +466,7 @@ describe('Индикатор активного действия', () => {
     expect(
       viewSettingsRow('columns')!.querySelector('[data-popup-nav-value]')!
         .textContent,
-    ).toBe(columnVisibilityLabels(tableLabels).columnsHiddenShort(1))
+    ).toBe('2 / 3')
     await closeSettings()
 
     await hideCity()
@@ -619,11 +619,15 @@ describe('Индикатор активного действия', () => {
     await userEvent.click(menuItem(rowGroupingLabels(tableLabels).group))
     await pressInHead('city', () => kebab('city'))
     await expect
-      .poll(() => menuItem(rowGroupingLabels(tableLabels).ungroup))
+      .poll(() =>
+        menuItem(rowGroupingLabels(tableLabels).group)?.querySelector(
+          '[data-popup-item-mark="checked"]',
+        ),
+      )
       .toBeTruthy()
     expect(
       customIn(
-        menuItem(rowGroupingLabels(tableLabels).ungroup),
+        menuItem(rowGroupingLabels(tableLabels).group),
         'custom-grouped',
       ),
     ).toBe(false)

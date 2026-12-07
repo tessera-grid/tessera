@@ -16,6 +16,7 @@ import {
 } from '@tanstack/react-table'
 
 import { serviceColumnOf } from './createColumns'
+import { createWidgetNavigation } from './widgetNavigation'
 import type { ColumnSizingState, TableFeature, Updater } from '../types'
 import type { CommonOptions } from './commonFeature.types'
 import { announce } from './announcer'
@@ -81,6 +82,7 @@ export const commonFeature: TableFeature = {
   getDefaultColumnDef: () => ({ cell: defaultCell }),
 
   constructTableAPIs: table => {
+    Object.assign(table, { navigation: createWidgetNavigation() })
     const options = () => commonOptionsOf(table)
     const pluginErrors = createPluginErrorRegistry(table)
     const rowSource = createClientRowSource(table)

@@ -71,7 +71,7 @@ const mount = async (node: Parameters<typeof render>[0]) => {
   return result
 }
 
-/** Меню колонок — раздел «Колонки» «Настроек вида»; ждёт конца открытия и сдвига уровня. */
+/** Меню колонок — раздел «Колонки» «Настроек»; ждёт конца открытия и сдвига уровня. */
 const openMenu = async () => {
   await openColumnsMenu()
   await Promise.all(
@@ -243,7 +243,7 @@ describe('Скрытие всех колонок', () => {
     })
   })
 
-  test('HA11: поповер «Настроек вида» с разделами «Колонки» и «Фильтр» и панель вариантов фильтра — шириной --tsr-comp-column-menu-width, по умолчанию равной пределу меню --tsr-comp-popup-max-width', async () => {
+  test('HA11: поповер «Настроек» с разделами «Колонки» и «Фильтр» и панель вариантов фильтра — шириной --tsr-comp-column-menu-width, по умолчанию равной пределу меню --tsr-comp-popup-max-width', async () => {
     await render(<FilteringHost />)
     await expect
       .poll(() => button()?.hasAttribute('data-base-ui-click-trigger'))

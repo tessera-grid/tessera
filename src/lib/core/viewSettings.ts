@@ -95,6 +95,12 @@ export const shownViewSettingsSections = (
   sections = viewSettingsSectionsOf(table),
 ) => sections.filter(section => section.visible?.(table) ?? true)
 
+export const openableSettingsSection = (table: unknown, id: string) =>
+  shownViewSettingsSections(table).find(
+    item =>
+      item.id === id && (item.panel || (item.levels && item.active(table))),
+  )
+
 /** Кнопка «Настройки вида» есть: есть разделы, тулбар не запрещён, место не снято (VW1). */
 export const viewSettingsShown = (table: unknown) => {
   const options = (table as ViewTable).options

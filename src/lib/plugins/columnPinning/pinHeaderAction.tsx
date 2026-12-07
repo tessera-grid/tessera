@@ -201,9 +201,7 @@ export const pinHeaderAction: HeaderAction = {
       return [
         {
           id: side,
-          label: current
-            ? columnPinningLabels(labels).unpin
-            : columnPinningLabels(labels).pin,
+          label: columnPinningLabels(labels).pin,
           icon: <PinActionIcon />,
           active: current === side,
           onSelect: () => togglePin(ctx, side),

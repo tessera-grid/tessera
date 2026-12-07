@@ -45,13 +45,14 @@ import {
 } from '../../ui/Popup/PopupLevels'
 import { PopupSurface } from '../../ui/Popup/PopupSurface'
 import { useScrollFade } from '../../ui/Popup/useScrollFade'
-import { openShortcuts } from '../Shortcuts/Shortcuts'
+import { requestProductShortcuts, ShortcutsPanel } from '../Shortcuts/Shortcuts'
 import { useVirtualizer } from '../../../vendor/tanstack-virtual/react-virtual'
 import { StatusIcon } from '../../ui/StatusIcon/StatusIcon'
 import { ToolbarButton } from '../../ui/ToolbarButton'
 import { Tooltip } from '../../ui/Tooltip'
 
 import styles from './ViewSettings.module.css'
+import shortcutStyles from '../Shortcuts/Shortcuts.module.css'
 
 interface ViewSettingsPopoverProps {
   table: Table<any, any>
@@ -59,6 +60,8 @@ interface ViewSettingsPopoverProps {
   icon: ReactNode
   count: number
   open: boolean
+  openingOrigin?: HTMLElement | null
+  sourceSection?: string
   onOpenChange: (open: boolean, details?: unknown) => void
 }
 
@@ -271,18 +274,26 @@ export const ViewSettingsPopover = ({
   icon,
   count,
   open,
+  openingOrigin,
+  sourceSection,
   onOpenChange,
 }: ViewSettingsPopoverProps) => {
   const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
   const { info: ShortcutIcon } = useIcons()
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const triggerId = useId()
   const openingShortcuts = useRef(false)
+  const shortcutsSearch = useRef<HTMLInputElement>(null)
   const [nestedPopups] = useState(() => new Set<HTMLElement>())
   // Переход между уровнями — сдвигом, как разделы меню (ADR 0079; ADR 0215, §3).
   const levels = usePopupLevels()
   const { levelRef } = levels
-  const [sectionId, setSectionId] = useState<string | undefined>(undefined)
+  const [selected, setSectionId] = useState<string | null>()
+  const sectionId =
+    selected === undefined && openingOrigin
+      ? (sourceSection ?? 'shortcuts')
+      : selected
   // Куда поставить фокус после смены уровня или снятия (VW7).
   const focusAfter = useRef<
     | { kind: 'section' }
@@ -292,6 +303,7 @@ export const ViewSettingsPopover = ({
   >(undefined)
 
   const sections = shownViewSettingsSections(table)
+
   const current = sections.find(section => section.id === sectionId)
   // Простой раздел опустел — первый уровень, фокус на строке раздела.
   const shown =
@@ -335,6 +347,10 @@ export const ViewSettingsPopover = ({
       return
     }
     // Вход в раздел: на первый элемент; своя панель ставит фокус сама.
+    if (sectionId === 'shortcuts') {
+      shortcutsSearch.current?.focus({ preventScroll: true })
+      return
+    }
     if (shown?.panel) return
     ;(
       popup.querySelector<HTMLElement>('[data-view-settings-remove]') ??
@@ -350,11 +366,15 @@ export const ViewSettingsPopover = ({
   const back = () => {
     if (sectionId) focusAfter.current = { kind: 'row', id: sectionId }
     levels.go('back')
-    setSectionId(undefined)
+    setSectionId(null)
   }
 
   const reset = shown?.reset
-  const level = shown ? (
+  const isShortcuts =
+    sectionId === 'shortcuts' && table.options.enableKeyboardShortcuts !== false
+  const level = isShortcuts ? (
+    <ShortcutsPanel table={table} searchRef={shortcutsSearch} back={back} />
+  ) : shown ? (
     <PopupPanel
       className={styles.panel}
       footer={
@@ -404,7 +424,11 @@ export const ViewSettingsPopover = ({
     </PopupPanel>
   ) : (
     <PopupPanel title={labels.viewSettings} className={styles.panel}>
-      <div className={styles.rows} data-view-settings-sections="">
+      <div
+        className={styles.rows}
+        data-view-settings-sections=""
+        data-popup-scroller=""
+      >
         {sections.map(section => (
           <SectionRow
             key={section.id}
@@ -414,18 +438,23 @@ export const ViewSettingsPopover = ({
             onOpen={() => enter(section.id)}
           />
         ))}
-        <PopupNavItem
-          icon={<ShortcutIcon width={16} height={16} />}
-          label={labels.shortcuts}
-          value={String(shortcutDefinitions(table).length)}
-          data-view-settings-section="shortcuts"
-          onClick={() => {
-            if (!triggerRef.current) return
-            openingShortcuts.current = true
-            openShortcuts(table, triggerRef.current)
-            onOpenChange(false)
-          }}
-        />
+        {table.options.enableKeyboardShortcuts !== false && (
+          <PopupNavItem
+            icon={<ShortcutIcon width={16} height={16} />}
+            label={labels.shortcuts}
+            value={String(shortcutDefinitions(table).length)}
+            data-view-settings-section="shortcuts"
+            onClick={() => {
+              if (!triggerRef.current) return
+              if (requestProductShortcuts(table, triggerRef.current)) {
+                openingShortcuts.current = true
+                onOpenChange(false)
+              } else {
+                enter('shortcuts')
+              }
+            }}
+          />
+        )}
       </div>
     </PopupPanel>
   )
@@ -433,6 +462,7 @@ export const ViewSettingsPopover = ({
   return (
     <Popover.Root
       open={open}
+      triggerId={open ? triggerId : null}
       onOpenChange={(next, details) => {
         if (
           !next &&
@@ -448,12 +478,18 @@ export const ViewSettingsPopover = ({
         }
         onOpenChange(next, details)
         // После фокуса в стороннем портале Base UI может пропустить finalFocus.
-        if (!next && details.reason === 'escape-key')
-          triggerRef.current?.focus({ preventScroll: true })
+        if (!next && details.reason === 'escape-key') {
+          const origin = openingOrigin ?? triggerRef.current
+          origin?.focus({ preventScroll: true })
+        }
+      }}
+      onOpenChangeComplete={next => {
+        if (!next) setSectionId(undefined)
       }}
     >
       <ToolbarButton
         ref={triggerRef}
+        id={triggerId}
         label={label}
         icon={icon}
         active={count > 0}
@@ -466,17 +502,29 @@ export const ViewSettingsPopover = ({
           positioner={<Popover.Positioner side="bottom" align="end" />}
           popup={
             <Popover.Popup
-              aria-label={labels.viewSettings}
+              aria-label={isShortcuts ? labels.shortcuts : labels.viewSettings}
+              initialFocus={
+                openingOrigin && isShortcuts ? shortcutsSearch : undefined
+              }
               finalFocus={() =>
-                openingShortcuts.current ? false : triggerRef.current
+                openingShortcuts.current
+                  ? false
+                  : (openingOrigin ?? triggerRef.current)
               }
               data-testid="view-settings-popover"
+              data-navigation-entry={
+                openingOrigin && sourceSection ? '' : undefined
+              }
             />
           }
-          className={styles.popup}
+          className={isShortcuts ? shortcutStyles.popup : styles.popup}
         >
           <NestedPopupsProvider value={nestedPopups}>
-            <PopupLevels levels={levels} levelKey={shown?.id ?? 'sections'}>
+            <PopupLevels
+              sizing="height"
+              levels={levels}
+              levelKey={isShortcuts ? 'shortcuts' : (shown?.id ?? 'sections')}
+            >
               {level}
             </PopupLevels>
           </NestedPopupsProvider>

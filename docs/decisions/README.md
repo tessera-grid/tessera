@@ -252,6 +252,7 @@ _Контекст → Решение → Последствия_. Файлы н�
 | [0244](0244-feature-controllers.md) | Публичные контроллеры поиска и пагинации | Принято |
 | [0245](0245-nested-product-layers.md) | Список продуктового Select внутри панели Tessera | Принято |
 | [0246](0246-product-row-action-menu.md) | Продуктовое меню действий строки целиком | Принято |
+| [0247](0247-widget-navigation.md) | Публичная навигация между виджетами таблицы | Принято |
 
 См. также мотивацию проекта в
 [`docs/architecture/README.md` → Зачем существует Tessera](../architecture/README.md#why-tessera-exists).

@@ -47,9 +47,7 @@ export const groupHeaderAction: HeaderAction = {
   menuItems: (ctx, labels) => [
     {
       id: 'rowGrouping',
-      label: isGrouped(ctx)
-        ? rowGroupingLabels(labels).ungroup
-        : rowGroupingLabels(labels).group,
+      label: rowGroupingLabels(labels).group,
       icon: <GroupActionIcon />,
       onSelect: () => toggleGrouping(ctx, true),
       active: isGrouped(ctx),

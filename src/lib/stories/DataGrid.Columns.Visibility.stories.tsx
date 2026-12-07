@@ -41,7 +41,7 @@ export const ColumnVisibilityPlayground: StoryObj<StoryProps> = {
     'rowSelectionSelectedCount',
   ]),
   args: {
-    // Раздел «Колонки» «Настроек вида»: поиск, флажок всех колонок, дерево, счётчик и «Сбросить».
+    // Раздел «Колонки» «Настроек»: поиск, флажок всех колонок, дерево, счётчик и «Сбросить».
     // headerNesting: nested — меню покажет группы вложенной шапки.
     enableColumnVisibility: true,
     enableRowSelection: true,
@@ -66,7 +66,7 @@ const headIdsOf = (root: ParentNode) =>
     .filter(id => id && !id.startsWith('actionColumn'))
 
 /**
- * Шаг в меню «Колонки», как у пользователя: меню открыто — сразу, иначе сначала «Настройки вида» и его
+ * Шаг в меню «Колонки», как у пользователя: меню открыто — сразу, иначе сначала «Настройки» и его
  * раздел «Колонки» (ADR 0215). `reach` делает одно нажатие к состоянию шага и возвращает `true`,
  * когда оно достигнуто: шаг приходит к своему состоянию из любого — после отката гайда
  * и при переходе нажатием на шаг (ADR 0117, SN24, SN33). Уход с шага останавливает нажатия:
@@ -435,11 +435,11 @@ const clearOf = (id: string) =>
   rowOf(id)?.querySelector<HTMLElement>(
     '[data-testid="column-visibility-clear-transforms"]',
   ) ?? null
-/** Нажатие к разделу «Колонки» «Настроек вида» (ADR 0215): открыть «Настройки вида», затем раздел. */
+/** Нажатие к разделу «Колонки» «Настроек» (ADR 0215): открыть «Настройки», затем раздел. */
 const columnsButtonOf = (root: HTMLElement) => ({
   click: () => openViewSettingsSection(root, 'columns'),
 })
-/** Закрыть «Настройки вида» с разделом «Колонки». */
+/** Закрыть «Настройки» с разделом «Колонки». */
 const closeColumns = (root: HTMLElement) => closeViewSettings(root)
 const transformedKebabOf = (root: HTMLElement) =>
   headCell(root, TRANSFORMED)?.querySelector<HTMLElement>(

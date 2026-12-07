@@ -3,6 +3,8 @@
  * в порядке отображения, состояние галочек, корень «Все колонки», переключение и
  * фильтр поиска. Чистые функции над колонками TanStack.
  */
+import { createSearchMatch } from '../../util/searchMatch'
+
 export interface VisibilityColumn {
   id: string
   parent?: VisibilityColumn
@@ -170,15 +172,15 @@ export const filterColumnTree = (
   nodes: ColumnTreeNode[],
   query: string,
 ): ColumnTreeNode[] => {
-  const needle = query.trim().toLowerCase()
-  if (!needle) {
-    return nodes
-  }
-  return nodes.flatMap(node => {
-    if (node.label.toLowerCase().includes(needle)) {
-      return [node]
-    }
-    const children = filterColumnTree(node.children, needle)
-    return children.length > 0 ? [{ ...node, children }] : []
-  })
+  const match = createSearchMatch(query)
+  if (!match) return nodes
+  const visit = (level: ColumnTreeNode[]): ColumnTreeNode[] =>
+    level.flatMap(node => {
+      if (match.test(node.label)) {
+        return [node]
+      }
+      const children = visit(node.children)
+      return children.length > 0 ? [{ ...node, children }] : []
+    })
+  return visit(nodes)
 }

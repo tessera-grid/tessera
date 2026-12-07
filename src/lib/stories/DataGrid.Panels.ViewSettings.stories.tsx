@@ -44,14 +44,15 @@ import {
 } from './demos/DemoStory'
 
 /**
- * Настройки вида (ADR 0215): одна кнопка тулбара с разделами плагинов — фильтр, сортировка,
+ * Настройки (ADR 0215): одна кнопка тулбара с разделами плагинов — фильтр, сортировка,
  * группировка, колонки и разделы авторов. `Playground` — всё включено; S1 — сводка и снятие, S2 —
  * колонки, S3 — свой раздел автора, S4 — отказ сервера.
  */
 const meta = {
   ...dataGridMeta,
   parameters: { ...dataGridMeta.parameters },
-  title: 'Tessera/DataGrid/Panels/View settings',
+  id: 'tessera-datagrid-panels-view-settings',
+  title: 'Tessera/DataGrid/Panels/Settings',
 } satisfies Meta<StoryProps>
 
 export default meta
@@ -90,7 +91,7 @@ export const ViewSettingsPlayground: StoryObj<StoryProps> = {
   args: VIEW_ARGS,
 }
 
-/** Число на кнопке «Настройки вида»; `null` — бабла нет. */
+/** Число на кнопке «Настройки»; `null` — бабла нет. */
 const viewSettingsCount = (root: HTMLElement) => {
   const bubble = viewSettingsButton(root)?.querySelector<HTMLElement>(
     '[data-active-indicator]',
@@ -113,7 +114,7 @@ const removeOf = (id: string) =>
     `[data-view-settings-level="${id}"] [data-view-settings-remove]`,
   ) ?? null
 
-/** Открыть «Настройки вида» на первом уровне; `true` — открыт. */
+/** Открыть «Настройки» на первом уровне; `true` — открыт. */
 const openViewSettings = (root: HTMLElement) => {
   if (viewSettingsLevel()?.querySelector('[data-view-settings-sections]'))
     return true
@@ -131,14 +132,14 @@ const SUMMARY: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Таблица настроена', en: 'The table is set up' },
     hint: {
-      ru: 'Строки отфильтрованы по фамилии и отсортированы по ней в обратном порядке, а колонка фамилии скрыта. Число на кнопке настроек вида — сколько настроек сейчас меняет таблицу.',
-      en: 'Rows are filtered by last name and sorted by it in reverse order, and the last name column is hidden. The number on the view settings button shows how many settings are currently changing the table.',
+      ru: 'Строки отфильтрованы по фамилии и отсортированы по ней в обратном порядке, а колонка фамилии скрыта. Число на кнопке настроек — сколько настроек сейчас меняет таблицу.',
+      en: 'Rows are filtered by last name and sorted by it in reverse order, and the last name column is hidden. The number on the settings button shows how many settings are currently changing the table.',
     },
   },
   {
     title: {
-      ru: 'Пользователь открыл настройки вида',
-      en: 'The user opened the view settings',
+      ru: 'Пользователь открыл настройки',
+      en: 'The user opened the settings',
     },
     hint: {
       ru: 'Каждая строка говорит, сколько в разделе включено: одно условие фильтра, один уровень сортировки, одна скрытая колонка. Группировки нет — её строка погашена.',
@@ -188,13 +189,13 @@ const SUMMARY: readonly DemoStoryStep[] = [
   },
 ]
 
-/** ADR 0215, S1: «Настройки вида» показывают фильтр и сортировку по скрытой колонке; сортировку снимают. */
+/** ADR 0215, S1: «Настройки» показывают фильтр и сортировку по скрытой колонке; сортировку снимают. */
 export const ViewSettingsSummary: StoryObj<StoryProps> = {
   name: 'Hidden column settings',
   parameters: { scenario: '0215/S1', ...guideControls() },
   render: args => (
     <DemoStory
-      title={{ ru: 'Настройки вида', en: 'View settings' }}
+      title={{ ru: 'Настройки', en: 'Settings' }}
       steps={SUMMARY}
       args={guideArgs(VIEW_ARGS, args)}
     />
@@ -254,8 +255,8 @@ const COLUMNS: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Все колонки видны', en: 'All columns are visible' },
     hint: {
-      ru: 'Таблица показывает все колонки. Настройки вида ничего не меняют — числа на их кнопке нет.',
-      en: 'The table shows all columns. The view settings change nothing, so their button has no number.',
+      ru: 'Таблица показывает все колонки. Настройки ничего не меняют — числа на их кнопке нет.',
+      en: 'The table shows all columns. The settings change nothing, so their button has no number.',
     },
   },
   {
@@ -281,8 +282,8 @@ const COLUMNS: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Пользователь скрыл колонку', en: 'The user hid a column' },
     hint: {
-      ru: 'Колонки фамилии больше нет в таблице, на кнопке настроек вида появилось число.',
-      en: 'The last name column is gone from the table, and a number appeared on the view settings button.',
+      ru: 'Колонки фамилии больше нет в таблице, на кнопке настроек появилось число.',
+      en: 'The last name column is gone from the table, and a number appeared on the settings button.',
     },
     states: ['overlay.viewSettings'],
     enter: untilDone(
@@ -303,8 +304,8 @@ export const ViewSettingsColumns: StoryObj<StoryProps> = {
   render: args => (
     <DemoStory
       title={{
-        ru: 'Колонки в настройках вида',
-        en: 'Columns in the view settings',
+        ru: 'Колонки в настройках',
+        en: 'Columns in the settings',
       }}
       steps={COLUMNS}
       args={guideArgs(COLUMNS_ARGS, args)}
@@ -401,8 +402,8 @@ const OWN: readonly DemoStoryStep[] = [
   {
     title: { ru: 'Только мои строки', en: 'Only my rows' },
     hint: {
-      ru: 'Приложение показывает только строки текущего пользователя. Его плагин добавил в настройки вида свой раздел.',
-      en: "The app shows only the current user's rows. Its plugin added its own section to the view settings.",
+      ru: 'Приложение показывает только строки текущего пользователя. Его плагин добавил в настройки свой раздел.',
+      en: "The app shows only the current user's rows. Its plugin added its own section to the settings.",
     },
     props: ({ app, args }) => ({
       dataOverride: MY_ROWS,
@@ -423,8 +424,8 @@ const OWN: readonly DemoStoryStep[] = [
   },
   {
     title: {
-      ru: 'Раздел приложения в настройках вида',
-      en: "The app's section in the view settings",
+      ru: 'Раздел приложения в настройках',
+      en: "The app's section in the settings",
     },
     hint: {
       ru: 'Строка раздела стоит после встроенных — с именем, значком и значением, которые задал плагин.',
@@ -453,7 +454,7 @@ const OWN: readonly DemoStoryStep[] = [
   },
 ]
 
-/** ADR 0215, S3: плагин автора вкладывает свой раздел «Настроек вида». */
+/** ADR 0215, S3: плагин автора вкладывает свой раздел «Настроек». */
 export const ViewSettingsOwnSection: StoryObj<StoryProps> = {
   name: 'Own section',
   parameters: { scenario: '0215/S3', ...guideControls() },
@@ -536,8 +537,8 @@ const REFUSED: readonly DemoStoryStep[] = [
       en: 'The user opened sorting',
     },
     hint: {
-      ru: 'Раздел сортировки в настройках вида: фамилия с отметкой, что колонка скрыта.',
-      en: 'The sorting section in the view settings: last name, with a mark that the column is hidden.',
+      ru: 'Раздел сортировки в настройках: фамилия с отметкой, что колонка скрыта.',
+      en: 'The sorting section in the settings: last name, with a mark that the column is hidden.',
     },
     states: ['overlay.viewSettings'],
     enter: untilDone(
@@ -567,7 +568,7 @@ const REFUSED: readonly DemoStoryStep[] = [
   },
 ]
 
-/** ADR 0215, S4: сервер отказывает в снятии сортировки из «Настроек вида» — откат и плашка. */
+/** ADR 0215, S4: сервер отказывает в снятии сортировки из «Настроек» — откат и плашка. */
 export const ViewSettingsServerRefused: StoryObj<StoryProps> = {
   name: 'Refused by the server',
   parameters: { scenario: '0215/S4', ...guideControls() },

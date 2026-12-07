@@ -38,6 +38,7 @@ export interface ColumnVisibilityLabels {
   transformsWillRemain: (list: readonly string[], count: number) => string
   /** Tooltip of the eraser button on a hidden column: what applies to it now (`transforms`) and what pressing does */
   activeTransforms: (transforms: string) => string
+  activeFilters: string
   /** Announcement: columns (`columns`) were hidden, their transforms (`list`) remain */
   columnsHiddenKept: (
     columns: readonly string[],
@@ -69,6 +70,7 @@ export const columnVisibilityLabels = defineLabels<ColumnVisibilityLabels>()(
     transformsKept_one: '{list} remains',
     transformsWillRemain: '{list} will remain',
     activeTransforms: '{transforms}. Click to clear',
+    activeFilters: 'There are active filters. Click to clear',
     columnsHiddenKept: '{columns} hidden, {list} remain',
     columnsHiddenKept_one: '{columns} hidden, {list} remains',
   },

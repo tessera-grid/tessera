@@ -1,7 +1,6 @@
 /* Поповер «Настроек вида» (ADR 0215, §3): ширина — как у меню колонок, его прежнего содержимого. */
 .popup {
-  width: var(--tsr-comp-column-menu-width);
-  max-width: calc(100vw - 16px);
+  composes: settingsWidth from '../../ui/Popup/Popup.module.css';
 }
 
 .panel {

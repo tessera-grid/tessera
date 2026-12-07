@@ -29,6 +29,8 @@ import type { Table } from '../../types'
 import { optionsLabels } from '../../shared/options/labels'
 import { Button as BuiltinButton } from '../../ui/Button'
 import { Field, SearchField } from '../../ui/Field/Field'
+import { PopupSearchResults } from '../../ui/Popup/PopupSearchResults'
+import { SearchMatch } from '../../ui/Field/SearchMatch'
 import { PopupItem } from '../../ui/Popup/PopupItem'
 import { PopupPanel } from '../../ui/Popup/PopupPanel'
 import { useScrollFade } from '../../ui/Popup/useScrollFade'
@@ -36,27 +38,13 @@ import { useUiComponent } from '../../ui/components'
 import { Checkbox as DefaultCheckbox } from '../../ui/Checkbox/Checkbox'
 import { Tooltip } from '../../ui/Tooltip'
 import {
-  type ColumnTreeNode,
-  buildColumnTree,
-  countVisibleColumns,
-  filterColumnTree,
-  getCheckState,
-  getRootNode,
-  getToggle,
-  labelOf,
-} from './columnTree'
-import {
-  type VisibilityControlTable,
-  resetColumnsVisibility,
-  setColumnsVisible,
-} from './applyVisibility'
+  useColumnVisibilityController,
+  type ColumnVisibilityItem,
+} from './useColumnVisibilityController'
+import type { VisibilityControlTable } from './applyVisibility'
 
 import styles from './ColumnVisibilityMenu.module.css'
-import {
-  announceKeptTransforms,
-  capitalized,
-  clearHiddenTransforms,
-} from './hiddenTransforms'
+import { capitalized, clearHiddenTransforms } from './hiddenTransforms'
 import { columnVisibilityLabels } from './labels'
 
 const ROW_HEIGHT = 32
@@ -71,12 +59,15 @@ interface ColumnVisibilityMenuProps {
 
 /** Строка дерева: узел и его линии — `1` на уровне, где ветка предка идёт дальше. */
 interface TreeRow {
-  node: ColumnTreeNode
+  node: ColumnVisibilityItem
   branch: string
 }
 
 /** Плоский список под корнем «Все колонки»: уровень узла — его глубина + 1. */
-const flatten = (nodes: ColumnTreeNode[], prefix = ''): TreeRow[] =>
+const flatten = (
+  nodes: readonly ColumnVisibilityItem[],
+  prefix = '',
+): TreeRow[] =>
   nodes.flatMap((node, index) => {
     const branch = prefix + (index < nodes.length - 1 ? '1' : '0')
     return [{ node, branch }, ...flatten(node.children, branch)]
@@ -86,25 +77,23 @@ const flatten = (nodes: ColumnTreeNode[], prefix = ''): TreeRow[] =>
 const CheckRow = ({
   node,
   label,
-  table,
-  action,
   name = label,
+  query,
   end,
   onToggle,
 }: {
-  node: ColumnTreeNode
+  node: ColumnVisibilityItem
   label: string
-  table: VisibilityControlTable
-  action: 'toggleColumn' | 'toggleAll'
   /** Доступное имя флажка; у скрытой колонки — с её преобразованиями (HT3). */
   name?: string
+  query?: string
   /** Справа: значки преобразований скрытой колонки и «Снять». */
   end?: ReactNode
   onToggle?: (columnIds: string[], visible: boolean) => void
 }) => {
   const Checkbox = useUiComponent('Checkbox', DefaultCheckbox)
-  const state = getCheckState(node)
-  const disabled = !node.leaves.some(leaf => leaf.getCanHide())
+  const state = node.state
+  const disabled = node.disabled
 
   return (
     <PopupItem
@@ -125,21 +114,14 @@ const CheckRow = ({
         // Меню — в композите тулбара: без tabIndex галочки выпали бы из порядка Tab.
         tabIndex={disabled ? undefined : 0}
         onCheckedChange={(_, event) => {
-          const toggle = getToggle(node)
+          const toggle = node.toggle(sourceOf(event))
           if (!toggle) return
-          reportAction(table, {
-            plugin: 'columnVisibility',
-            action,
-            detail: { columnIds: toggle.columnIds, visible: toggle.visible },
-            source: sourceOf(event),
-          })
-          setColumnsVisible(table, toggle.columnIds, toggle.visible)
           onToggle?.(toggle.columnIds, toggle.visible)
         }}
       />
       <Tooltip title={label} overflowOnly>
         <span className={styles.label} data-option-label="">
-          {label}
+          <SearchMatch text={label} query={query} />
         </span>
       </Tooltip>
     </PopupItem>
@@ -180,9 +162,13 @@ const HiddenTransforms = ({
       <ItemButton
         active
         indicator={false}
-        label={columnVisibilityLabels(labels).activeTransforms(
-          capitalized(transforms.map(t => t.description).join(', ')),
-        )}
+        label={
+          transforms.length === 1 && transforms[0]!.kind === 'filter'
+            ? columnVisibilityLabels(labels).activeFilters
+            : columnVisibilityLabels(labels).activeTransforms(
+                capitalized(transforms.map(t => t.description).join(', ')),
+              )
+        }
         data-testid="column-visibility-clear-transforms"
         data-transforms={transforms.map(t => t.kind).join(' ')}
         onClick={event => {
@@ -203,6 +189,7 @@ const HiddenTransforms = ({
 
 const ColumnRow = ({
   row: { node, branch },
+  query,
   table,
   top,
   labels,
@@ -211,6 +198,7 @@ const ColumnRow = ({
   onCleared,
 }: {
   row: TreeRow
+  query: string
   table: VisibilityControlTable
   top: number
   labels: TableLabels
@@ -220,8 +208,7 @@ const ColumnRow = ({
   onCleared: (columnId: string) => void
 }) => {
   // Преобразования — только у скрытого листа: у видимой колонки они видны в шапке.
-  const hidden =
-    node.children.length === 0 && node.leaves[0]?.getIsVisible() === false
+  const hidden = node.children.length === 0 && node.state === 'unchecked'
   const transforms = hidden
     ? describeColumnTransforms(table, node.id, labels)
     : []
@@ -244,8 +231,7 @@ const ColumnRow = ({
         node={node}
         label={node.label}
         name={name}
-        table={table}
-        action="toggleColumn"
+        query={query}
         onToggle={onToggle}
         end={
           transforms.length > 0 ? (
@@ -272,15 +258,13 @@ export const ColumnVisibilityMenu = ({
 }: ColumnVisibilityMenuProps) => {
   const Button = useUiComponent('Button', BuiltinButton)
   const labels = useLocalization()
+  const { search: SearchIcon } = useIcons()
   const [query, setQuery] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useScrollFade(scrollRef)
 
   // Перерисовка на смену видимости, порядка, закрепления и преобразований (ADR 0204).
-  const { pinning } = useTableState(table, state => ({
-    visibility: state.columnVisibility,
-    order: state.columnOrder,
-    pinning: state.columnPinning,
+  useTableState(table, state => ({
     sorting: (state as { sorting?: unknown }).sorting,
     columnFilters: (state as { columnFilters?: unknown }).columnFilters,
     grouping: (state as { grouping?: unknown }).grouping,
@@ -296,16 +280,6 @@ export const ColumnVisibilityMenu = ({
       }
       return next
     })
-    if (!visible) {
-      const leaves = table.getAllLeafColumnsById()
-      announceKeptTransforms(
-        table,
-        columnIds.map(id => ({
-          id,
-          label: leaves[id] ? labelOf(leaves[id]) : id,
-        })),
-      )
-    }
   }
   const onCleared = (columnId: string) =>
     setKept(current => {
@@ -316,17 +290,11 @@ export const ColumnVisibilityMenu = ({
     })
 
   const control = table as unknown as VisibilityControlTable
-  const leafColumns = control.getAllLeafColumns()
-  // Узлы хранят колонки; галочки читают их текущую видимость отдельно от дерева.
-  const tree = useMemo(
-    () => buildColumnTree({ getAllLeafColumns: () => leafColumns }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- getIsPinned читает срез внутри колонки
-    [leafColumns, pinning],
+  const { root, visibleCount, reset } = useColumnVisibilityController(
+    table,
+    query,
   )
-  const { found, rows } = useMemo(() => {
-    const found = filterColumnTree(tree, query)
-    return { found, rows: flatten(found) }
-  }, [tree, query])
+  const rows = useMemo(() => flatten(root.children), [root])
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -344,29 +312,17 @@ export const ColumnVisibilityMenu = ({
       footer={
         <>
           <span className={styles.count} data-testid="column-visibility-count">
-            {columnVisibilityLabels(labels).selectedColumns(
-              countVisibleColumns(control),
-            )}
+            {columnVisibilityLabels(labels).selectedColumns(visibleCount)}
           </span>
           {/* eslint-disable-next-line react-hooks/static-components -- ADR 0243: тип контрола берётся из карты экземпляра. */}
-          <Button
-            variant="ghost"
-            onClick={event => {
-              reportAction(table, {
-                plugin: 'columnVisibility',
-                action: 'reset',
-                source: sourceOf(event),
-              })
-              resetColumnsVisibility(control)
-            }}
-          >
+          <Button variant="ghost" onClick={event => reset(sourceOf(event))}>
             {columnVisibilityLabels(labels).resetColumns}
           </Button>
         </>
       }
     >
       <SearchField
-        className={styles.search}
+        icon={<SearchIcon width={16} height={16} />}
         clear={
           query === ''
             ? undefined
@@ -397,48 +353,49 @@ export const ColumnVisibilityMenu = ({
           }}
         />
       </SearchField>
-      {rows.length > 0 ? (
-        <div className={styles.columns}>
-          <div className={styles.root} data-testid="column-visibility-all">
-            <CheckRow
-              node={getRootNode(found)}
-              label={columnVisibilityLabels(labels).allColumns}
-              table={control}
-              action="toggleAll"
-              onToggle={onToggle}
-            />
-            <TreeLines branch="" open />
-          </div>
-          <div
-            ref={scrollerRef}
-            className={styles.scroller}
-            data-popup-scroller=""
-          >
-            <ul
-              className={styles.tree}
-              style={{ height: virtualizer.getTotalSize() }}
-              aria-label={columnVisibilityLabels(labels).columns}
+      <PopupSearchResults className={styles.columns} filtering={Boolean(query)}>
+        {rows.length > 0 ? (
+          <>
+            <div className={styles.root} data-testid="column-visibility-all">
+              <CheckRow
+                node={root}
+                label={columnVisibilityLabels(labels).allColumns}
+                onToggle={onToggle}
+              />
+              <TreeLines branch="" open />
+            </div>
+            <div
+              ref={scrollerRef}
+              className={styles.scroller}
+              data-popup-scroller=""
             >
-              {virtualizer.getVirtualItems().map(item => (
-                <ColumnRow
-                  key={`${rows[item.index].node.id}-${item.index}`}
-                  row={rows[item.index]}
-                  table={control}
-                  top={item.start}
-                  labels={labels}
-                  kept={kept.has(rows[item.index].node.id)}
-                  onToggle={onToggle}
-                  onCleared={onCleared}
-                />
-              ))}
-            </ul>
-          </div>
-        </div>
-      ) : (
-        <p className={styles.empty} role="status">
-          {columnVisibilityLabels(labels).noColumnsFound}
-        </p>
-      )}
+              <ul
+                className={styles.tree}
+                style={{ height: virtualizer.getTotalSize() }}
+                aria-label={columnVisibilityLabels(labels).columns}
+              >
+                {virtualizer.getVirtualItems().map(item => (
+                  <ColumnRow
+                    key={`${rows[item.index].node.id}-${item.index}`}
+                    row={rows[item.index]}
+                    query={query}
+                    table={control}
+                    top={item.start}
+                    labels={labels}
+                    kept={kept.has(rows[item.index].node.id)}
+                    onToggle={onToggle}
+                    onCleared={onCleared}
+                  />
+                ))}
+              </ul>
+            </div>
+          </>
+        ) : (
+          <p className={styles.empty} role="status">
+            {columnVisibilityLabels(labels).noColumnsFound}
+          </p>
+        )}
+      </PopupSearchResults>
     </PopupPanel>
   )
 }

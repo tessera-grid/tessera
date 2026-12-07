@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react'
 
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 
 import { useCreateTable } from '../../../core/useCreateTable'
 import { DataGrid } from '../../../grid/DataGrid'
@@ -105,7 +105,84 @@ const renderPlugin = (args = {}) =>
   mount(<Stories.ColumnVisibilityPlayground {...GRID} {...args} />)
 
 describe('columnVisibility', () => {
-  test('CV1: the plugin adds a Columns section to View settings; without it or with enabled:false — none', async () => {
+  test.each([3, 60])(
+    'PK41: высота списка и поиск при числе пунктов %i',
+    async count => {
+      const viewport = { width: innerWidth, height: innerHeight }
+      await page.viewport(1024, 600)
+      onTestFinished(() => page.viewport(viewport.width, viewport.height))
+      await renderPlugin({ columnCount: count })
+      const section = await openMenu()
+      const list = section.querySelector<HTMLElement>('[data-popup-scroller]')!
+      const row = list.querySelector<HTMLElement>('[data-column-id]')!
+      const input = section.querySelector('input')!
+      const popup = list.closest<HTMLElement>('[role="dialog"]')!
+      await expect
+        .poll(() => popup.getAnimations({ subtree: true }).length)
+        .toBe(0)
+      if (count === 3) {
+        expect(list.clientHeight).toBeCloseTo(row.offsetHeight * count, 0)
+      } else {
+        expect(list.clientHeight / popup.offsetHeight).toBeGreaterThanOrEqual(
+          0.6,
+        )
+        expect(list.clientHeight).toBeGreaterThanOrEqual(row.offsetHeight * 5)
+      }
+      popup.style.setProperty('--tsr-comp-popup-surface-min-width', '360px')
+      expect(popup.offsetWidth).toBe(360)
+      popup.style.removeProperty('--tsr-comp-popup-surface-min-width')
+      popup.style.setProperty('--tsr-comp-popup-surface-max-width', '280px')
+      const label = row.querySelector<HTMLElement>('[data-option-label]')!
+      const shortTitle = label.textContent
+      await expect.poll(() => popup.offsetWidth).toBe(280)
+      label.textContent =
+        'A long product-specific column title that reaches the width limit'
+      await expect.poll(() => popup.offsetWidth).toBe(280)
+      label.textContent = shortTitle
+      await expect.poll(() => popup.offsetWidth).toBe(280)
+      if (count === 60) {
+        popup.style.setProperty('--tsr-comp-popup-surface-max-height', '300px')
+        await expect.poll(() => popup.offsetHeight).toBe(300)
+        const footer = popup.querySelector<HTMLElement>('[data-popup-footer]')!
+        expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+          popup.getBoundingClientRect().bottom,
+        )
+        const searchTop = input.getBoundingClientRect().top
+        list.scrollTop = list.scrollHeight
+        expect(list.scrollTop).toBeGreaterThan(0)
+        const geometry = () => [
+          popup.offsetHeight,
+          list.clientHeight,
+          list.scrollTop,
+        ]
+        const before = geometry()
+        try {
+          document.body.inert = true
+          expect(geometry()).toEqual(before)
+        } finally {
+          document.body.inert = false
+        }
+        expect(geometry()).toEqual(before)
+        expect(input.getBoundingClientRect().top).toBe(searchTop)
+        list.scrollTop = 0
+      } else {
+        popup.style.setProperty('--tsr-comp-popup-surface-min-height', '300px')
+        expect(popup.offsetHeight).toBe(300)
+        expect(list.clientHeight).toBe(row.offsetHeight * count)
+      }
+      const height = popup.offsetHeight
+      await userEvent.fill(input, 'no matching item')
+      await expect.poll(() => row.isConnected).toBe(false)
+      expect(popup.offsetHeight).toBe(height)
+      await userEvent.clear(input)
+      await expect
+        .poll(() => section.querySelector('[data-column-id]'))
+        .not.toBeNull()
+      expect(popup.offsetHeight).toBe(height)
+    },
+  )
+
+  test('CV1: the plugin adds a Columns section to Settings; without it or with enabled:false — none', async () => {
     const off = await render(
       <Stories.ColumnVisibilityPlayground
         {...GRID}
@@ -127,7 +204,7 @@ describe('columnVisibility', () => {
     )
   })
 
-  test('CV2: the Columns section opens the columns menu with focus in search; Escape closes View settings and returns focus to its button', async () => {
+  test('CV2: the Columns section opens the columns menu with focus in search; Escape closes Settings and returns focus to its button', async () => {
     await renderPlugin()
     await openMenu()
     await expect
@@ -137,6 +214,116 @@ describe('columnVisibility', () => {
     await userEvent.keyboard('{Escape}')
     await expect.poll(() => menu()).toBeNull()
     await expect.poll(() => document.activeElement).toBe(button())
+  })
+
+  test('Возврат из «Колонок» сохраняет последний экран списка на уходящем уровне и плавно уменьшает высоту поверхности', async () => {
+    await renderPlugin({ columnCount: 60 })
+    const panel = await openMenu()
+    const popup = panel.closest<HTMLElement>('[role="dialog"]')!
+    const list = panel.querySelector<HTMLElement>('[data-popup-scroller]')!
+    await Promise.all(
+      popup
+        .getAnimations({ subtree: true })
+        .map(animation => animation.finished),
+    )
+    list.scrollTop = list.scrollHeight
+    await expect
+      .poll(
+        () =>
+          list.hasAttribute('data-fade-top') &&
+          !list.hasAttribute('data-fade-bottom'),
+      )
+      .toBe(true)
+    const snapshot = (el: HTMLElement) => [
+      el.clientHeight,
+      el.scrollHeight,
+      el.scrollTop,
+      el.lastElementChild?.lastElementChild?.getAttribute('data-column-id'),
+    ]
+    const bottom = snapshot(list)
+    const initial = popup.offsetHeight
+    const frames: { height: number; list: ReturnType<typeof snapshot> }[] = []
+    popup.style.setProperty('--tsr-comp-motion-duration', '400ms')
+    let frame = 0
+    const sample = () => {
+      const ghost = popup.querySelector<HTMLElement>(
+        '[inert] [data-popup-scroller]',
+      )
+      if (ghost)
+        frames.push({ height: popup.offsetHeight, list: snapshot(ghost) })
+      frame = requestAnimationFrame(sample)
+    }
+    sample()
+    try {
+      await userEvent.click(
+        popup.querySelector<HTMLElement>('[data-popup-level-back]')!,
+      )
+      await expect.poll(() => viewSettingsRow('columns')).not.toBeNull()
+      await expect
+        .poll(() => popup.querySelector('[inert] [data-popup-scroller]'))
+        .toBeNull()
+      expect(frames.length).toBeGreaterThan(1)
+      expect(frames.every(f => f.height === initial)).toBe(false)
+      expect(
+        frames.some(f => f.height > popup.offsetHeight && f.height < initial),
+      ).toBe(true)
+      for (const f of frames) expect(f.list).toEqual(bottom)
+    } finally {
+      cancelAnimationFrame(frame)
+    }
+  })
+
+  test('PK40: поиск колонок сохраняет размеры поповера и положение поля, в том числе без результатов', async () => {
+    await renderPlugin()
+    const panel = await openMenu()
+    const input = panel.querySelector('input')!
+    const popup = panel.closest('[role="dialog"]')!
+    const geometry = () => [
+      popup.getBoundingClientRect().width,
+      popup.getBoundingClientRect().height,
+      input.getBoundingClientRect().left,
+      input.getBoundingClientRect().top,
+    ]
+    await expect.poll(() => document.activeElement).toBe(input)
+    await Promise.all(
+      popup
+        .getAnimations({ subtree: true })
+        .map(animation => animation.finished),
+    )
+    // Позиционер применяет координаты после ResizeObserver измеренного уровня.
+    await new Promise<void>(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
+    const initial = geometry()
+    const count = () => panel.querySelectorAll('[data-column-id]').length
+    const all = count()
+    expect(all).toBe(GRID.columnCount)
+    const results = panel.querySelector('[data-popup-search-results]')!
+    const tree = results.querySelector('ul')!
+    expect(results.getBoundingClientRect().bottom).toBeCloseTo(
+      tree.getBoundingClientRect().bottom,
+      0,
+    )
+    const label = menuRow('firstName').querySelector(
+      '[data-option-label]',
+    )!.textContent!
+    await userEvent.fill(input, label.slice(0, 3).toUpperCase())
+    await expect.poll(count).toBe(1)
+    expect(menuRow('firstName').querySelector('mark')?.textContent).toBe(
+      label.slice(0, 3),
+    )
+    expect(
+      menuRow('firstName').querySelector('[data-option-label]')!.textContent,
+    ).toBe(label)
+    expect(geometry()).toEqual(initial)
+    await userEvent.fill(input, 'no matching column')
+    await expect.poll(count).toBe(0)
+    expect(panel.querySelector('[role="status"]')).not.toBeNull()
+    expect(geometry()).toEqual(initial)
+    await userEvent.clear(input)
+    await expect.poll(count).toBe(all)
+    expect(panel.querySelector('mark')).toBeNull()
+    expect(geometry()).toEqual(initial)
   })
 
   test('CV3: the menu shows columns as a tree in display order; groups are indented by depth', async () => {
@@ -237,7 +424,7 @@ describe('columnVisibility', () => {
     expect(violations.map(v => v.id)).toEqual([])
   })
 
-  test('CV18: the Columns section is on and View settings is active while any column is hidden, at rest when all are visible', async () => {
+  test('CV18: the Columns section is on and Settings is active while any column is hidden, at rest when all are visible', async () => {
     const onToggle = vi.fn()
     await renderPlugin({ onToggleColumnVisibility: onToggle })
     expect(button()!.hasAttribute('data-active')).toBe(false)

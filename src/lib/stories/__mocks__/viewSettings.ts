@@ -1,5 +1,5 @@
 /**
- * «Настройки вида» в историях (ADR 0215): кнопка, поповер и разделы — по `data-*`. Действия — шаги для
+ * «Настройки» в историях (ADR 0215): кнопка, поповер и разделы — по `data-*`. Действия — шаги для
  * опроса гайда: зовутся повторно, пока не вернут `true`.
  */
 import type { TesseraFeatureEntry } from '../../core/features'
@@ -26,7 +26,7 @@ export const viewSettingsSectionOpen = (id: string) =>
     `[data-view-settings-open="${id}"]`,
   ) ?? null
 
-/** Открыть «Настройки вида» и их раздел; `true` — раздел открыт. */
+/** Открыть «Настройки» и их раздел; `true` — раздел открыт. */
 export const openViewSettingsSection = (root: ParentNode, id: string) => {
   if (viewSettingsSectionOpen(id)) return true
   const row = viewSettingsRow(id)
@@ -41,7 +41,7 @@ export const openViewSettingsSection = (root: ParentNode, id: string) => {
   return false
 }
 
-/** Закрыть «Настройки вида»; `true` — закрыт. */
+/** Закрыть «Настройки»; `true` — закрыт. */
 export const closeViewSettings = (root: ParentNode) => {
   if (!viewSettingsPopover()) return true
   viewSettingsButton(root)?.click()

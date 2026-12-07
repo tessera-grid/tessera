@@ -17,8 +17,10 @@ import {
 } from '../core/viewSettings'
 import {
   columnFiltering,
+  columnPinning,
   columnSorting,
   columnVisibility,
+  pagination,
   quickSearch,
   rowGrouping,
   serverRowModel,
@@ -69,6 +71,70 @@ const ids = (sections: readonly ViewSettingsSection[]) =>
 const BUILT_IN = ['filter', 'sorting', 'grouping', 'columns']
 
 describe('«Настройки вида» без отрисовки (ADR 0215)', () => {
+  it('a filter on a hidden column contributes only the matching row count', () => {
+    mount({
+      plugins: [
+        columnSorting(),
+        columnFiltering(),
+        columnVisibility(),
+        columnPinning(),
+      ],
+    })
+    const indicators = table.options.statusIndicators
+    act(() => table.setColumnVisibility({ city: false }))
+    act(() =>
+      table.setColumnFilters([
+        { id: 'city', value: { operator: 'equals', value: 'Paris' } },
+      ]),
+    )
+    expect(indicators.map((item: { id: string }) => item.id)).toEqual([
+      'matched',
+    ])
+    expect(indicators[0].read(table, tableLabels)).toMatchObject({
+      settingsSection: 'filter',
+    })
+  })
+  it('a client search on a server page cannot report the dataset match count', () => {
+    mount({
+      dataMode: { pagination: 'server' },
+      rowCount: 100,
+      plugins: [pagination(), quickSearch()],
+    })
+    act(() => table.setGlobalFilter('Name 2'))
+    expect(
+      table.options.statusIndicators
+        .find((item: { id: string }) => item.id === 'matched')
+        .read(table, tableLabels),
+    ).toBeUndefined()
+  })
+
+  it('search and column filters share one live result count in the status summary', () => {
+    mount({ plugins: [quickSearch(), columnFiltering()] })
+    const matched = table.options.statusIndicators.filter(
+      (item: { id: string }) => item.id === 'matched',
+    )
+    expect(matched).toHaveLength(1)
+    const read = () => matched[0].read(table, tableLabels)
+    expect(read()).toBeUndefined()
+    act(() => table.setGlobalFilter('Name 2'))
+    expect(read()).toMatchObject({
+      label: 'Hidden records',
+      value: 4,
+      settingsSection: 'search',
+    })
+    act(() =>
+      table.setColumnFilters([
+        { id: 'city', value: { operator: 'equals', value: 'Rome' } },
+      ]),
+    )
+    expect(read().settingsSection).toBe('filter')
+    act(() => table.setGlobalFilter(''))
+    expect(read()).toBeUndefined()
+    act(() => table.setColumnFilters([]))
+    act(() => table.setGlobalFilter(''))
+    expect(read()).toBeUndefined()
+  })
+
   it('VW10: раздел «Поиск» есть, только когда поиск активен и поля поиска в тулбаре нет', () => {
     const shown = () => ids(shownViewSettingsSections(table))
     mount({ plugins: [quickSearch({ toolbar: false })] })
