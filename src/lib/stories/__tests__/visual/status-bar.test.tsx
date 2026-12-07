@@ -6,6 +6,10 @@ import { Stories, getScroller } from '../helpers'
 import { composed, selectedCountArgs } from '../stories'
 import { tableLabels } from '../labels'
 import { rowSelectionLabels } from '../../../plugins/rowSelection/labels'
+import { StatusSummaryTable } from '../../demos/StatusSummaryTable'
+import { defaultSummaryOrder } from '../../../plugins/statusSummary/preview'
+import { DataGrid, useCreateTable } from '../../../../index'
+import { columnVisibility } from '../../../../plugins'
 
 // Нижняя панель грида (ADR 0038, SB1–SB4, SB6, SB15). Каждый тест — одно требование,
 // назван по его ID. Состояние читается из DOM-контракта (data-*) и вычисленных
@@ -44,6 +48,208 @@ const renderStatusBar = (extra: { enableFooter?: boolean } = {}) =>
   render(<Stories.StatusBarPlayground {...GRID} {...extra} />)
 
 describe('Status bar', () => {
+  test('pinned cells stay aligned at the horizontal end as search removes and restores vertical overflow', async () => {
+    const screen = await render(<StatusSummaryTable />)
+    const viewport = getScroller()
+    const search = screen.getByRole('searchbox')
+    const overflows = () => viewport.scrollHeight > viewport.clientHeight
+    await expect.poll(overflows).toBe(true)
+    viewport.scrollLeft = viewport.scrollWidth
+    await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0)
+
+    const cell = (row: string) =>
+      viewport.querySelector(
+        `[data-row-id="${row}"] [data-column-id="countries"]`,
+      )
+    let frameId = 0
+    let largestOffset = 0
+    await expect.poll(() => cell('AR')).toBeTruthy()
+    const initialLeft = rect(cell('AR')!).left
+    const initialScroll = viewport.scrollLeft
+    const sample = () => {
+      const pinned = cell('CA')
+      const ordinary = cell('AR')
+      if (pinned && ordinary)
+        largestOffset = Math.max(
+          largestOffset,
+          Math.abs(rect(pinned).left - initialLeft),
+          Math.abs(rect(ordinary).left - initialLeft),
+          Math.abs(viewport.scrollLeft - initialScroll),
+        )
+      frameId = requestAnimationFrame(sample)
+    }
+    try {
+      sample()
+      for (const query of ['Americas', '']) {
+        await search.fill(query)
+        await expect.poll(overflows).toBe(query === '')
+        await new Promise(requestAnimationFrame)
+        expect(cell('CA')).toBeTruthy()
+        expect(cell('AR')).toBeTruthy()
+        expect(largestOffset).toBeLessThan(1)
+      }
+    } finally {
+      cancelAnimationFrame(frameId)
+    }
+  })
+  test('VW29: the record count opens its active sources and each can be cleared independently', async () => {
+    const screen = await render(<StatusSummaryTable />)
+    const summary = screen.getByRole('button', { name: /Table status/ })
+    const count = screen
+      .getByRole('dialog')
+      .getByRole('button', { name: /^Records in table/ })
+    const search = screen.getByRole('searchbox')
+    const clearQuery = screen.getByRole('button', {
+      name: 'Clear search',
+      exact: true,
+    })
+    const settings = screen.getByTestId('view-settings-popover')
+    const openFromCount = async () => {
+      await userEvent.click(summary)
+      await userEvent.click(count)
+    }
+
+    await userEvent.click(summary)
+    await expect.element(count.getByText('9', { exact: true })).toBeVisible()
+    await expect.element(count.getByText('Some are hidden')).toBeVisible()
+    await userEvent.click(count)
+    await expect.element(settings.getByText('Table search: “a”')).toBeVisible()
+    await userEvent.click(
+      settings.getByRole('button', { name: 'Clear search' }),
+    )
+    await expect.element(search).toHaveValue('')
+    await expect
+      .element(settings.getByTestId('view-settings-hidden'))
+      .toBeVisible()
+    await userEvent.keyboard('{Escape}')
+
+    await openFromCount()
+    await expect
+      .element(settings.getByTestId('view-settings-hidden'))
+      .toBeVisible()
+    await expect
+      .element(settings.getByText(/Table search/))
+      .not.toBeInTheDocument()
+    await userEvent.click(settings.getByTestId('view-settings-remove'))
+    await userEvent.keyboard('{Escape}')
+
+    await search.fill('Canada')
+    await openFromCount()
+    await expect.element(search).toHaveFocus()
+    await expect.element(search).toHaveValue('Canada')
+    await userEvent.click(clearQuery)
+    await expect.element(summary).toHaveAccessibleName(/Records in table: 68/)
+    await userEvent.click(summary)
+    await expect
+      .element(screen.getByText('Records in table', { exact: true }))
+      .toBeVisible()
+    await expect.element(count).not.toBeInTheDocument()
+  })
+  test('the selection summary counts matches and restores the selection after clearing search', async () => {
+    const screen = await render(<StatusSummaryTable />)
+    const summary = screen.getByRole('button', { name: /Table status/ })
+    const search = screen.getByRole('searchbox')
+    for (const [query, visible] of [
+      ['Argentina', 1],
+      ['Canada', 0],
+      ['', 2],
+    ] as const) {
+      await search.fill(query)
+      await expect
+        .element(summary)
+        .toHaveAccessibleName(new RegExp('Selected rows: ' + visible))
+      await userEvent.click(summary)
+      const selected = screen.getByRole('dialog').getByText(/^Selected rows/)
+      await expect.element(selected).toBeVisible()
+      const item = selected
+        .element()
+        .closest('[data-popup-item-label]')!.parentElement!
+      expect(item.querySelector('[data-popup-nav-value]')?.textContent).toBe(
+        String(visible),
+      )
+      expect(item.querySelector('[data-popup-item-caption]')?.textContent).toBe(
+        visible < 2 ? 'Some are hidden' : undefined,
+      )
+      await userEvent.keyboard('{Escape}')
+    }
+  })
+  test('WNAV1: the column count opens Columns and recovers focus on Escape', async () => {
+    const screen = await render(<StatusSummaryTable />)
+    const summary = screen.getByRole('button', { name: /Table status/ })
+    await userEvent.click(summary)
+    await userEvent.click(
+      screen.getByRole('button', { name: /Columns in table/ }),
+    )
+    await expect
+      .element(screen.getByTestId('column-visibility-menu'))
+      .toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(summary).toHaveFocus()
+  })
+  test('an external button opens Columns and recovers focus on Escape', async () => {
+    function Fixture() {
+      const table = useCreateTable({
+        columns: [{ accessorKey: 'name', header: 'Name' }],
+        data: [{ name: 'Example' }],
+        getRowId: row => row.name,
+        plugins: [columnVisibility()],
+      })
+      return (
+        <>
+          <button
+            type="button"
+            onClick={event =>
+              void table.navigation.open(
+                { widget: 'settings', section: 'columns' },
+                { origin: event.currentTarget },
+              )
+            }
+          >
+            Configure columns
+          </button>
+          <DataGrid table={table} />
+        </>
+      )
+    }
+    const screen = await render(<Fixture />)
+    const external = screen.getByRole('button', { name: 'Configure columns' })
+    await userEvent.click(external)
+    await expect
+      .element(screen.getByTestId('column-visibility-menu'))
+      .toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(external).toHaveFocus()
+  })
+  test('changing the preview limit updates the button and keeps all active indicators', async () => {
+    const ids = defaultSummaryOrder
+    const story = (limit: number) => (
+      <StatusSummaryTable preview={ids} maxPreview={limit} />
+    )
+    const screen = await render(story(0))
+    const trigger = screen.getByRole('button', {
+      name: tableLabels.statusSummary,
+      exact: true,
+    })
+    await userEvent.click(trigger)
+    const labels = () =>
+      [
+        ...document.querySelectorAll(
+          '[role="dialog"] [data-popup-scroller] [data-popup-item-label]',
+        ),
+      ].map(el => el.firstChild!.textContent!)
+    await expect.poll(() => labels().length).toBe(5)
+    const entries = labels()
+    await screen.rerender(story(ids.length))
+    await expect
+      .poll(() => {
+        const preview = statusBar()!.querySelector('button')!.textContent!
+        return entries.every(entry => preview.includes(entry))
+      })
+      .toBe(true)
+    await screen.rerender(story(0))
+    await expect.element(trigger).toBeVisible()
+    expect(labels()).toEqual(entries)
+  })
   test('SB1: with a statusBarSlot the panel renders below the table; without slots — none', async () => {
     const plain = await render(<Stories.DataGridPlayground {...GRID} />)
     expect(statusBar()).toBeNull()

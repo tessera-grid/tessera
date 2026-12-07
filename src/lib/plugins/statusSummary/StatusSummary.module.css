@@ -1,0 +1,36 @@
+.preview {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tsr-comp-button-gap);
+  white-space: nowrap;
+}
+
+.preview svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+[data-status-bar-layout='compact'] .remaining,
+[data-status-bar-layout='stacked'] .label {
+  display: none;
+}
+
+.row {
+  font-size: inherit;
+  text-align: start;
+}
+
+.row > [data-popup-item-icon],
+.row > [data-popup-item-mark],
+.row > [data-popup-nav-value] {
+  align-self: center;
+}
+
+div.row {
+  --_item-cursor: default;
+}
+
+.row [data-popup-nav-value] {
+  font-variant-numeric: tabular-nums;
+}

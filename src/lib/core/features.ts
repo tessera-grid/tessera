@@ -14,6 +14,7 @@ import {
   sortKeyboardActionsByPriority,
 } from './keyboardActions'
 import type { ColumnTransform } from './columnTransforms'
+import type { StatusIndicator } from './statusIndicators'
 import type { ViewSettingsSection } from './viewSettings'
 import {
   columnGroupingFeature,
@@ -125,6 +126,8 @@ export interface TablePlugin<TFeatures extends object = object> {
   columnTransforms?: ColumnTransform[]
   /** "View settings" sections (ADR 0215, §5). */
   viewSettingsSections?: ViewSettingsSection[]
+  /** Active data indicators contributed to the status bar summary. */
+  statusIndicators?: StatusIndicator[]
   /** A menu plugin's declaration: which slots get the kebab menu. */
   actionMenu?: ActionMenuDeclaration
   /** Inert reason for `table.getPluginDiagnostics()` (ADR 0022). */
@@ -235,6 +238,7 @@ export interface FoldedEntryConfig {
   columnTransforms: ColumnTransform[]
   /** Разделы «Настроек вида» включённых записей (ADR 0215). */
   viewSettingsSections: ViewSettingsSection[]
+  statusIndicators: StatusIndicator[]
   actionMenu: SlotActionMenu
   serviceColumns: ServiceColumn[]
   setups: NonNullable<TesseraFeatureEntry['setup']>[]
@@ -340,6 +344,7 @@ export const foldEntries = (
   const keyboardActions: KeyboardAction[] = []
   const columnTransforms: ColumnTransform[] = []
   const viewSettingsSections: ViewSettingsSection[] = []
+  const statusIndicators: StatusIndicator[] = []
   const actionMenu: SlotActionMenu = {}
   const serviceColumns: ServiceColumn[] = []
   const setups: NonNullable<TesseraFeatureEntry['setup']>[] = []
@@ -422,6 +427,7 @@ export const foldEntries = (
     if (entry.columnTransforms) columnTransforms.push(...entry.columnTransforms)
     if (entry.viewSettingsSections)
       viewSettingsSections.push(...entry.viewSettingsSections)
+    if (entry.statusIndicators) statusIndicators.push(...entry.statusIndicators)
 
     if (entry.column) {
       serviceColumns.push({ ...entry.column, pluginId: entry.id })
@@ -463,6 +469,7 @@ export const foldEntries = (
     keyboardActions: sortKeyboardActionsByPriority(keyboardActions),
     columnTransforms,
     viewSettingsSections,
+    statusIndicators: [...new Set(statusIndicators)],
     actionMenu,
     serviceColumns,
     setups,

@@ -9,7 +9,9 @@ import type { StatusBarComponentProps } from '../../core/createSlots'
 import { pluginStateKey } from '../../core/definePlugin'
 import {
   dataModeOf,
+  hasCompleteFeed,
   knownCount,
+  partialRowsReason,
   rowCountOf,
   totalRowCountOf,
 } from '../../core/dataMode'
@@ -56,15 +58,18 @@ const serverRowCount = (table: CountTable) => {
  * `rowCount`, если клиент ответ не сужает, иначе строки после клиентской операции
  * (ADR 0169, §4).
  */
-const countsOf = (table: CountTable) => {
+const countsOf = (table: CountTable, includeChildren = false) => {
   const onServer =
     dataModeOf(table, 'filtering') === 'server' ||
     dataModeOf(table, 'search') === 'server'
   const clientRows = () =>
     hasRowsView(table, 'filtered')
       ? {
-          filtered: rowsOf(table, 'filtered').rows.length,
-          total: rowsOf(table, 'core').rows.length,
+          filtered: rowsOf(table, 'filtered')[
+            includeChildren ? 'flatRows' : 'rows'
+          ].length,
+          total: rowsOf(table, 'core')[includeChildren ? 'flatRows' : 'rows']
+            .length,
         }
       : undefined
   if (!onServer) return clientRows()
@@ -76,6 +81,61 @@ const countsOf = (table: CountTable) => {
     ? undefined
     : { filtered, total }
 }
+
+export const matchedIndicator: import('../../core/statusIndicators').StatusIndicator =
+  {
+    id: 'matched',
+    slices: [
+      'columnFilters',
+      'globalFilter',
+      'grouping',
+      pluginStateKey('serverRowModel'),
+    ],
+    read(table, labels) {
+      const { columnFilters, globalFilter } = table.store.get()
+      const hasFilters = isFilteringActive({ columnFilters })
+      const hasSearch = isFilteringActive({ globalFilter })
+      if (!hasFilters && !hasSearch) return undefined
+      const partial = partialRowsReason(table)
+      if (
+        partial &&
+        narrowsOnClient(table) &&
+        !(partial === 'feed' && hasCompleteFeed(table))
+      )
+        return undefined
+      const source = dataRowSourceOf(table)
+      if (
+        source.leafCount &&
+        table.store.get().grouping?.length &&
+        source.leafCount() === undefined
+      )
+        return undefined
+      const counts = countsOf(table as unknown as CountTable, true)
+      return counts && counts.total > counts.filtered
+        ? {
+            settingsSection: hasFilters ? 'filter' : 'search',
+            openSource:
+              !hasFilters && table.navigation.canOpen({ widget: 'quickSearch' })
+                ? origin => {
+                    void table.navigation.open(
+                      { widget: 'quickSearch' },
+                      { origin },
+                    )
+                  }
+                : undefined,
+            icon: 'search',
+            label: labels.summaryFiltered,
+            detail:
+              hasFilters && hasSearch
+                ? labels.summaryBoth
+                : hasFilters
+                  ? labels.summaryFilters
+                  : labels.summarySearch,
+            value: counts.total - counts.filtered,
+          }
+        : undefined
+    },
+  }
 
 export const FilteredRowsCount = ({ table }: StatusBarComponentProps) => {
   const labels = useLocalization()

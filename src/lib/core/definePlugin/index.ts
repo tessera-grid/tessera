@@ -29,6 +29,7 @@ import type {
 } from '../headerActions'
 import type { KeyboardAction } from '../keyboardActions'
 import type { ColumnTransform } from '../columnTransforms'
+import type { StatusIndicator } from '../statusIndicators'
 import type { ViewSettingsSection } from '../viewSettings'
 import type { PluginDiagnose } from '../pluginDiagnostics'
 import type { NarrowState } from '../effectiveState'
@@ -255,6 +256,8 @@ export interface DefinePluginConfig<
   columnTransforms?: ColumnTransform[]
   /** "View settings" sections: a short value, levels or a custom panel (ADR 0215, §5). */
   viewSettingsSections?: ViewSettingsSection[]
+  /** Active data indicators contributed to the status bar summary. */
+  statusIndicators?: StatusIndicator[]
   /** A menu plugin's declaration (depends on options): which slots get the kebab menu. */
   actionMenu?: (opts: TOptions) => ActionMenuDeclaration
   /** Inert reason for `table.getPluginDiagnostics()`; `undefined` means the plugin works. */
@@ -485,6 +488,8 @@ export const definePlugin = <
       if (config.columnTransforms) {
         entry.columnTransforms = config.columnTransforms
       }
+      if (config.statusIndicators)
+        entry.statusIndicators = config.statusIndicators
       if (config.viewSettingsSections) {
         entry.viewSettingsSections = config.viewSettingsSections
       }

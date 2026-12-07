@@ -3,6 +3,8 @@ import { defineLabels } from '../../core/localization'
 
 export interface InfiniteScrollLabels {
   /** Loaded row counter in the status bar (`infiniteScroll({ loadedCount })`): total unknown and known */
+  loadedRowsLabel: string
+  rowsInTableOf: (count: number, total: number) => string
   loadedRows: (count: number) => string
   loadedRowsOf: (count: number, total: number) => string
   /** Short counter forms in a narrow status bar (ADR 0083, TX6); never truncated */
@@ -19,6 +21,8 @@ export interface InfiniteScrollLabels {
 export const infiniteScrollLabels = defineLabels<InfiniteScrollLabels>()(
   'infiniteScroll',
   {
+    loadedRowsLabel: 'Loaded records',
+    rowsInTableOf: '{count} of {total}',
     loadedRows: 'Loaded {count}',
     loadedRowsOf: 'Loaded {count} of {total}',
     loadMoreFailed: "Couldn't load more rows",
@@ -29,6 +33,7 @@ export const infiniteScrollLabels = defineLabels<InfiniteScrollLabels>()(
     actionLoadMore: 'Load more rows',
   },
   {
+    rowsInTableOf: ['count', 'total'],
     loadedRows: ['count'],
     loadedRowsOf: ['count', 'total'],
     loadedRowsShort: ['count'],

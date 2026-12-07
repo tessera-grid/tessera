@@ -273,3 +273,10 @@ export type { ServiceColumnParts } from './lib/core/definePlugin'
 export type { ServicePresence } from './lib/core/servicePresence'
 export type { PresenceTable } from './lib/core/servicePresence'
 export type { ActionButtonProps, LinkProps } from './lib/ui/Button/Button'
+export type {
+  WidgetNavigation,
+  WidgetTarget,
+  WidgetDestination,
+  NavigationResult,
+  NavigationOrigin,
+} from './lib/core/widgetNavigation'

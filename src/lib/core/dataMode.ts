@@ -30,6 +30,7 @@ interface ModeTable {
     getRowSource?: unknown
     pagedRows?: boolean
     partialData?: boolean
+    data?: readonly unknown[]
     serverRowCount?: number
     totalRowCount?: number
   }
@@ -92,6 +93,16 @@ export const rowCountOf = (table: unknown): number | undefined =>
 /** Строк на сервере до фильтров и поиска. */
 export const totalRowCountOf = (table: unknown): number | undefined =>
   (table as ModeTable).options.totalRowCount
+
+/** An explicit unfiltered total confirms the feed contains the whole dataset. */
+export const hasCompleteFeed = (table: unknown): boolean => {
+  const { partialData, totalRowCount, data } = (table as ModeTable).options
+  return (
+    !!partialData &&
+    totalRowCount !== undefined &&
+    totalRowCount === data?.length
+  )
+}
 
 /** Известный итог: неизвестный (`-1`) и не заданный — `undefined`. */
 export const knownCount = (count: number | undefined) =>
@@ -180,7 +191,12 @@ export const partialRowsReason = (
  */
 export const warnClientOverPartialRows = (table: unknown) => {
   const reason = partialRowsReason(table)
-  if (!reason || reason === 'serverRowModel') return
+  if (
+    !reason ||
+    reason === 'serverRowModel' ||
+    (reason === 'feed' && hasCompleteFeed(table))
+  )
+    return
   const state = (table as ModeTable).store?.get() ?? {}
   for (const [operation, slice] of CLIENT_SLICES) {
     if (isEmptySlice(state[slice])) continue

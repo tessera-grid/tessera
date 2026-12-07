@@ -2,6 +2,7 @@ import { Meta, StoryObj } from '@storybook/react'
 
 import { filteringLabels } from '../shared/filtering/labels'
 import { StatusBarCount } from '../ui/StatusBarCount/StatusBarCount'
+import { CompactStatusBarContext } from '../ui/StatusBarCount/compactStatusBar'
 import { UiCanvas } from './__mocks__/UiCanvas'
 import { useStoryLabels } from './__mocks__/storyLocale'
 import { defaultControls, noControls } from './__mocks__/utils/dataGridControls'
@@ -55,10 +56,12 @@ const meta = {
             borderRadius: 'var(--tsr-comp-frame-radius)',
           }}
         >
-          <StatusBarCount
-            full={full || filtering.filteredRows(12, 1000)}
-            short={short || filtering.filteredRowsShort(12, 1000)}
-          />
+          <CompactStatusBarContext.Provider value={layout !== 'full'}>
+            <StatusBarCount
+              full={full || filtering.filteredRows(12, 1000)}
+              short={short || filtering.filteredRowsShort(12, 1000)}
+            />
+          </CompactStatusBarContext.Provider>
         </div>
       </UiCanvas>
     )

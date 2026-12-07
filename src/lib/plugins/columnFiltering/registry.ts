@@ -29,7 +29,10 @@ import {
   rejectFilterDrafts,
 } from './filterDraft'
 import { filterSection } from './viewSettingsSection'
-import { filteredRowsCountSlot } from '../../shared/filtering/FilteredRowsCount'
+import {
+  filteredRowsCountSlot,
+  matchedIndicator,
+} from '../../shared/filtering/FilteredRowsCount'
 import { columnFilteringLabels } from './labels'
 import { filteringLabels } from '../../shared/filtering/labels'
 import { calendarLabels } from '../../shared/calendar/labels'
@@ -110,6 +113,7 @@ export const columnFiltering = definePlugin<ColumnFilteringOptions>()({
   slots: o => (o.filteredCount ? [filteredRowsCountSlot] : []),
   // Условия фильтров — раздел «Настроек вида» (ADR 0215, §1).
   viewSettingsSections: [filterSection],
+  statusIndicators: [matchedIndicator],
   options: o => ({
     columnFilteringDebounceMs: o.debounceMs ?? DEFAULT_FILTER_DEBOUNCE_MS,
   }),

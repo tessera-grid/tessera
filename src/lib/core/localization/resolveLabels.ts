@@ -24,6 +24,7 @@ type FunctionKey = {
 export const LABEL_PARAMS = {
   withActiveCount: ['name', 'count'],
   viewSettingsActive: ['count'],
+  shortcutMore: ['count'],
   viewSettingsActiveCount: ['count'],
   viewSettingsDraftCount: ['count'],
   viewSettingsSectionName: ['section', 'value'],

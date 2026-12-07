@@ -14,9 +14,22 @@ export interface TableLabels {
   booleanFalse: string
   /** Accessible name of the header actions kebab button (`aria-label`/tooltip) */
   headerMenu: string
-  /** The "View settings" button (ADR 0215). */
+  /** The "Settings" button (ADR 0215). */
+  summaryPage: string
+  summaryPages: string
+  summaryTable: string
+  summaryColumns: string
+  summaryHasHidden: string
+  summaryPinnedColumns: string
+  summaryLeft: string
+  summaryRight: string
+  summaryFiltered: string
+  summarySearch: string
+  summaryFilters: string
+  summaryBoth: string
+  statusSummary: string
   viewSettings: string
-  /** The "View settings" button with active sections. */
+  /** The "Settings" button with active sections. */
   viewSettingsActive: (count: number) => string
   /** Short value of an inactive section. */
   viewSettingsNone: string
@@ -42,10 +55,21 @@ export interface TableLabels {
   shortcutMoving: string
   shortcutMenu: string
   shortcutMoveCell: string
+  shortcutTreeRows: string
+  shortcutTreeBranch: string
+  shortcutColumnEdge: string
+  shortcutGridCorner: string
+  shortcutExitActionMode: string
+  shortcutCycleControls: string
+  shortcutActionFallback: string
+  shortcutLeaveGrid: string
   shortcutCellEdge: string
   shortcutPage: string
   shortcutActionMode: string
   shortcutCmd: string
+  shortcutOpenHelp: string
+  shortcutOr: string
+  shortcutMore: (count: number) => string
   shortcutCtrl: string
   shortcutOption: string
   shortcutAlt: string
@@ -259,11 +283,24 @@ export const DEFAULT_LABELS = {
   booleanTrue: 'Yes',
   booleanFalse: 'No',
   headerMenu: 'Column options',
-  viewSettings: 'View settings',
-  viewSettingsActive: 'View settings, {count} active',
-  viewSettingsActive_one: 'View settings, {count} active',
+  summaryPage: 'Records on page',
+  summaryPages: 'Records across pages',
+  summaryTable: 'Records in table',
+  summaryColumns: 'Columns in table',
+  summaryHasHidden: 'Some are hidden',
+  summaryPinnedColumns: 'Pinned columns',
+  summaryLeft: 'Left',
+  summaryRight: 'Right',
+  summaryFiltered: 'Hidden records',
+  summarySearch: 'By search',
+  summaryFilters: 'By filters',
+  summaryBoth: 'By search and filters',
+  statusSummary: 'Table status',
+  viewSettings: 'Settings',
+  viewSettingsActive: 'Settings, {count} active',
+  viewSettingsActive_one: 'Settings, {count} active',
   viewSettingsNone: 'none',
-  viewSettingsActiveCount: '{count} active',
+  viewSettingsActiveCount: '{count}',
   viewSettingsDraftCount: '{count} drafts',
   viewSettingsDraftCount_one: '{count} draft',
   viewSettingsOn: 'active',
@@ -278,11 +315,24 @@ export const DEFAULT_LABELS = {
   shortcutEditing: 'Editing',
   shortcutMoving: 'Reordering',
   shortcutMenu: 'Menus',
-  shortcutMoveCell: 'Move one cell',
-  shortcutCellEdge: 'First or last cell',
-  shortcutPage: 'Previous or next page',
-  shortcutActionMode: 'Enter action mode',
+  shortcutMoveCell: 'Move to the next cell in the arrow’s direction',
+  shortcutTreeRows: 'Move to the previous, next, first, or last tree row',
+  shortcutTreeBranch:
+    'Expand a branch or enter its first cell; collapse it or go to its parent',
+  shortcutColumnEdge: 'Jump to the first or last cell in this column',
+  shortcutGridCorner: 'Jump to the first or last cell in the table',
+  shortcutExitActionMode: 'Return focus from a control to its cell',
+  shortcutCycleControls: 'Move between controls inside this cell',
+  shortcutActionFallback:
+    'Focus a control if the cell has no action for this key',
+  shortcutLeaveGrid: 'Move focus out of the table from a cell',
+  shortcutCellEdge: 'Jump to the first or last cell in this row',
+  shortcutPage: 'Move up or down one screen of rows',
+  shortcutActionMode: 'Focus the first control inside this cell',
   shortcutCmd: '⌘',
+  shortcutOpenHelp: 'Open the list of keyboard shortcuts',
+  shortcutOr: 'or',
+  shortcutMore: 'and +{count} more',
   shortcutCtrl: 'Ctrl',
   shortcutOption: '⌥',
   shortcutAlt: 'Alt',

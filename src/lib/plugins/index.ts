@@ -182,7 +182,12 @@ export type { ColumnDraggingHooks } from './columnDragging/types'
 export type { ColumnPinningHooks } from './columnPinning/types'
 export type { ColumnSizingHooks } from './columnSizing/types'
 export type { ColumnSortingHooks } from './columnSorting/types'
+export {
+  useColumnVisibilityController,
+  type ColumnVisibilityItem,
+} from './columnVisibility/useColumnVisibilityController'
 export type { ColumnVisibilityHooks } from './columnVisibility/types'
+export type { CheckState as ColumnVisibilityCheckState } from './columnVisibility/columnTree'
 export type { ExportHooks } from './dataExportModel/types'
 export type { RowDragEnd, RowDraggingHooks } from './rowDragging/types'
 export type { RowExpandingHooks } from './rowExpanding/types'
@@ -274,3 +279,8 @@ export { usePaginationController } from './pagination/usePaginationController'
 export { useQuickSearchController } from './quickSearch/useQuickSearchController'
 export type { ServerActionMarks, ServerActionKind } from '../core/serverActions'
 export type { CancelSource } from '../core/cancellation'
+export { statusSummary, type StatusSummaryOptions } from './statusSummary'
+export type {
+  StatusIndicator,
+  StatusIndicatorValue,
+} from '../core/statusIndicators'

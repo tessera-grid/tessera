@@ -11,6 +11,25 @@ import { Skeleton } from '../../ui/Skeleton'
 import { infiniteScrollLabels } from './labels'
 import { rowsOf } from '../../core/rowEngine/rows'
 
+import type { StatusIndicator } from '../../core/statusIndicators'
+export const loadedIndicator: StatusIndicator = {
+  id: 'loaded',
+  slices: [],
+  read(table, labels) {
+    const strings = infiniteScrollLabels(labels)
+    const total = knownCount(rowCountOf(table))
+    const loaded = rowsOf(table, 'core').rows.length
+    return {
+      icon: 'exportRowsAll',
+      label: strings.loadedRowsLabel,
+      value:
+        total !== undefined && loaded < total
+          ? strings.rowsInTableOf(loaded, total)
+          : loaded,
+    }
+  },
+}
+
 export const LoadedRowsCount = ({ table }: StatusBarComponentProps) => {
   const labels = useLocalization()
   if (isSkeletonShown(table)) {

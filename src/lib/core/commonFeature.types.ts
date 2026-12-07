@@ -40,6 +40,7 @@ import type {
 } from './headerActions'
 import type { KeyboardAction } from './keyboardActions'
 import type { ColumnTransform } from './columnTransforms'
+import type { StatusIndicator } from './statusIndicators'
 import type { ViewSettingsSection } from './viewSettings'
 import type { ToolbarPlacement } from './toolbar'
 import type { ActiveCell } from './keyboardNavigation/model'
@@ -142,6 +143,8 @@ export interface CoreOptions {
    * `tabindex` and keys; without it the grid is `role="table"`.
    */
   enableKeyboardNavigation?: boolean
+  /** Enable grid and plugin keyboard shortcuts. Defaults to true. Basic focus navigation stays available. */
+  enableKeyboardShortcuts?: boolean
   /**
    * Keyboard platform (ADR 0232, KX11): `apple` uses `Cmd` as the primary modifier, `other` uses
    * `Ctrl`; `auto` (default) detects it from the browser.
@@ -248,6 +251,8 @@ export interface CommonOptions extends CoreOptions {
   columnTransforms?: ColumnTransform[]
   /** Разделы «Настроек вида» плагинов (ADR 0215, §5). */
   viewSettingsSections?: ViewSettingsSection[]
+  /** Active data indicators contributed to the status bar summary. */
+  statusIndicators?: StatusIndicator[]
   pluginDiagnostics?: PluginDiagnosticSource[]
   actionMenu?: SlotActionMenuV9
   logLevel?: LogLevel
@@ -333,6 +338,8 @@ export interface CommonTableAPI<
     options?: CellWriteOptions,
   ) => Promise<CellWriteReport> | undefined
   getHooks: () => CommonHooks | undefined
+  /** Navigate between widget presentations belonging to this table instance. */
+  navigation: import('./widgetNavigation').WidgetNavigation
   /** Подпись действия справочника по текущему словарю таблицы (ADR 0182, AN8). */
   getActionLabel: (action: ActionRef) => string
   getRenderSlots: () => RenderSlotsV9 | undefined

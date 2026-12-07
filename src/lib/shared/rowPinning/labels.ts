@@ -2,6 +2,9 @@ import { defineLabels } from '../../core/localization'
 
 /** Labels for pinned rows and their actions. */
 export interface RowPinningLabels {
+  pinnedRowsLabel: string
+  topLabel: string
+  bottomLabel: string
   group: string
   pinTop: string
   pinBottom: string
@@ -25,6 +28,9 @@ export interface RowPinningLabels {
 export const rowPinningLabels = defineLabels<RowPinningLabels>()(
   'rowPinning',
   {
+    pinnedRowsLabel: 'Pinned rows',
+    topLabel: 'Top',
+    bottomLabel: 'Bottom',
     group: 'Row pinning',
     pinTop: 'Pin to top',
     pinBottom: 'Pin to bottom',

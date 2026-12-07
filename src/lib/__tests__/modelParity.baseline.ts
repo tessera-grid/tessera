@@ -216,7 +216,7 @@ export const MODEL_PARITY: ParityBase = {
     ],
   },
   contextMenu: {
-    same: ['enabled'],
+    same: ['components', 'enabled'],
   },
   columnSorting: {
     same: [
@@ -264,7 +264,7 @@ export const MODEL_PARITY: ParityBase = {
     same: ['enabled', 'onToggleColumnVisibility'],
   },
   headerActionMenu: {
-    same: ['enabled', 'mode', 'threshold', 'slots'],
+    same: ['components', 'enabled', 'mode', 'threshold', 'slots'],
   },
   rowActionMenu: {
     same: ['enabled', 'mode', 'threshold', 'components'],
@@ -315,10 +315,10 @@ export const MODEL_PARITY: ParityBase = {
     ],
   },
   failureLog: {
-    same: ['toolbar', 'enabled'],
+    same: ['components', 'toolbar', 'enabled'],
   },
   unsavedChanges: {
-    same: ['toolbar', 'enabled'],
+    same: ['components', 'toolbar', 'enabled'],
   },
   editHistory: {
     same: [
@@ -380,6 +380,7 @@ export const MODEL_PARITY: ParityBase = {
   },
   dataExport: {
     same: [
+      'components',
       'toolbar',
       'enabled',
       'formats',

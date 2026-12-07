@@ -6,6 +6,7 @@
 import type { RowSelectionState } from '@tanstack/react-table'
 
 import type { StatusBarComponentProps } from '../../core/createSlots'
+import { bodyEdgesOf } from '../../core/bodyEdges'
 import { pluginStateKey } from '../../core/definePlugin'
 import { useLocalization } from '../../core/localization'
 import { allSelectionOf } from '../../core/rowSelectionAll'
@@ -20,6 +21,41 @@ import {
 } from '../rowSelectionModel/selectionCount'
 import { rowSelectionLabels } from './labels'
 import { hasRowsView, rowsOf } from '../../core/rowEngine/rows'
+
+import type { StatusIndicator } from '../../core/statusIndicators'
+
+export const selectionIndicator: StatusIndicator = {
+  id: 'selection',
+  slices: [
+    'rowSelection',
+    'globalFilter',
+    'columnFilters',
+    'rowPinning',
+    pluginStateKey('rowPinningModel'),
+    pluginStateKey('serverRowModel'),
+  ],
+  read(table, labels) {
+    const selection = table.atoms.rowSelection.get()
+    const result = selectionSummaryOf(table, selection)
+    const label = rowSelectionLabels(labels).selectedRowsLabel
+    if (!('count' in result))
+      return {
+        icon: 'checkboxChecked',
+        label,
+        value: selectionPartsLabel(labels, result),
+      }
+    if (!result.count) return undefined
+    const hidden = allSelectionOf(selection)
+      ? 0
+      : countHiddenSelectedRows(table, selection)
+    return {
+      icon: 'checkboxChecked',
+      label,
+      value: result.count - hidden,
+      detail: hidden ? labels.summaryHasHidden : undefined,
+    }
+  },
+}
 
 export { countSelectedRows }
 
@@ -40,6 +76,11 @@ export const countHiddenSelectedRows = (
   const visible = new Set(
     rowsOf<{ id: string }>(t, 'filtered').flatRows.map(row => row.id),
   )
+  const edges = bodyEdgesOf<{ id: string }>(table)
+  if (edges) {
+    for (const row of edges.top) visible.add(row.id)
+    for (const row of edges.bottom) visible.add(row.id)
+  }
   return selected.filter(id => !!core.byId(id) && !visible.has(id)).length
 }
 

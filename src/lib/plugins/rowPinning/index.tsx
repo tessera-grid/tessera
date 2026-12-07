@@ -1,4 +1,9 @@
-import { definePlugin, readPluginHooks } from '../../core/definePlugin'
+import {
+  definePlugin,
+  pluginStateKey,
+  readPluginHooks,
+} from '../../core/definePlugin'
+import { bodyEdgesOf } from '../../core/bodyEdges'
 import type { RowAction, DisabledResult } from '../../core/headerActions'
 import { announcerLabels } from '../../core/announcer'
 import { changePin } from './changePin'
@@ -63,7 +68,6 @@ const pinAction = (side: 'top' | 'bottom'): RowAction => {
     id: name,
     icon: () => <PinIcon />,
     active: ({ row }) => row.getIsPinned() === side,
-    action: ({ row }) => (row.getIsPinned() === side ? 'unpin' : name),
     visible: ({ table, row }) => {
       if (pinningInert(table)) return false
       const { sides } = readPluginHooks<RowPinningOptions>(table, 'rowPinning')
@@ -133,6 +137,44 @@ const pinMenu: RowAction = {
 export const rowPinning = definePlugin<RowPinningOptions>()({
   id: 'rowPinning',
   labels: [rowPinningLabels],
+  statusIndicators: [
+    {
+      id: 'pinned',
+      slices: [
+        'rowPinning',
+        pluginStateKey('rowPinningModel'),
+        'globalFilter',
+        'columnFilters',
+        'pagination',
+        'sorting',
+        'grouping',
+      ],
+      read(table, labels) {
+        const t = table as unknown as PinTable
+        const { top, bottom } = t.atoms.rowPinning.get()
+        if (!top.length && !bottom.length) return undefined
+        const strings = rowPinningLabels(labels)
+        const edges = bodyEdgesOf(t)
+        const above = edges?.top.length ?? 0
+        const below = edges?.bottom.length ?? 0
+        const hidden = hiddenPins(t)
+        const positions = [
+          above && strings.topLabel + ': ' + above,
+          below && strings.bottomLabel + ': ' + below,
+        ]
+          .filter(Boolean)
+          .join(', ')
+        return {
+          icon: 'pinned',
+          label: strings.pinnedRowsLabel,
+          value: above + below,
+          detail: [positions, hidden.total && labels.summaryHasHidden]
+            .filter(Boolean)
+            .join('. '),
+        }
+      },
+    },
+  ],
   actions: {
     pinTop: labels => rowPinningLabels(labels).pinTop,
     pinBottom: labels => rowPinningLabels(labels).pinBottom,

@@ -8,7 +8,7 @@ import type { RowData, TableFeatures } from '@tanstack/react-table'
 import { definePlugin } from '../../core/definePlugin'
 import { InfiniteErrorRow } from './InfiniteErrorRow'
 import { InfiniteTail } from './InfiniteTail'
-import { LoadedRowsCount } from './LoadedRowsCount'
+import { LoadedRowsCount, loadedIndicator } from './LoadedRowsCount'
 import {
   IDLE,
   INFINITE_SCROLL,
@@ -35,6 +35,7 @@ export interface InfiniteScrollOptions {
 export const infiniteScroll = definePlugin<InfiniteScrollOptions>()({
   id: INFINITE_SCROLL,
   labels: [infiniteScrollLabels],
+  statusIndicators: [loadedIndicator],
   actions: {
     loadMore: labels => infiniteScrollLabels(labels).actionLoadMore,
     retryLoadMore: labels => infiniteScrollLabels(labels).actionLoadMore,

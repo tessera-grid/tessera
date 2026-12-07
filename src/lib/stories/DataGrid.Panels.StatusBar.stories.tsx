@@ -1,301 +1,140 @@
-import { Meta, StoryObj } from '@storybook/react'
-import { statusBarDemoPlugins } from './statusBarDemo'
-import type { StoryProps } from './DataGridStory.types'
-import { dataGridMeta } from './dataGridMeta'
-import { expect } from 'storybook/test'
+import type { Meta, StoryObj } from '@storybook/react'
+import { expect, userEvent, within, waitFor } from 'storybook/test'
+import { StatusSummaryTable } from './demos/StatusSummaryTable'
+import { defaultSummaryOrder } from '../plugins/statusSummary/preview'
 import { vrStates } from './__mocks__/catalog'
-import {
-  bodyRow,
-  byTestId,
-  guideNext,
-  orderedRows,
-  pollUntil,
-  settle,
-  stepDone,
-  until,
-  waitForRows,
-} from './__mocks__/catalogPlay'
-import { untilDone } from './__mocks__/cellGestures'
-import { guideControls, showControls } from './__mocks__/utils/dataGridControls'
-import { seed } from './__mocks__/seed'
-import { storyLabels } from './__mocks__/storyLabels'
-import {
-  DemoStory,
-  type DemoStoryStep,
-  guideArgs,
-  stepAction,
-} from './demos/DemoStory'
-import { rowSelectionLabels } from '../plugins/rowSelection/labels'
 
-/**
- * Нижняя панель (ADR 0038): `Playground` — слоты панели в покое; S2 — счётчик выбранных
- * строк, S3 — узкая таблица.
- */
+type SummaryArgs = Parameters<typeof StatusSummaryTable>[0]
+
 const meta = {
-  ...dataGridMeta,
-  parameters: { ...dataGridMeta.parameters },
   title: 'Tessera/DataGrid/Panels/Status bar',
-} satisfies Meta<StoryProps>
-
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<SummaryArgs>
 export default meta
 
-const GRID = {
-  columnCount: 8,
-  dataCount: 120,
-  containerHeight: '560',
-  height: '460',
-  maxHeight: '460',
-}
-
-export const StatusBarPlayground: StoryObj<StoryProps> = {
+export const StatusBarPlayground: StoryObj<SummaryArgs> = {
   name: 'Playground',
+  args: {
+    mode: 'client',
+    order: [...defaultSummaryOrder],
+    preview: undefined,
+    maxPreview: 2,
+  },
+  argTypes: {
+    mode: { control: 'radio', options: ['client', 'pagination', 'infinite'] },
+    order: {
+      control: 'object',
+      description: 'Show these active indicators first in the summary',
+    },
+    preview: {
+      control: 'object',
+      description: 'Ordered indicator IDs in the preview',
+    },
+    maxPreview: {
+      control: {
+        type: 'range',
+        min: 0,
+        max: defaultSummaryOrder.length,
+        step: 1,
+      },
+    },
+  },
   parameters: {
     ...vrStates('panel.statusBar'),
-    ...showControls([
-      'enableStatusBar',
-      'enableFooter',
-      'enableRowSelection',
-      'rowSelectionSelectedCount',
-      'enablePagination',
-      'paginationInitialPageSize',
-      'paginationPageSizes',
-    ]),
+    scenario: '0215/S6',
+    requirements: ['VW20', 'VW22', 'VW26'],
+    controls: { include: ['mode', 'order', 'preview', 'maxPreview'] },
   },
-  args: {
-    // Демо-слоты нижней панели: один слева, два справа (порядок по `order`).
-    // Включите enableFooter — панель встанет под футером одной линией.
-    extraPlugins: statusBarDemoPlugins,
-  },
-}
-
-const counterText = () => byTestId('selected-rows-count')?.textContent ?? ''
-const statusBar = () => byTestId('data-grid-status-bar')
-const checkboxOf = (row: Element | null | undefined) =>
-  row?.querySelector<HTMLElement>('[role="checkbox"]') ?? null
-const isSelected = (root: HTMLElement, id: string) =>
-  bodyRow(root, id)?.getAttribute('data-selected') === 'true'
-const rangeText = () => byTestId('pagination-range')?.textContent ?? ''
-
-// --- ADR 0038 S2 ---------------------------------------------------------------------
-
-const PAGE = 10
-const FIRST_PAGE = ['item-id-1', 'item-id-2']
-const SECOND_PAGE = 'item-id-12'
-
-/** Пользователь отмечает флажки строк, пока они не выбраны. */
-const selectRows = (root: HTMLElement, ids: readonly string[]) => {
-  const next = ids.find(id => !isSelected(root, id))
-  if (next) checkboxOf(bodyRow(root, next))?.click()
-}
-const onSecondPage = () => rangeText().startsWith(`${PAGE + 1}–`)
-
-const COUNT_STEPS: readonly DemoStoryStep[] = [
-  {
-    title: { ru: 'Ничего не выбрано', en: 'No selection yet' },
-    hint: {
-      ru: 'Нижняя панель на месте: слева пусто, справа пейджер.',
-      en: 'The status bar is in place: empty on the left, the pager on the right.',
-    },
-  },
-  {
-    title: {
-      ru: 'Пользователь выбрал две строки',
-      en: 'The user selected two rows',
-    },
-    hint: {
-      ru: 'Слева в нижней панели появилось число выбранных строк.',
-      en: 'The number of selected rows appeared on the left of the status bar.',
-    },
-    states: ['body.selection'],
-    enter: untilDone(
-      root => FIRST_PAGE.every(id => isSelected(root, id)),
-      root => selectRows(root, FIRST_PAGE),
-    ),
-  },
-  {
-    title: {
-      ru: 'Пользователь выбрал строку на другой странице',
-      en: 'The user selected a row on another page',
-    },
-    hint: {
-      ru: 'Строки первой страницы не видны, но учтены: счётчик показывает выбор со всех страниц.',
-      en: 'The rows from the first page are out of view but still counted: the counter shows the selection across all pages.',
-    },
-    states: ['body.selection'],
-    enter: stepAction(async (root, { signal }) => {
-      await pollUntil(() => {
-        if (FIRST_PAGE.every(id => isSelected(root, id))) return true
-        selectRows(root, FIRST_PAGE)
-        return false
-      }, signal)
-      await pollUntil(() => {
-        if (onSecondPage()) return true
-        root
-          .querySelector<HTMLElement>(
-            '[data-testid="pagination"] [data-page-action="next"]',
-          )
-          ?.click()
-        return false
-      }, signal)
-      await pollUntil(() => {
-        if (isSelected(root, SECOND_PAGE)) return true
-        selectRows(root, [SECOND_PAGE])
-        return false
-      }, signal)
-    }),
-  },
-]
-
-/** ADR 0038, S2: счётчик выбранных строк в нижней панели — выбор со всех страниц. */
-export const SelectedCount: StoryObj<StoryProps> = {
-  name: 'Selected count',
-  parameters: { scenario: '0038/S2', ...guideControls() },
   render: args => (
-    <DemoStory
-      title={{ ru: 'Счётчик выбранных строк', en: 'Selected rows counter' }}
-      steps={COUNT_STEPS}
-      args={guideArgs(
-        {
-          ...GRID,
-          enableRowSelection: true,
-          rowSelectionSelectedCount: true,
-          enablePagination: true,
-          paginationInitialPageSize: PAGE,
-        },
-        args,
-      )}
-    />
+    <div style={{ padding: 16, maxWidth: 1920, marginInline: 'auto' }}>
+      <StatusSummaryTable {...args} />
+    </div>
   ),
-  play: async ({ args, canvasElement: canvas, globals, step }) => {
-    if (globals.catalog !== true) return
-    const labels = storyLabels(args.locale)
-    await step(COUNT_STEPS[0]!.title.ru, async () => {
-      await waitForRows(canvas)
-      await expect(statusBar()).not.toBeNull()
-      await expect(counterText()).toBe('')
-    })
-    await step(COUNT_STEPS[1]!.title.ru, async () => {
-      await guideNext(canvas)
-      await until(() =>
-        expect(counterText()).toBe(rowSelectionLabels(labels).selectedRows(2)),
-      )
-    })
-    await step(COUNT_STEPS[2]!.title.ru, async () => {
-      await guideNext(canvas)
-      await stepDone(canvas)
-      await expect(onSecondPage()).toBe(true)
-      await expect(FIRST_PAGE.some(id => bodyRow(canvas, id))).toBe(false)
-      await expect(counterText()).toBe(
-        rowSelectionLabels(labels).selectedRows(3),
-      )
-      await settle()
-    })
-  },
-}
-
-// --- ADR 0038 S3 ---------------------------------------------------------------------
-
-const layout = () => statusBar()?.getAttribute('data-status-bar-layout')
-/** Кнопки панели внутри рамки таблицы. */
-const inFrame = () => {
-  const bar = statusBar()!
-  const box = bar.parentElement!.getBoundingClientRect()
-  return [...bar.querySelectorAll('button')].every(button => {
-    // Скрытый вид пейджера не считается: номера страниц в узкой панели не видны.
-    if (button.getClientRects().length === 0) return true
-    const own = button.getBoundingClientRect()
-    return (
-      own.left >= box.left - 1 &&
-      own.right <= box.right + 1 &&
-      own.bottom <= box.bottom + 1
+  play: async ({ canvasElement, globals, args }) => {
+    if (!globals.catalog) return
+    const canvas = within(canvasElement)
+    const page = within(canvasElement.ownerDocument.body)
+    const bar = within(await canvas.findByTestId('data-grid-status-bar'))
+    const scroller = canvasElement.querySelector<HTMLElement>(
+      '.data-grid__container',
+    )!
+    await waitFor(() =>
+      expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth),
     )
-  })
-}
-
-const NARROW_STEPS: readonly DemoStoryStep[] = [
-  {
-    title: { ru: 'Широкая таблица', en: 'A wide table' },
-    hint: {
-      ru: 'Нижняя панель в одну строку: счётчик слева, пейджер справа.',
-      en: 'The status bar fits on one line: the counter on the left, the pager on the right.',
-    },
-    props: () => ({ containerWidth: 760 }),
-  },
-  {
-    title: { ru: 'Таблица сузилась', en: 'The table got narrower' },
-    hint: {
-      ru: 'Панель не помещается и переходит в компактный вид: подпись размера страницы скрыта, но список назван ею для скринридера.',
-      en: 'The bar no longer fits and switches to a compact layout: the page size label is hidden, but it still names the list for screen readers.',
-    },
-    props: () => ({ containerWidth: 460 }),
-  },
-  {
-    title: { ru: 'Таблица стала ещё уже', en: 'The table got even narrower' },
-    hint: {
-      ru: 'Панель в две строки: счётчик сверху, пейджер снизу. Все кнопки внутри рамки, последняя строка таблицы не уходит под панель.',
-      en: 'The bar takes two lines: the counter on top, the pager below. All buttons stay inside the frame, and the last row of the table is not hidden under the bar.',
-    },
-    states: ['panel.narrow'],
-    props: () => ({ containerWidth: 300 }),
-  },
-]
-
-/** ADR 0038, S3: таблица в узкой колонке — нижняя панель компактная, затем в две строки. */
-export const PanelsNarrowStatusBar: StoryObj<StoryProps> = {
-  name: 'Narrow',
-  parameters: { scenario: '0038/S3', ...guideControls() },
-  render: args => (
-    <DemoStory
-      title={{ ru: 'Узкая таблица', en: 'A narrow table' }}
-      steps={NARROW_STEPS}
-      args={guideArgs(
-        {
-          ...GRID,
-          extraPlugins: [
-            seed(
-              'narrowSelection',
-              (table: {
-                setRowSelection?: (value: Record<string, boolean>) => void
-              }) =>
-                table.setRowSelection?.({
-                  'item-id-1': true,
-                  'item-id-2': true,
-                }),
-            ),
-          ],
-          enableRowSelection: true,
-          rowSelectionSelectedCount: true,
-          enableColumnFiltering: true,
-          enablePagination: true,
-        },
-        args,
-      )}
-    />
-  ),
-  play: async ({ canvasElement: canvas, globals, step }) => {
-    if (globals.catalog !== true) return
-    await step(NARROW_STEPS[0]!.title.ru, async () => {
-      await waitForRows(canvas)
-      await until(() => expect(layout()).toBe('full'))
-      await until(() => expect(counterText()).not.toBe(''))
+    scroller.scrollLeft = 100
+    await expect(scroller.scrollLeft).toBeGreaterThan(0)
+    scroller.scrollLeft = 0
+    const trigger = bar.getByRole('button', {
+      name: /Table status|Состояние таблицы/,
     })
-    await step(NARROW_STEPS[1]!.title.ru, async () => {
-      await guideNext(canvas)
-      await until(() => expect(layout()).toBe('compact'))
-    })
-    await step(NARROW_STEPS[2]!.title.ru, async () => {
-      await guideNext(canvas)
-      await until(() => expect(layout()).toBe('stacked'))
-      await until(() => expect(inFrame()).toBe(true))
-      await until(() => expect(orderedRows(canvas).length).toBeGreaterThan(0))
-      // Область прокрутки кончается над панелью: последняя строка не уходит под неё.
-      const scroller = canvas.querySelector('.data-grid__container')!
-      await until(() =>
-        expect(scroller.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-          statusBar()!.getBoundingClientRect().top + 0.5,
+    await expect(trigger).toHaveTextContent(/2/)
+    if (args.mode === 'pagination' || args.mode === 'infinite') {
+      const pageMode = args.mode === 'pagination'
+      const ru = globals.locale === 'ru'
+      const metric = pageMode
+        ? ru
+          ? 'Записей на странице'
+          : 'Records on page'
+        : ru
+          ? 'Загружено записей'
+          : 'Loaded records'
+      await expect(trigger).toHaveTextContent(metric)
+      await userEvent.click(trigger)
+      const panel = within(await page.findByRole('dialog'))
+      await expect(panel.getByText(metric, { exact: true })).toBeVisible()
+      await userEvent.keyboard('{Escape}')
+      return
+    }
+    await userEvent.click(trigger)
+    const dialog = await page.findByRole('dialog')
+    const panel = within(dialog)
+    const entries = [
+      ...dialog.querySelectorAll(
+        '[data-popup-scroller] [data-popup-item-label]',
+      ),
+    ].map(el => el.firstChild!.textContent!)
+    await expect(canvas.getByRole('searchbox')).toHaveValue('a')
+    await expect(entries).not.toContain(canvas.getByRole('searchbox').ariaLabel)
+    const ru = globals.locale === 'ru'
+    await expect(entries).toContain(
+      ru ? 'Записей в таблице' : 'Records in table',
+    )
+    await expect(
+      panel.getAllByText(ru ? 'Есть скрытые' : 'Some are hidden'),
+    ).toHaveLength(2)
+    await expect(
+      panel.getByText(
+        ru ? 'Сверху: 1. Есть скрытые' : 'Top: 1. Some are hidden',
+      ),
+    ).toBeVisible()
+    await userEvent.keyboard('{Escape}')
+    const search = canvas.getByRole('searchbox')
+    await userEvent.clear(search)
+    await userEvent.click(trigger)
+    const filtered = within(await page.findByRole('dialog'))
+    await userEvent.click(
+      await filtered.findByRole('button', {
+        name: /Records in table|Записей в таблице/,
+      }),
+    )
+    const settings = await page.findByTestId('view-settings-popover')
+    await waitFor(() =>
+      expect(
+        settings.querySelector(
+          '[data-view-settings-level="code"] [data-testid="view-settings-hidden"]',
         ),
-      )
-      await settle()
-    })
+      ).toHaveAccessibleName(ru ? 'Колонка скрыта' : 'Column hidden'),
+    )
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+    await userEvent.click(trigger)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+    await userEvent.type(search, 'a')
+    const row = canvasElement.querySelector<HTMLElement>(
+      '[data-row-id="AU"] [role="checkbox"]',
+    )!
+    await userEvent.click(row)
+    await waitFor(() => expect(trigger).toHaveTextContent(/3/))
   },
 }
