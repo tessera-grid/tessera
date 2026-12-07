@@ -365,12 +365,14 @@ const UnpinSteps: readonly DemoStoryStep[] = [
       en: 'Maya returns to third place below Ben.',
     },
     enter: stepAction(async canvasElement => {
-      ;(
-        (await findPinItem(
-          canvasElement,
-          new RegExp('unpin row|' + ruLabels['rowPinning.unpin'], 'i'),
-        )) as HTMLElement
-      ).click()
+      const item = await findPinItem(
+        canvasElement,
+        new RegExp('pin to bottom|' + ruLabels['rowPinning.pinBottom'], 'i'),
+      )
+      expect(
+        item.querySelector('[data-popup-item-mark="checked"]'),
+      ).toBeTruthy()
+      item.click()
       await checkStep(() =>
         expect(rowOf(canvasElement)).not.toHaveAttribute('aria-description'),
       )

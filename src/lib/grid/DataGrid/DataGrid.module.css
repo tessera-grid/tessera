@@ -39,7 +39,8 @@
   padding: 0;
   display: flex;
   position: relative;
-  overflow: auto;
+  /* Keep the same horizontal scroll limit when filtering removes vertical overflow. */
+  overflow: auto scroll;
   scrollbar-gutter: stable;
 }
 
@@ -129,15 +130,38 @@
  * Выбранная ячейка добавляет тень к кромкам выделения сама; обёртка содержимого
  * наследует тень ячейки, ей вторая не нужна.
  */
+.table__container
+  [data-cell-pinned]:is([data-cell-pinned='left'], [data-cell-pinned='right']) {
+  --tsr-pin-timing: var(--tsr-comp-motion-duration)
+    var(--tsr-comp-motion-easing-out);
+  --tsr-pin-decoration:
+    border-color var(--tsr-pin-timing), border-radius var(--tsr-pin-timing),
+    box-shadow var(--tsr-pin-timing);
+  --tsr-pinned-cell-transition:
+    var(--tsr-comp-row-transition), --tsr-pinned-bg-now var(--tsr-pin-timing),
+    --tsr-pinned-odd-bg-now var(--tsr-pin-timing), var(--tsr-pin-decoration);
+  &:global(.data-grid__head-cell) {
+    --tsr-pinned-cell-transition:
+      var(--tsr-comp-head-cell-transition), var(--tsr-pin-decoration);
+  }
+}
+
+.table__container [data-cell-last-left-pinned='true'] {
+  clip-path: inset(0 -16px 0 0);
+}
+
+.table__container
+  [data-cell-first-right-pinned='true']:not([data-actions-column-cell='true']) {
+  clip-path: inset(0 0 0 -16px);
+}
+
 .table__container[data-pinned-left-stuck] [data-cell-last-left-pinned='true'] {
   --tsr-pinned-edge-shadow: var(--tsr-comp-shadow-pinned-left);
-  clip-path: inset(0 -16px 0 0);
 }
 
 .table__container[data-pinned-right-stuck]
   [data-cell-first-right-pinned='true']:not([data-actions-column-cell='true']) {
   --tsr-pinned-edge-shadow: var(--tsr-comp-shadow-pinned-right);
-  clip-path: inset(0 0 0 -16px);
 }
 
 .table__container[data-pinned-left-stuck]
@@ -195,10 +219,6 @@
  * (Windows, WebKit) закреплённые справа колонки сдвинутся на её ширину. Лишнее по
  * высоте таблица скелета обрезает — прокручивать нечего.
  */
-.table__container--skeleton {
-  overflow-y: scroll;
-}
-
 .table__container--skeleton > .table {
   max-height: 100%;
   overflow-y: clip;

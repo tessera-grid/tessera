@@ -181,6 +181,7 @@ export const BodyRowCells = ({
   const cellProps = (cell: Cell<any, any, unknown>, absoluteLeft?: number) => ({
     cell,
     rowIndex: navigationIndex ?? virtualRow?.index,
+    rowOdd: virtualRow.index % 2 !== 0,
     firstRow,
     lastRow,
     leftCellSlot,

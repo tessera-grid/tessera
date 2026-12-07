@@ -63,7 +63,7 @@ const Grid = ({
             rowPinningModel({
               initialRowPinning: {
                 top: ROWS.slice(0, pinnedRows).map(row => row.id),
-                bottom: [],
+                bottom: [ROWS[ROWS.length - 1]!.id],
               },
             }),
           ]
@@ -254,6 +254,7 @@ describe('вид прилипшего закреплённого блока (ADR
       cell.dispatchEvent(new MouseEvent('mousedown', init))
       document.dispatchEvent(new MouseEvent('mouseup', init))
       await expect.poll(() => cell.dataset.cellSelected).toBe('true')
+      await settle()
       const shadow = style(cell).boxShadow
       expect(shadow).toContain('inset')
       expect(shadow).toContain('-4px 0px 8px 8px')
@@ -283,8 +284,26 @@ test('RPN12: horizontal scroll keeps edge cells aligned with the center, includi
   await render(<Grid pinnedRows={5} />)
   const top = q('[data-body-edge="top"]')
   await expect.poll(() => top.hasAttribute('data-overflow')).toBe(true)
-  await scrollLeft(110)
+  // Read geometry before the scroll event and again after layout settles.
+  for (const left of [110, 200, 40, container().scrollWidth]) {
+    container().scrollLeft = left
+    for (const column of ['a', 'f']) {
+      const x = cellEl('r5', column).getBoundingClientRect().left
+      for (const pinned of ['r0', 'r29']) {
+        expect(cellEl(pinned, column).getBoundingClientRect().left).toBeCloseTo(
+          x,
+          0,
+        )
+      }
+    }
+    await nextFrame()
+  }
   expect(container().scrollLeft).toBeGreaterThan(0)
+  expect(top.getBoundingClientRect().left).toBeCloseTo(
+    container().getBoundingClientRect().left + container().clientLeft,
+    0,
+  )
+  expect(top.offsetWidth).toBe(container().offsetWidth)
   for (const column of ['a', 'c', 'f']) {
     const edge = cellEl('r0', column).getBoundingClientRect()
     const center = cellEl('r5', column).getBoundingClientRect()

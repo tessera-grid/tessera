@@ -140,7 +140,7 @@
   /* Рычаги тонов грида (ADR 0088): доля цвета текста в смешении. Из них выводятся
    * наведение, выбор, подложка закреплённых, линии дерева и заливки без текста. */
   --tsr-sys-tint-hover: 4%;
-  --tsr-sys-tint-selected: 6%;
+  --tsr-sys-tint-selected: 17%;
   --tsr-sys-tint-pinned: 3%;
   --tsr-sys-tint-line: 3%;
   /* Направляющие (линии дерева, ADR 0102): заметнее линий грида. */
@@ -388,15 +388,34 @@
   --tsr-comp-row-bg: var(--tsr-sys-surface);
   --tsr-comp-row-odd-bg: var(--tsr-sys-stripe);
   --tsr-comp-row-hovered-bg: var(--tsr-sys-overlay-hover);
-  --tsr-comp-row-selected-bg: var(--tsr-sys-overlay-selected);
-  --tsr-comp-row-selected-hovered-bg: var(--tsr-sys-overlay-selected-strong);
+  --tsr-comp-row-selected-bg: color-mix(
+    in srgb,
+    var(--tsr-comp-accent) var(--tsr-sys-tint-selected),
+    var(--tsr-comp-row-bg)
+  );
+  --tsr-comp-row-selected-hovered-bg: color-mix(
+    in srgb,
+    var(--tsr-comp-accent)
+      calc(var(--tsr-sys-tint-selected) + var(--tsr-sys-tint-hover)),
+    var(--tsr-comp-row-bg)
+  );
   /* Контур строки (ADR 0088): в режиме контраста добирает различимость, которую
    * заливка за текстом дать не может. Значение — `outline` целиком. */
   --tsr-comp-row-hovered-outline: none;
   --tsr-comp-row-selected-outline: none;
+  --tsr-comp-row-divider-color: color-mix(
+    in oklch,
+    var(--tsr-sys-fg) 6%,
+    transparent
+  );
+  --tsr-comp-row-selected-divider-color: color-mix(
+    in oklch,
+    var(--tsr-sys-fg) 12%,
+    transparent
+  );
   /* Разделители ячеек, строк шапки и футера. */
   --tsr-comp-cell-divider-color: var(--tsr-sys-overlay-hover);
-  --tsr-comp-pinned-row-divider: var(--tsr-comp-sticky-row-border-color);
+  --tsr-comp-pinned-row-divider: transparent;
   /* Линии между колонками в шапке, теле и футере (ADR 0207, §4): 0 — без линий. */
   --tsr-comp-column-divider-width: 0px;
 
@@ -712,6 +731,11 @@
   /* Сплошной: контраст ≥ 3:1 к фону ячейки (WCAG 1.4.11). */
   --tsr-comp-focus-ring: var(--tsr-sys-ring);
   --tsr-comp-link-color: var(--tsr-sys-link);
+  --tsr-comp-search-match-color: color-mix(
+    in oklch,
+    var(--tsr-sys-link) 65%,
+    var(--tsr-sys-fg)
+  );
   --tsr-comp-link-muted-color: var(--tsr-comp-segments-color);
   --tsr-comp-link-hover-color: color-mix(
     in srgb,
@@ -792,6 +816,8 @@
   /* Всплывающие меню и панели (ADR 0017, PP1–PP4): единая поверхность и пункт. */
   --tsr-comp-popup-bg: var(--tsr-sys-elevated);
   --tsr-comp-popup-padding: 4px;
+  /* Поля поверхности можно менять независимо от интервалов внутри панели. */
+  --tsr-comp-popup-surface-padding: var(--tsr-comp-popup-padding);
   --tsr-comp-popup-font-size: 0.8125rem;
   /* Поле ввода кита (ADR 0183, PK5): свой кегль — одинаково в поповере, тулбаре и на холсте. */
   --tsr-comp-field-font-size: var(--tsr-comp-popup-font-size);
@@ -806,6 +832,11 @@
   /* Он же в ячейке — строка не растёт. */
   --tsr-comp-caption-font-size-compact: 0.6875rem;
   --tsr-comp-popup-color: var(--tsr-comp-control-color);
+  /* Необязательные границы всей поверхности. initial оставляет собственный размер меню. */
+  --tsr-comp-popup-surface-min-width: initial;
+  --tsr-comp-popup-surface-max-width: initial;
+  --tsr-comp-popup-surface-min-height: 0px;
+  --tsr-comp-popup-surface-max-height: none;
   --tsr-comp-popup-item-min-height: 32px;
   /*
    * Поле пункта по горизонтали (ADR 0183, PK33): текст пунктов, заголовков и подписей — на
@@ -1142,6 +1173,11 @@
     )
   ) {
     --tsr-sys-tint-hover: 8%;
+    --tsr-comp-search-match-color: color-mix(
+      in oklch,
+      var(--tsr-sys-link) 25%,
+      var(--tsr-sys-fg)
+    );
     --tsr-sys-tint-selected: 12%;
     --tsr-sys-tint-pinned: 6%;
     --tsr-sys-tint-line: 55%;
@@ -1216,6 +1252,11 @@
   [data-tsr-contrast='more'] .data-grid-theme:not([data-tsr-contrast])
 ) {
   --tsr-sys-tint-hover: 8%;
+  --tsr-comp-search-match-color: color-mix(
+    in oklch,
+    var(--tsr-sys-link) 25%,
+    var(--tsr-sys-fg)
+  );
   --tsr-sys-tint-selected: 12%;
   --tsr-sys-tint-pinned: 6%;
   --tsr-sys-tint-line: 55%;
@@ -1499,5 +1540,22 @@
 
   :where(.data-grid-theme) ::placeholder {
     opacity: 1;
+  }
+}
+/* The open surface identifies its trigger, including button roles supplied by an adapter. */
+:where(.data-grid, .data-grid-theme)
+  button[aria-haspopup][aria-expanded='true'],
+:where(.data-grid, .data-grid-theme) button[data-action-panel-open] {
+  color: var(--tsr-comp-control-active-color);
+  background-color: var(--tsr-comp-control-active-hover-bg);
+}
+
+@media (forced-colors: active) {
+  :where(.data-grid, .data-grid-theme)
+    button[aria-haspopup][aria-expanded='true'],
+  :where(.data-grid, .data-grid-theme) button[data-action-panel-open] {
+    color: HighlightText;
+    background-color: Highlight;
+    outline: 1px solid Highlight;
   }
 }

@@ -87,10 +87,27 @@ test.each(['light', 'dark'] as const)(
       ] as const) {
         const edge = document.querySelector(`[data-body-edge="${side}"]`)!
         const row = edge.querySelector('[role="row"]')!
-        if (mode !== 'forced')
-          expect(style(row).backgroundColor, mode).toBe(
-            tokenIn(row, '--tsr-comp-sticky-row-bg'),
-          )
+        if (mode !== 'forced') {
+          const divider = style(row, '::before')
+          expect(divider.borderBlockEndWidth).toBe('1px')
+          for (const corner of side === 'top'
+            ? (['borderBottomLeftRadius', 'borderBottomRightRadius'] as const)
+            : (['borderTopLeftRadius', 'borderTopRightRadius'] as const)) {
+            expect(divider[corner]).toBe(style(edge)[corner])
+          }
+          if (side === 'bottom')
+            expect(divider.borderBlockStartWidth).toBe('1px')
+          await expect
+            .poll(() => style(row).backgroundColor, { message: mode })
+            .toBe(
+              tokenIn(
+                row,
+                row.getAttribute('data-row-odd') === 'true'
+                  ? '--tsr-comp-row-odd-bg'
+                  : '--tsr-comp-row-bg',
+              ),
+            )
+        }
         expect(
           parseFloat(
             side === 'top'
@@ -103,9 +120,7 @@ test.each(['light', 'dark'] as const)(
             contrast(toRgba(style(edge)[property]), effectiveBg(row)),
           ).toBeGreaterThanOrEqual(3)
         } else {
-          expect(style(edge).boxShadow).toContain(
-            tokenIn(edge, '--tsr-comp-sticky-row-border-color'),
-          )
+          expect(style(edge).boxShadow).toContain('rgba(0, 0, 0, 0)')
         }
       }
       // eslint-disable-next-line no-await-in-loop
@@ -916,10 +931,11 @@ describe('Высокая контрастность (ADR 0087)', () => {
 
     // Пункт меню под клавиатурой — кебаб заголовка.
     await render(<composed.HeaderMenuPlayground />)
-    // Ленивый триггер заменяет заглушку — кебаб перечитываем.
+    // React устанавливает постоянный триггер меню после загрузки модуля.
+    // Фокусируем его, когда он уже связан с меню через свой id.
     const kebab = () =>
       document.querySelector<HTMLElement>(
-        `.data-grid__head-cell [aria-label^="${tableLabels.headerMenu}"]`,
+        `.data-grid__head-cell [data-action-menu][id][aria-label^="${tableLabels.headerMenu}"]`,
       )
     await expect.poll(kebab).not.toBeNull()
     kebab()!.focus()

@@ -40,9 +40,28 @@
 
   &:is([data-selected='true']) {
     --tsr-row-state: var(--tsr-comp-row-selected-bg);
+    --tsr-comp-cell-pinned-border-color: var(
+      --tsr-comp-row-selected-divider-color
+    );
 
     outline: var(--tsr-comp-row-selected-outline);
     outline-offset: -1px;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    border-color: var(--tsr-comp-row-divider-color);
+    border-block-end-style: solid;
+    border-block-end-width: 1px;
+    z-index: calc(var(--tsr-comp-z-index-pinned) + 1);
+    pointer-events: none;
+  }
+
+  &[data-selected='true']::before {
+    border-color: var(--tsr-comp-row-selected-divider-color);
   }
 
   /* Выбранная строка под наведением */
@@ -144,6 +163,10 @@
  * рисуется только `reverted` — как подсветка (ADR 0134).
  */
 @media (forced-colors: active) {
+  /* Ordinary cells already draw their system divider in forced colors. */
+  .body__row:not([data-selected='true'])::before {
+    content: none;
+  }
   /*
    * Текст на заливке — системного цвета; без этого Chromium кладёт под него подложку
    * Canvas. Строка и ячейки остаются под режимом: слои тона браузер снимает.
@@ -163,6 +186,7 @@
    * фокуса. Заливка доходит до закреплённых ячеек токенами их фона (ADR 0126).
    */
   .body__row[data-selected='true'] {
+    --tsr-comp-row-selected-divider-color: HighlightText;
     --tsr-comp-focus-ring: HighlightText;
     --tsr-comp-cell-divider-color: Highlight;
     --tsr-comp-cell-pinned-left-bg: Highlight;

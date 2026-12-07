@@ -17,30 +17,40 @@ export const EdgeBlock = ({
     const viewport = node.closest<HTMLElement>('.data-grid__container')
     const table = node.closest<HTMLElement>('.data-grid__table')
     if (!viewport || !table) return
-    // An overflowing edge becomes its own sticky containing block. Its pinned
-    // columns still follow the horizontal viewport of the whole grid.
+    const head = table.querySelector<HTMLElement>('.data-grid__head')
+    // Keep the rounded surface inside the viewport while its rows use the full table width.
     let previousLeft: number | undefined
-    let widthDifference = 0
-    const syncColumns = () => {
+    const syncScroll = () => {
       const left = viewport.scrollLeft
-      if (left === previousLeft) return
-      previousLeft = left
-      const right = Math.min(0, left + widthDifference)
-      node.style.setProperty('--tsr-edge-scroll-left', `${left}px`)
-      node.style.setProperty('--tsr-edge-scroll-right', `${right}px`)
+      if (node.scrollLeft !== left) node.scrollLeft = left
+      if (previousLeft !== left) {
+        node.style.setProperty('--tsr-edge-scroll-x', `${left}px`)
+        previousLeft = left
+      }
+      const stuck =
+        side === 'top'
+          ? viewport.scrollTop > 0
+          : viewport.scrollTop + viewport.clientHeight <
+            viewport.scrollHeight - 1
+      node.toggleAttribute('data-stuck', stuck)
     }
     const measure = () => {
       const maxHeight = Math.floor(viewport.clientHeight / 3)
       const height = offsetsStickyRows ? node.offsetHeight : 0
-      const overflow = node.scrollHeight > maxHeight
+      node.style.setProperty(
+        '--tsr-edge-row-width',
+        `${head?.offsetWidth ?? table.scrollWidth}px`,
+      )
       node.style.maxHeight = `${maxHeight}px`
-      node.toggleAttribute('data-overflow', overflow)
-      if (overflow) {
-        widthDifference = viewport.clientWidth - node.clientWidth
-        previousLeft = undefined
-        syncColumns()
-        viewport.addEventListener('scroll', syncColumns, { passive: true })
-      } else viewport.removeEventListener('scroll', syncColumns)
+      node.toggleAttribute('data-overflow', node.scrollHeight > maxHeight)
+      // The sticky margin box ends at the scrollport content edge, before its scrollbar.
+      node.style.marginInlineEnd = `${viewport.clientWidth - viewport.offsetWidth}px`
+      node.style.width = `${viewport.offsetWidth}px`
+      node.style.setProperty(
+        '--tsr-edge-visible-width',
+        `${node.offsetWidth}px`,
+      )
+      syncScroll()
       if (offsetsStickyRows)
         table.style.setProperty(
           '--tsr-body-edge-top-height',
@@ -48,23 +58,29 @@ export const EdgeBlock = ({
         )
     }
     const observer = new ResizeObserver(measure)
+    measure()
+    viewport.addEventListener('scroll', syncScroll, { passive: true })
+    if (head) observer.observe(head)
+    observer.observe(table)
     observer.observe(node)
     observer.observe(viewport)
     return () => {
       observer.disconnect()
-      viewport.removeEventListener('scroll', syncColumns)
+      viewport.removeEventListener('scroll', syncScroll)
       if (offsetsStickyRows)
         table.style.removeProperty('--tsr-body-edge-top-height')
     }
-  }, [offsetsStickyRows])
+  }, [side, offsetsStickyRows])
   return (
-    <div
-      ref={ref}
-      role="rowgroup"
-      data-body-edge={side}
-      className={styles[side]}
-    >
-      {children}
+    <div className={styles.track} data-edge-side={side}>
+      <div
+        ref={ref}
+        role="rowgroup"
+        data-body-edge={side}
+        className={styles[side]}
+      >
+        {children}
+      </div>
     </div>
   )
 }

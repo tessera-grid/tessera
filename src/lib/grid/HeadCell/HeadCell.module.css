@@ -7,7 +7,10 @@
   display: flex;
   padding: 0;
   user-select: none;
-  transition: var(--tsr-comp-head-cell-transition);
+  transition: var(
+    --tsr-pinned-cell-transition,
+    var(--tsr-comp-head-cell-transition)
+  );
   /* Фон — через переменную: ей же и тем же переходом красится хэндл ширины. */
   background-color: var(--tsr-head-cell-bg);
   /* Линия между колонками — токеном темы, внутри ширины колонки (ADR 0207, §4). */
@@ -330,7 +333,7 @@
 /* Подсветка проявляется и гаснет одним переходом (ADR 0101), вспышка — временем итога. */
 .head__cell:is([data-column-highlight], [data-column-flash]) {
   transition:
-    var(--tsr-comp-head-cell-transition),
+    var(--tsr-pinned-cell-transition, var(--tsr-comp-head-cell-transition)),
     --tsr-highlight-column var(--tsr-comp-highlight-fade-duration)
       var(--tsr-comp-motion-easing-out),
     --tsr-flash-column var(--tsr-column-flash-time)
@@ -343,14 +346,14 @@
  */
 :global(.data-grid__container[data-column-dragging]) .head__cell {
   transition:
-    var(--tsr-comp-head-cell-transition),
+    var(--tsr-pinned-cell-transition, var(--tsr-comp-head-cell-transition)),
     var(--tsr-comp-head-cell-shift-transition);
 }
 
 :global(.data-grid__container[data-column-dragging])
   .head__cell:is([data-column-highlight], [data-column-flash]) {
   transition:
-    var(--tsr-comp-head-cell-transition),
+    var(--tsr-pinned-cell-transition, var(--tsr-comp-head-cell-transition)),
     var(--tsr-comp-head-cell-shift-transition),
     --tsr-highlight-column var(--tsr-comp-highlight-fade-duration)
       var(--tsr-comp-motion-easing-out),

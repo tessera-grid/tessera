@@ -9,7 +9,6 @@ import type { PinTable } from './index'
 import { pinnedEdges } from './pinnedStage'
 import { useLocalization } from '../../core/localization'
 import { rowPinningLabels } from '../../shared/rowPinning/labels'
-import styles from './BodyEdges.module.css'
 import { EdgeBlock } from './EdgeBlock'
 import { hasPinLoader, serverPinLoad, retryPinnedRows } from './server'
 import { LoadMoreError } from '../../ui/LoadMoreError/LoadMoreError'
@@ -45,7 +44,7 @@ export const BodyEdges = ({
       const state = t.atoms.rowPinning.get()
       const pendingEdge = (ids: string[], side: 'top' | 'bottom') =>
         ids.length > 0 && (
-          <div className={styles[side]} data-body-edge={side} role="rowgroup">
+          <EdgeBlock side={side}>
             {ids.map(id =>
               load?.status === 'failed' ? (
                 <LoadMoreError
@@ -64,7 +63,7 @@ export const BodyEdges = ({
                 </div>
               ),
             )}
-          </div>
+          </EdgeBlock>
         )
       return (
         <>

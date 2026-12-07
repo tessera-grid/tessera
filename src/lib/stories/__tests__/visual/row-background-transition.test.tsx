@@ -132,50 +132,47 @@ const settle = () =>
   )
 
 describe('фон строк и ячеек без перехода (ADR 0214)', () => {
-  test('NF2: смена прилипания слева и справа не запускает анимаций в теле, футере и шапке; тон закреплённого блока — новый в том же кадре', async () => {
+  test('NF2: закреплённые колонки плавно меняют тон и оформление края при прокрутке в обе стороны', async () => {
     const screen = await render(<Grid />)
     try {
       await expect.poll(() => cellEl('r1', 'b')).toBeTruthy()
       await settle()
-      const plainLeft = bg(cellEl('r1', 'b'))
-      expect(plainLeft).toBe(bg(rowEl('r1')))
-
-      // Слева прилип: тон в момент смены атрибута — уже итоговый.
-      const stuckLeft = await readOnChange(
-        container(),
-        'data-pinned-left-stuck',
-        () => ({ cell: bg(cellEl('r1', 'b')), transitions: gridTransitions() }),
-        () => (container().scrollLeft = 100),
-      )
-      expect(stuckLeft.transitions).toEqual([])
-      await settle()
-      expect(stuckLeft.cell).toBe(bg(cellEl('r1', 'b')))
-      expect(stuckLeft.cell).not.toBe(plainLeft)
-
-      // Справа отлип у конца: фон строки сразу.
-      const plainRight = await readOnChange(
-        container(),
-        'data-pinned-right-stuck',
-        () => ({ cell: bg(cellEl('r1', 'f')), transitions: gridTransitions() }),
-        () => (container().scrollLeft = container().scrollWidth),
-      )
-      expect(plainRight.transitions).toEqual([])
-      expect(plainRight.cell).toBe(bg(rowEl('r1')))
-
-      // Обратно к началу: оба блока меняют вид без переходов.
-      const back = await readOnChange(
-        container(),
-        'data-pinned-left-stuck',
-        () => ({
-          left: bg(cellEl('r1', 'b')),
-          right: bg(cellEl('r1', 'f')),
-          transitions: gridTransitions(),
-        }),
-        () => (container().scrollLeft = 0),
-      )
-      expect(back.transitions).toEqual([])
-      expect(back.left).toBe(bg(rowEl('r1')))
-      expect(back.right).not.toBe(bg(rowEl('r1')))
+      for (const [column, side, position] of [
+        ['b', 'left', 100],
+        ['f', 'right', container().scrollWidth],
+        ['f', 'right', 100],
+        ['b', 'left', 0],
+      ] as const) {
+        const cell = cellEl('r1', column)
+        const before = bg(cell)
+        const transitions = await readOnChange(
+          container(),
+          `data-pinned-${side}-stuck`,
+          () => {
+            bg(cell)
+            return cell
+              .getAnimations()
+              .filter((a): a is CSSTransition => a instanceof CSSTransition)
+          },
+          () => {
+            container().scrollLeft = position
+          },
+        )
+        const tone = transitions.find(
+          a => a.transitionProperty === '--tsr-pinned-odd-bg-now',
+        )!
+        expect(tone).toBeDefined()
+        expect(
+          transitions.some(a => a.transitionProperty === 'box-shadow'),
+        ).toBe(true)
+        tone.pause()
+        tone.currentTime = Number(tone.effect!.getTiming().duration) / 2
+        const halfway = bg(cell)
+        tone.finish()
+        await settle()
+        expect(halfway).not.toBe(before)
+        expect(halfway).not.toBe(bg(cell))
+      }
     } finally {
       await screen.unmount()
     }

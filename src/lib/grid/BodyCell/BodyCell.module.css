@@ -3,12 +3,14 @@
  * блока пересчитывает стиль закреплённых ячеек, но не их содержимого.
  */
 @property --tsr-pinned-bg-now {
-  syntax: '*';
+  syntax: '<color>';
+  initial-value: transparent;
   inherits: false;
 }
 
 @property --tsr-pinned-odd-bg-now {
-  syntax: '*';
+  syntax: '<color>';
+  initial-value: transparent;
   inherits: false;
 }
 
@@ -60,7 +62,7 @@
    * ширина колонки не меняется.
    */
   box-sizing: border-box;
-  transition: var(--tsr-comp-row-transition);
+  transition: var(--tsr-pinned-cell-transition, var(--tsr-comp-row-transition));
 
   /* Обводка ячейки при наведении: проявляется тем же переходом, что и кнопки внутри */
   /* (ADR 0017, MO4) — без мгновенного скачка, который опережал их появление. */
@@ -387,7 +389,7 @@
   [data-column-flash]
 ) {
   transition:
-    var(--tsr-comp-row-transition),
+    var(--tsr-pinned-cell-transition, var(--tsr-comp-row-transition)),
     --tsr-highlight-cell var(--tsr-comp-highlight-fade-duration)
       var(--tsr-comp-motion-easing-out),
     --tsr-highlight-column var(--tsr-comp-highlight-fade-duration)
@@ -544,6 +546,17 @@
    * и на диапазоне поверх подсветки рисуем системную заливку один раз поверх Canvas.
    * Подложка не должна просвечивать при горизонтальной прокрутке.
    */
+  :global(.data-grid__body-row:is([data-highlight], [data-flash='reverted']))
+    .body__cell[data-cell-pinned]:not([data-cell-selected='true']),
+  .body__cell[data-cell-pinned]:is(
+      [data-highlight],
+      [data-column-highlight],
+      [data-flash='reverted'],
+      [data-column-flash='reverted']
+    ) {
+    background-color: Mark !important;
+  }
+
   :global(
       .data-grid__body-row[data-selected='true']:not(
           [data-highlight],

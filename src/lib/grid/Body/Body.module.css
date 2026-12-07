@@ -103,9 +103,8 @@
   }
 }
 
-/* Липкие группы и закреплённые строки используют одну заливку до обоих краёв. */
-.sticky [data-sticky-copy]:not([data-sticky-pushed]),
-[data-body-edge] [data-row-id] {
+/* Липкие группы используют одну заливку до обоих краёв. */
+.sticky [data-sticky-copy]:not([data-sticky-pushed]) {
   --tsr-comp-row-bg: var(--tsr-comp-sticky-row-bg);
   --tsr-comp-row-odd-bg: var(--tsr-comp-sticky-row-bg);
   --tsr-comp-cell-pinned-left-bg: var(--tsr-comp-sticky-row-bg);

@@ -13,7 +13,7 @@
     top: 0;
     height: 100%;
   }
-  transition: var(--tsr-comp-row-transition);
+  transition: var(--tsr-pinned-cell-transition, var(--tsr-comp-row-transition));
 
   /* Активная ячейка клавиатурной навигации: контур фокуса при :focus-visible. */
   &[data-kn-cell][data-kn-active='true']:focus-visible,
@@ -68,7 +68,7 @@
 /* Подсветка проявляется и гаснет одним переходом (ADR 0101), вспышки — временем итога. */
 .footer__cell:is([data-column-highlight], [data-column-flash], [data-flash]) {
   transition:
-    var(--tsr-comp-row-transition),
+    var(--tsr-pinned-cell-transition, var(--tsr-comp-row-transition)),
     --tsr-highlight-column var(--tsr-comp-highlight-fade-duration)
       var(--tsr-comp-motion-easing-out),
     --tsr-flash-cell var(--tsr-flash-time) var(--tsr-comp-motion-easing-out),
